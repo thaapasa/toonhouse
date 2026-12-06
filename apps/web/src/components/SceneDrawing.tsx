@@ -33,8 +33,9 @@ import {
 } from '../library/index.ts';
 import { loadedSources, useSources } from '../library/sources.ts';
 
-/** How much of what is outside the frame shows through the mask. */
-const OFFSTAGE_SHADE = '#666';
+/** A rectangle as SVG path data. */
+const rectPath = (r: Bounds) =>
+  `M${r.x} ${r.y}h${r.width}v${r.height}h${-r.width}z`;
 
 /** The drawing without the groups of the actors in `ids`. */
 function leaveOut(node: DrawNode, ids: ReadonlySet<string>): DrawNode {
@@ -101,27 +102,24 @@ export function SceneDrawing(props: {
           tints={tints}
         />
       ))}
-      {props.offstage ? (
-        // A mask, unlike a clip path, keeps the dim actors selectable.
-        <mask
-          id={`${prefix}-frame`}
-          maskUnits="userSpaceOnUse"
-          {...props.offstage}
-        >
-          <rect {...props.offstage} fill={OFFSTAGE_SHADE} />
-          <rect {...view} fill="white" />
-        </mask>
-      ) : (
-        <clipPath id={`${prefix}-frame`}>
-          <rect width={bg.width} height={bg.height} />
-        </clipPath>
-      )}
-      <g
-        clipPath={props.offstage ? undefined : `url(#${prefix}-frame)`}
-        mask={props.offstage ? `url(#${prefix}-frame)` : undefined}
-      >
+      <clipPath id={`${prefix}-frame`}>
+        <rect {...(props.offstage ?? view)} />
+      </clipPath>
+      <g clipPath={`url(#${prefix}-frame)`}>
         <Drawing node={node} prefix={prefix} />
       </g>
+      {props.offstage && (
+        // A shade over what is outside the view of the camera, with a hole for
+        // the view. A mask would look the same, but Safari draws a masked
+        // group into an image on the CPU, which grows with the zoom and makes
+        // a pinch slow. The shade lets the touches through, so the dim actors
+        // stay selectable.
+        <path
+          className="offstage-shade"
+          fillRule="evenodd"
+          d={`${rectPath(props.offstage)}${rectPath(view)}`}
+        />
+      )}
       <Drawing node={frame.bubbleNode} prefix={prefix} />
     </>
   );

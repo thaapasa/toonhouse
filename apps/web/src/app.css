@@ -712,6 +712,13 @@ button:disabled {
   fill: var(--field);
 }
 
+/* Dims what is outside the view of the camera to 40 %, over the band. */
+.offstage-shade {
+  fill: var(--field);
+  fill-opacity: 0.6;
+  pointer-events: none;
+}
+
 .stage-home {
   position: absolute;
   left: 8px;
