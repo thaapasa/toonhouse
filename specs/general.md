@@ -52,8 +52,8 @@ deploy.
 ## Saved data
 
 The format of the saved cartoons changes while the app is being developed, and
-the cartoons that users have already made must keep working. Until the first
-deploy, the format can change without upgrading the saved cartoons.
+the cartoons that users have already made must keep working. Every change that
+breaks the saved cartoons needs a new format version and a converter.
 
 - [x] An old version of the web app keeps the data that only a newer version
       knows, such as a new setting, when it saves a cartoon.

@@ -34,6 +34,11 @@ older device, try these, from the smallest change to the largest:
 - Draw the rain and the snow with `stroke-opacity` and `fill-opacity` instead of
   the `opacity` of a group, so that the browser doesn't need an offscreen image
   for them.
+- Cache the tinted content of the symbols. When the tint changes, such as at
+  dusk, `PartSymbols` makes the tinted SVG of every part again, and the browser
+  parses it again. The night tint steps 32 times in each change of the phase, so
+  scrubbing back and forth over a change repeats this work. A cache keyed by the
+  symbol and the tint reuses the copies.
 - Wait until the symbols of the scene are drawn before playback starts, so that
   a scene doesn't lag at the start.
 - Split the stage into stacked `<svg>` elements, one for each layer of the

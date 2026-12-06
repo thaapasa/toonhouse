@@ -175,7 +175,7 @@ for something else or too vague.
 
 ## Apps and tools
 
-- **Web app**: the app that users open in the browser. It will run at
+- **Web app**: the app that users open in the browser. It runs at
   https://piirretyt.pomeranssi.fi. It has the player and the editor.
 - **Player**: the part of the web app that plays a cartoon.
 - **Scrubber**: the slider of the player that shows how far the cartoon has

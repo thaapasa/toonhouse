@@ -70,11 +70,30 @@ export const setSun = (scene: Scene, sun: boolean): Scene => ({
   sky: { ...skyOf(scene), sun },
 });
 
-/** The start of a scene is a time of the day, so it wraps around midnight: 25 is 1 and -1 is 23. */
-export const setStartHour = (scene: Scene, hour: number): Scene => ({
-  ...scene,
-  sky: { ...skyOf(scene), start: savedHour(((hour % 24) + 24) % 24) % 24 },
-});
+/**
+ * The start of a scene is a time of the day, so it wraps around midnight: 25
+ * is 1 and -1 is 23. The time changes of the scene move by the same 24 hours,
+ * so that each change keeps its length in hours. If that would take a change
+ * outside the hours that the server saves, the start doesn't wrap.
+ */
+export function setStartHour(scene: Scene, hour: number): Scene {
+  const sky = skyOf(scene);
+  const h = Math.round(hour * 100) / 100;
+  const shift = -Math.floor(h / 24) * 24;
+  const { min, max } = CONTENT_LIMITS.hour;
+  const moved = sky.changes.map((c) => c.to + shift);
+  if (shift === 0 || moved.some((to) => to < min || to > max)) {
+    return { ...scene, sky: { ...sky, start: savedHour(hour) } };
+  }
+  return {
+    ...scene,
+    sky: {
+      ...sky,
+      start: savedHour(h + shift),
+      changes: sky.changes.map((c, i) => ({ ...c, to: savedHour(moved[i]!) })),
+    },
+  };
+}
 
 export const setStartWeather = (
   scene: Scene,

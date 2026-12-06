@@ -1,9 +1,8 @@
 // A saved cartoon of version 1 that uses every optional field and every value
-// of each list of choices. Until the first deploy, update it when the format
-// changes. From the first deploy on, it is frozen, and the next version gets a
-// file of its own. The type check catches a key that the model doesn't have,
-// such as an old name of a renamed field, which the schema would keep as
-// unknown.
+// of each list of choices. It is frozen, because saved cartoons of version 1
+// exist, so the next version gets a file of its own. The type check catches a
+// key that the model doesn't have, such as an old name of a renamed field,
+// which the schema would keep as unknown.
 import type { CartoonContent } from '@toonhouse/model';
 
 export const v1 = {

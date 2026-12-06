@@ -294,6 +294,7 @@ export function PieceView(props: Props) {
             sources={parts}
             colors={props.colors}
             patterns={props.patterns}
+            tints={new Map()}
           />
           {content}
         </svg>

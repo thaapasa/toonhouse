@@ -11,8 +11,8 @@ The requirements are in [specs/](specs/README.md), and the UI design is in
 ## Apps
 
 - **Web app** (`apps/web`): the player and the editor, built with React and
-  Vite. The server serves it, and it will run at
-  https://piirretyt.pomeranssi.fi. The editor works on an iPad.
+  Vite. The server serves it, and it runs at https://piirretyt.pomeranssi.fi.
+  The editor works on an iPad.
 - **Server** (`apps/server`): a Node server that stores the cartoons and serves
   the assets and the web app. It never renders video. See [Server](#server).
 - **Export client** (`apps/export`): a CLI that runs on the user's own computer.
@@ -400,13 +400,13 @@ it is. Each object in the schema keeps the fields that it doesn't know, so a web
 app that is older than the server keeps the new fields when it saves, and the
 server stores them.
 
-The app is not deployed yet, so until the first deploy the format can change in
-ways that break the saved cartoons, without a new version or a converter. The
-tests in `apps/web/src/format` keep a saved cartoon of version 1 that uses every
-field, and a list of the library ids that saved cartoons refer to, with the ids
-of the color settings and their presets. They fail when a change could break the
-saved cartoons. Before the first deploy, update them to match. After it, the
-change needs a new version.
+Users have saved cartoons in the deployed app, so every change that breaks the
+saved cartoons needs a new version and a converter. The tests in
+`apps/web/src/format` keep a saved cartoon of version 1 that uses every field,
+and a list of the library ids that saved cartoons refer to, with the ids of the
+color settings and their presets. They fail when a change could break the saved
+cartoons. If they fail, add a new version and a converter instead of updating
+the tests.
 
 Every save from the web app includes the version that the web app knows. If the
 version is older than the latest, the server refuses the save with 409, and the
@@ -432,8 +432,8 @@ still be open in another window.
 
 #### Planned upgrades
 
-After the first deploy, a change that breaks the old cartoons gets a new version
-and an upgrade. None of this is built yet.
+A change that breaks the old cartoons gets a new version and an upgrade. None of
+this is built yet, so the first such change must build it.
 
 When the format changes so that old cartoons no longer fit it, the version goes
 up by one, and `packages/model` gets a converter from the previous version to
@@ -646,10 +646,9 @@ page and checks again the next time.
 
 ## Hosting
 
-The app is not deployed yet. It will run at https://piirretyt.pomeranssi.fi, on
-the pomeranssi.fi server next to the other services. An English host name may
-come later. [specs/deployment.md](specs/deployment.md) lists what the deployment
-needs.
+The app runs at https://piirretyt.pomeranssi.fi, on the pomeranssi.fi server
+next to the other services. An English host name may come later.
+[specs/deployment.md](specs/deployment.md) lists what the deployment needs.
 
 The app runs as one Docker image, which the `Dockerfile` builds. The image has
 the server and the build of the web app, and the server serves both. The server

@@ -1,9 +1,9 @@
 # Deployment
 
-The app will run at https://piirretyt.pomeranssi.fi, on the pomeranssi.fi server
+The app runs at https://piirretyt.pomeranssi.fi, on the pomeranssi.fi server
 next to the other services. Like them, it runs as a Docker image from GitHub
 Container Registry (GHCR), with the shared PostgreSQL, behind the front Caddy.
-The configuration of that server is in its own repo. Nothing is deployed yet.
+The configuration of that server is in its own repo.
 
 These are the settings of the deployment that the code depends on.
 
@@ -19,7 +19,7 @@ These are the settings of the deployment that the code depends on.
       TypeScript files through the type stripping of Node, which refuses files
       under `node_modules`. So a build that copies the packages into
       `node_modules`, such as `pnpm deploy`, fails at startup.
-- [ ] The port of the server is not published. Only Caddy reaches it, on the
+- [x] The port of the server is not published. Only Caddy reaches it, on the
       network of the containers. The login limit counts the attempts by the last
       address in `X-Forwarded-For`, which only Caddy can be trusted to set.
 - [x] The healthcheck of the container calls `/health`, which also checks the

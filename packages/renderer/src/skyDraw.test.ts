@@ -151,6 +151,16 @@ describe('the sky', () => {
     expect(sum(inside)).toBeGreaterThan(sum(out));
     expect(nightTint(sw(), false)).toBeUndefined();
   });
+
+  // Each part tint is a copy of the SVG of the part in the app.
+  it('makes few part tints over a change from dusk to night', () => {
+    const tints = new Set<string>();
+    for (let hour = 18; hour <= 19; hour += 0.001) {
+      tints.add(partTint(nightTint(sw({ hour }), false)!));
+    }
+    expect(tints.size).toBeLessThanOrEqual(33);
+    expect(tints.size).toBeGreaterThan(16);
+  });
 });
 
 describe('clouds', () => {

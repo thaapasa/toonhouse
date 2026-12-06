@@ -142,6 +142,27 @@ describe('the start values and the targets', () => {
     expect(setStartHour(scene(), 23.999).sky!.start).toBe(0);
   });
 
+  it('moves the time changes with the start when it wraps', () => {
+    const late = setStartHour(
+      scene([{ id: 'a', t: 1, length: 2, to: 25 }]),
+      24,
+    );
+    expect(late.sky!.start).toBe(0);
+    expect(late.sky!.changes[0]!.to).toBe(1);
+    const early = setStartHour(
+      scene([{ id: 'a', t: 1, length: 2, to: 3 }]),
+      -1,
+    );
+    expect(early.sky!.start).toBe(23);
+    expect(early.sky!.changes[0]!.to).toBe(27);
+  });
+
+  it("doesn't wrap the start if a time change would go below 0", () => {
+    const s = setStartHour(scene([{ id: 'a', t: 1, length: 2, to: 22 }]), 24);
+    expect(s.sky!.start).toBe(24);
+    expect(s.sky!.changes[0]!.to).toBe(22);
+  });
+
   it('sets the time of a change, past midnight too', () => {
     const s = scene([{ id: 'a', t: 1, length: 2, to: 20 }]);
     expect(setTimeTarget(s, 'a', 30).sky!.changes[0]!.to).toBe(30);

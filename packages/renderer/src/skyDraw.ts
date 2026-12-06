@@ -292,6 +292,15 @@ const DUSK_TINT = '#f0d2c0';
 const NIGHT_TINT = '#56659a';
 /** How much of the tint stays indoors, where the room has lights. */
 const INDOOR_TINT = 0.45;
+/**
+ * The steps of the night tint in each change of the phase. The app draws each
+ * tint of a part as a copy of its SVG. If all the channels step together, a
+ * change from day to dusk or from dusk to night makes only this many copies.
+ * Rounding each channel on its own would make about 100.
+ */
+const NIGHT_TINT_STEPS = 32;
+const tintStep = (v: number) =>
+  Math.round(v * NIGHT_TINT_STEPS) / NIGHT_TINT_STEPS;
 
 /**
  * The color that the night multiplies the scene by, or undefined for none.
@@ -302,7 +311,7 @@ export function nightTint(sw: SkyWeather, indoor: boolean): string | undefined {
   if (w.day >= 1) return undefined;
   const tint = blend(
     ['#ffffff', DUSK_TINT, NIGHT_TINT],
-    [w.day, w.dusk, w.night],
+    [w.day, w.dusk, w.night].map(tintStep),
   );
   return indoor ? mixColor('#ffffff', tint, INDOOR_TINT) : tint;
 }

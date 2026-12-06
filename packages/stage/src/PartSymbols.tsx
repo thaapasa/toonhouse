@@ -139,9 +139,11 @@ export interface PartSymbolsProps {
   patterns?: RolePatterns;
   /**
    * The tints that the drawing draws the parts in, from `partTints`. Each
-   * tint of a part gets a copy of its symbol in the tinted colors.
+   * tint of a part gets a copy of its symbol in the tinted colors. It is
+   * required because a drawing without the copies leaves its tinted parts
+   * out, such as the far limbs of a character and everything at night.
    */
-  tints?: PartTints | undefined;
+  tints: PartTints;
 }
 
 /** Defines the rig parts as `<symbol>`s, for use inside an `<svg>`. */
@@ -159,7 +161,7 @@ export function PartSymbols({
   // The tints of the parts as text, so that the copies are made again only
   // when the tints change, not with each new map.
   const tintKey = parts
-    .flatMap((p) => (tints?.get(p.id) ?? []).map((t) => `${p.id} ${t}`))
+    .flatMap((p) => (tints.get(p.id) ?? []).map((t) => `${p.id} ${t}`))
     .join(',');
   const tinted = useMemo(
     () =>
