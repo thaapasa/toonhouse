@@ -96,6 +96,9 @@ for something else or too vague.
 - **Playhead**: the line across the timeline at the current time, with a knob on
   the ruler. The stage shows the scene at this time, and a new action starts
   here. Not: cursor.
+- **Time bar**: the bar that floats over the bottom of the stage while the
+  timeline is hidden. It spans the whole scene, and the user drags its knob to
+  move the playhead. Not: scrubber, which belongs to the player.
 - **Time mark**: a dot on a row of the timeline where an action starts or ends,
   where its clip starts a new loop or where a walk gets to its last point. A tap
   moves the playhead there, and a dragged end snaps to the marks of loops and

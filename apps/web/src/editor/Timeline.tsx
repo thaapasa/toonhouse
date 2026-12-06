@@ -30,6 +30,7 @@ import { IconButton } from '../components/IconButton.tsx';
 import {
   BubbleIcon,
   CameraIcon,
+  ChevronDownIcon,
   CloudIcon,
   DeleteIcon,
   PauseIcon,
@@ -53,6 +54,7 @@ import { ChangeLane } from './ChangeLane.tsx';
 import type { EditRun } from './history.ts';
 import { useNames } from './names.ts';
 import { changesOf, type SkyRow } from './skyEdit.ts';
+import { MIN_TIMELINE_HEIGHT } from './TimelineGrip.tsx';
 import {
   formatTime,
   midPoints,
@@ -132,6 +134,11 @@ interface Props {
     t: number,
     run: EditRun,
   ): void;
+  /** Hides the timeline, and the editor shows the time bar instead. */
+  onHide(): void;
+  /** The height that the user has set, in CSS pixels. */
+  height: number;
+  hidden: boolean;
 }
 
 export function Timeline(props: Props) {
@@ -295,7 +302,12 @@ export function Timeline(props: Props) {
   };
 
   return (
-    <section className="timeline" aria-label={tr('editor.timeline')}>
+    <section
+      className="timeline"
+      aria-label={tr('editor.timeline')}
+      hidden={props.hidden}
+      style={{ height: props.height, minHeight: MIN_TIMELINE_HEIGHT }}
+    >
       <div className="transport">
         <IconButton
           small
@@ -383,6 +395,10 @@ export function Timeline(props: Props) {
         </IconButton>
         <IconButton small label="editor.zoomFit" onClick={zoom.zoomFit}>
           <ZoomFitIcon />
+        </IconButton>
+        <div className="divider" />
+        <IconButton small label="editor.hideTimeline" onClick={props.onHide}>
+          <ChevronDownIcon />
         </IconButton>
       </div>
 

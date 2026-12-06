@@ -657,9 +657,10 @@ button:disabled {
   white-space: nowrap;
 }
 
+/* The editor sets the height. When the window gets too low for it, the
+   timeline shrinks, but not below its minimum height. */
 .timeline {
-  height: 200px;
-  flex: none;
+  flex: 0 1 auto;
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -669,6 +670,82 @@ button:disabled {
      the ruler. */
   user-select: none;
   -webkit-user-select: none;
+}
+
+.timeline[hidden] {
+  display: none;
+}
+
+/* Sits on the top edge of the timeline, half over the stage area, so that a
+   finger can grab it. The middle of the header of the timeline is empty. */
+.timeline-grip {
+  position: relative;
+  z-index: 6;
+  height: 0;
+}
+
+.timeline-grip-handle {
+  position: absolute;
+  left: 50%;
+  top: -16px;
+  width: 88px;
+  height: 32px;
+  margin-left: -44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.timeline-grip-handle::after {
+  content: '';
+  width: 44px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--faint);
+}
+
+.timeline-grip-handle:hover::after,
+.timeline-grip-handle:active::after {
+  background: var(--accent);
+}
+
+/* Floats over the bottom of the stage while the timeline is hidden. It has
+   no background, so that the stage shows around the button and the track.
+   Only the button and the track take taps. */
+.time-bar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 20px 0 6px;
+  pointer-events: none;
+}
+
+.time-bar > * {
+  pointer-events: auto;
+}
+
+.time-bar .button,
+.time-bar .scrubber-track {
+  box-shadow:
+    0 0 0 1px var(--line-2),
+    0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Ends before the floating properties pane, which is 300 pixels wide. */
+.time-bar.beside-pane {
+  right: 316px;
+}
+
+/* The buttons at the corner of the stage stay above the time bar. */
+.stage-area.with-time-bar .stage-home {
+  bottom: 52px;
 }
 
 .transport {

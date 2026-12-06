@@ -127,12 +127,21 @@ import {
   removeChange,
   type SkyRow,
 } from './skyEdit.ts';
+import { TimeBar } from './TimeBar.tsx';
 import { Timeline, type TimelineSelection } from './Timeline.tsx';
+import {
+  MIN_STAGE_AREA_HEIGHT,
+  MIN_TIMELINE_HEIGHT,
+  TimelineGrip,
+} from './TimelineGrip.tsx';
 import { timelineLength } from './timelineMath.ts';
 import { useCartoonContent } from './useCartoonContent.ts';
 
 const PANE_KEY = 'toonhouse-properties-open';
 const ATTACH_KEY = 'toonhouse-properties-attached';
+const TIMELINE_OPEN_KEY = 'toonhouse-timeline-open';
+const TIMELINE_HEIGHT_KEY = 'toonhouse-timeline-height';
+const TIMELINE_HEIGHT = 200;
 
 /** A cartoon without scenes gets its first scene when it opens. */
 const withScene = (c: CartoonContent): CartoonContent =>
@@ -215,6 +224,19 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     localStorage.setItem(ATTACH_KEY, String(on));
     setAttachedState(on);
   };
+  const [timelineOpen, setTimelineOpenState] = useState(
+    () => localStorage.getItem(TIMELINE_OPEN_KEY) !== 'false',
+  );
+  const setTimelineOpen = (open: boolean) => {
+    localStorage.setItem(TIMELINE_OPEN_KEY, String(open));
+    setTimelineOpenState(open);
+  };
+  const [timelineHeight, setTimelineHeight] = useState(() =>
+    Math.max(
+      Number(localStorage.getItem(TIMELINE_HEIGHT_KEY)) || TIMELINE_HEIGHT,
+      MIN_TIMELINE_HEIGHT,
+    ),
+  );
   // The walk point that the user works on in the properties pane.
   const [focusPoint, setFocusPoint] = useState<number | null>(null);
 
@@ -694,7 +716,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
         </Link>
       </header>
 
-      <div className="editor-body">
+      <div className="editor-body" style={{ minHeight: MIN_STAGE_AREA_HEIGHT }}>
         <nav className="tool-rail" aria-label={tr('editor.library')}>
           <IconButton
             label="editor.cast"
@@ -744,7 +766,9 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
             <SoundIcon />
           </IconButton>
         </nav>
-        <div className="stage-area">
+        <div
+          className={timelineOpen ? 'stage-area' : 'stage-area with-time-bar'}
+        >
           {bg && frame ? (
             <EditorStage
               scene={scene}
@@ -832,11 +856,32 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
                   </IconButton>
                 </div>
               )}
+          {!timelineOpen && (
+            <TimeBar
+              t={t}
+              duration={duration}
+              playing={playback.playing}
+              besidePane={paneOpen && !attached}
+              onSeek={playback.seek}
+              onPlay={play}
+              onShow={() => setTimelineOpen(true)}
+            />
+          )}
         </div>
         {paneOpen && attached && pane}
       </div>
 
+      {timelineOpen && (
+        <TimelineGrip
+          onHeight={setTimelineHeight}
+          onDone={(h) => localStorage.setItem(TIMELINE_HEIGHT_KEY, String(h))}
+        />
+      )}
       <Timeline
+        // Hidden, not removed, so that it keeps its zoom and scroll.
+        hidden={!timelineOpen}
+        height={timelineHeight}
+        onHide={() => setTimelineOpen(false)}
         scene={scene}
         cast={cast}
         background={bg?.background ?? null}

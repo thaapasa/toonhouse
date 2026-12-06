@@ -7,19 +7,11 @@ import {
   cartoonTime,
   type CartoonTimeline,
   cartoonTimeline,
-  clamp,
   FPS,
   sceneFrame,
 } from '@toonhouse/renderer';
 import { usePlayback } from '@toonhouse/stage';
-import {
-  type KeyboardEvent,
-  type PointerEvent,
-  useEffect,
-  useEffectEvent,
-  useMemo,
-  useRef,
-} from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef } from 'react';
 
 import {
   BigCloseIcon,
@@ -30,6 +22,7 @@ import {
   PlayIcon,
 } from '../components/icons.tsx';
 import { SceneDrawing } from '../components/SceneDrawing.tsx';
+import { Scrubber } from '../components/Scrubber.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { LIBRARY } from '../library/index.ts';
 import { useFullscreen } from './useFullscreen.ts';
@@ -118,6 +111,9 @@ export function Player(props: { cartoon: Cartoon; content: CartoonContent }) {
           t={playback.t}
           duration={timeline.duration}
           playing={playback.playing}
+          label="player.position"
+          valueText={`${formatTime(playback.t)} / ${formatTime(timeline.duration)}`}
+          keyStep={KEY_STEP}
           onSeek={playback.seek}
           onPlay={playback.setPlaying}
         />
@@ -178,76 +174,6 @@ function PlayerStage(props: {
           prefix="player"
         />
       </svg>
-    </div>
-  );
-}
-
-/**
- * The position in the cartoon. Dragging it pauses the playback, and the
- * playback goes on when the finger lifts, if it was playing.
- */
-function Scrubber(props: {
-  t: number;
-  duration: number;
-  playing: boolean;
-  onSeek(t: number): void;
-  onPlay(playing: boolean): void;
-}) {
-  const { t, duration } = props;
-  const { tr } = useI18n();
-  const drag = useRef<{ pointer: number; resume: boolean } | null>(null);
-  const share = duration > 0 ? Math.min(t / duration, 1) : 0;
-
-  const timeAt = (e: PointerEvent<HTMLDivElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    const x = clamp((e.clientX - r.left) / r.width, 0, 1);
-    return Math.round(x * duration * FPS) / FPS;
-  };
-  const down = (e: PointerEvent<HTMLDivElement>) => {
-    if (drag.current || duration === 0) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { pointer: e.pointerId, resume: props.playing };
-    props.onSeek(timeAt(e));
-  };
-  const move = (e: PointerEvent<HTMLDivElement>) => {
-    if (drag.current?.pointer === e.pointerId) props.onSeek(timeAt(e));
-  };
-  const up = (e: PointerEvent<HTMLDivElement>) => {
-    if (drag.current?.pointer !== e.pointerId) return;
-    const { resume } = drag.current;
-    drag.current = null;
-    if (resume && t < duration) props.onPlay(true);
-  };
-  const key = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step =
-      e.key === 'ArrowRight' ? KEY_STEP : e.key === 'ArrowLeft' ? -KEY_STEP : 0;
-    if (e.key === 'Home') props.onSeek(0);
-    else if (e.key === 'End') props.onSeek(duration);
-    else if (step) props.onSeek(t + step);
-    else return;
-    e.preventDefault();
-  };
-
-  return (
-    <div
-      className="scrubber"
-      role="slider"
-      tabIndex={0}
-      aria-label={tr('player.position')}
-      aria-valuemin={0}
-      aria-valuemax={Math.round(duration)}
-      aria-valuenow={Math.round(t)}
-      aria-valuetext={`${formatTime(t)} / ${formatTime(duration)}`}
-      onPointerDown={down}
-      onPointerMove={move}
-      onPointerUp={up}
-      onPointerCancel={up}
-      onKeyDown={key}
-    >
-      <div className="scrubber-track">
-        <div className="scrubber-fill" style={{ width: `${share * 100}%` }} />
-        <div className="scrubber-thumb" style={{ left: `${share * 100}%` }} />
-      </div>
     </div>
   );
 }

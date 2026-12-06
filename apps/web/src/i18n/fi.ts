@@ -121,6 +121,10 @@ export const fi: Texts = {
   'editor.actionStart':
     'Toiminto alkaa kohdassa {time}. Vedä siirtääksesi alkua.',
   'editor.zoomFit': 'Näytä koko kohtaus',
+  'editor.hideTimeline': 'Piilota aikajana',
+  'editor.showTimeline': 'Näytä aikajana',
+  'editor.timelineHeight': 'Aikajanan korkeus',
+  'editor.timeBar': 'Aika',
   'editor.stageHome': 'Näytä koko tausta',
   'editor.emptyTimeline': 'Hahmojen toiminnot näkyvät tässä.',
   'editor.notOwner': 'Vain piirretyn tekijä voi muokata sitä.',

@@ -40,6 +40,15 @@ The speech bubbles on the timeline are in [Speech bubbles](bubbles.md).
 - [x] User can zoom in so far that each frame shows on the timeline. The ruler
       shows shorter steps of time, down to a tenth of a second, as the user
       zooms in.
+- [x] User can make the timeline taller or shorter by dragging a grip on its top
+      edge. The stage gets the rest of the height. The timeline can grow until
+      the stage is too small to render. The editor remembers the height.
+- [x] User can hide the timeline. Then a time bar floats over the bottom of the
+      stage, as wide as the stage, and doesn't cover the properties pane. The
+      time bar spans the whole scene. It has only a knob at the playhead, which
+      the user drags to move in time, and a button that opens the timeline
+      again. The button is easy to see. The editor remembers whether the
+      timeline is open.
 - [x] The names of the rows and the ruler stay in sight when the timeline
       scrolls.
 - [x] The timeline goes on past the end of the scene, and shows where the scene

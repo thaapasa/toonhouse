@@ -156,6 +156,18 @@ export const ZoomInIcon = () => (
   </Icon>
 );
 
+export const ChevronUpIcon = () => (
+  <Icon size={18}>
+    <path d="M6 15l6-6 6 6" />
+  </Icon>
+);
+
+export const ChevronDownIcon = () => (
+  <Icon size={18}>
+    <path d="M6 9l6 6 6-6" />
+  </Icon>
+);
+
 export const ZoomFitIcon = () => (
   <Icon size={18}>
     <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" />
