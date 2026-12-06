@@ -21,6 +21,7 @@ import {
   nightTint,
   type SkyWeather,
 } from './skyDraw.ts';
+import { tintNode } from './tint.ts';
 
 /**
  * The view of the camera on the ground layer. The view has the shape of the
@@ -220,7 +221,7 @@ export function drawScene(
     type: 'group',
     children: [
       ...inSky(drawSky(bg, sky)),
-      { type: 'group', ...(tint && { tint }), children: tinted },
+      ...(tint ? tinted.map((n) => tintNode(n, tint)) : tinted),
     ],
   };
 }

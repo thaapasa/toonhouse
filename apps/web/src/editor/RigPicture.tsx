@@ -9,7 +9,7 @@ import {
   presetPatterns,
   restClip,
 } from '@toonhouse/renderer';
-import { Drawing, PartSymbols } from '@toonhouse/stage';
+import { Drawing, PartSymbols, partTints } from '@toonhouse/stage';
 import { memo, useMemo } from 'react';
 
 import type { RigAsset } from '../library/index.ts';
@@ -47,6 +47,7 @@ export const RigPicture = memo(function RigPicture(props: {
             sources={sources}
             colors={colors}
             patterns={patterns}
+            tints={partTints(node, props.prefix)}
           />
           <Drawing node={node} prefix={props.prefix} />
         </>

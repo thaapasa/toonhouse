@@ -19,6 +19,7 @@ import {
   type SkyWeather,
   skyWeatherAt,
 } from './skyDraw.ts';
+import { partTint } from './tint.ts';
 
 const bg = testHills as Background;
 const room = testRoom as Background;
@@ -237,9 +238,13 @@ describe('clouds', () => {
       bg,
       sw({ weather: { ...FAIR_WEATHER, cloudDark: 1 } }),
     );
-    expect(dark?.type === 'group' && dark.tint).toBe('#6f7886');
-    const light = drawClouds(bg, sw());
-    expect(light?.type === 'group' && light.tint).toBeUndefined();
+    const tints = (node: DrawNode | null) =>
+      node?.type === 'group'
+        ? node.children.map((c) => c.type === 'part' && c.tint)
+        : [];
+    expect(tints(dark).length).toBeGreaterThan(0);
+    for (const t of tints(dark)) expect(t).toBe(partTint('#6f7886'));
+    for (const t of tints(drawClouds(bg, sw()))) expect(t).toBeUndefined();
   });
 });
 
@@ -286,9 +291,9 @@ describe('the scene', () => {
   };
 
   function kinds(node: DrawNode): string[] {
-    if (node.type === 'part') return [node.part];
-    if (node.type === 'group')
-      return [...(node.tint ? ['tint'] : []), ...node.children.flatMap(kinds)];
+    if (node.type === 'part')
+      return [node.tint ? `${node.part} tinted` : node.part];
+    if (node.type === 'group') return node.children.flatMap(kinds);
     if (node.type === 'rect')
       return [typeof node.fill === 'string' ? 'rect' : 'veil'];
     if (node.type === 'path') return [node.stroke ? 'rain' : 'dots'];
@@ -320,14 +325,13 @@ describe('the scene', () => {
       'veil',
       'dots',
       'dots',
-      'tint',
-      'hills',
+      'hills tinted',
       'veil',
-      'meadow',
+      'meadow tinted',
       'veil',
       'rain',
-      'ground',
-      'grass',
+      'ground tinted',
+      'grass tinted',
       'rain',
     ]);
   });
@@ -336,11 +340,6 @@ describe('the scene', () => {
     const order = kinds(
       drawScene(room, wholeBackground(room), [], skyWeatherAt(scene, room, 1)),
     ).filter((k) => !k.startsWith('sky-cloud'));
-    expect(order.slice(order.indexOf('tint'))).toEqual([
-      'tint',
-      'veil',
-      'rain',
-      'room',
-    ]);
+    expect(order.slice(-3)).toEqual(['veil', 'rain', 'room tinted']);
   });
 });

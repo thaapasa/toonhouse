@@ -41,13 +41,6 @@ export type DrawNode =
   | {
       type: 'group';
       transform?: Matrix;
-      /** Brightness of everything in the group, from 0 to 1. */
-      shade?: number;
-      /**
-       * A CSS hex color that the colors of everything in the group are
-       * multiplied by, such as the blue of the night. White changes nothing.
-       */
-      tint?: string;
       /** How much the group covers what is behind it, from 0 to 1. */
       opacity?: number;
       /**
@@ -68,6 +61,11 @@ export type DrawNode =
       width: number;
       height: number;
       transform: Matrix;
+      /**
+       * A CSS hex color that the colors of the part are multiplied by, such
+       * as the blue of the night. See `tintNode`.
+       */
+      tint?: string;
     }
   | ({ type: 'path'; d: string } & PathStyle)
   | {

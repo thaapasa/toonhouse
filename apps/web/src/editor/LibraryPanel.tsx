@@ -4,7 +4,7 @@
 // the SVG files of its asset have loaded.
 import type { CastMember } from '@toonhouse/model';
 import { drawScene, restingSky, wholeBackground } from '@toonhouse/renderer';
-import { Drawing, PartSymbols } from '@toonhouse/stage';
+import { Drawing, PartSymbols, partTints } from '@toonhouse/stage';
 import { memo, useState } from 'react';
 
 import { IconButton } from '../components/IconButton.tsx';
@@ -226,6 +226,7 @@ const BackgroundPicture = memo(function BackgroundPicture({
   const bg = asset.background;
   const node = drawScene(bg, wholeBackground(bg), [], restingSky(bg));
   const prefix = `lib-background-${asset.id}`;
+  const tints = partTints(node, prefix);
   useSources([SKY_FILES, asset.files]);
   const sources = loadedSources(asset.files);
   const skySources = loadedSources(SKY_FILES);
@@ -237,8 +238,8 @@ const BackgroundPicture = memo(function BackgroundPicture({
     >
       {sources && skySources && (
         <>
-          <PartSymbols prefix={prefix} sources={skySources} />
-          <PartSymbols prefix={prefix} sources={sources} />
+          <PartSymbols prefix={prefix} sources={skySources} tints={tints} />
+          <PartSymbols prefix={prefix} sources={sources} tints={tints} />
           <Drawing node={node} prefix={prefix} />
         </>
       )}

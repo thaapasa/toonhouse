@@ -24,6 +24,7 @@ import { type DrawNode, drawRig } from './draw.ts';
 import { rotate, sub, twoBoneJoint } from './math.ts';
 import { defaultDrawOrder, drawOrder } from './order.ts';
 import { clearOfGround } from './rabbit.ts';
+import { partTint, shadeTint } from './tint.ts';
 
 const rig = boy as CutoutRig;
 const bird = chicken as BirdRig;
@@ -430,16 +431,23 @@ describe('draw order', () => {
     ]);
   });
 
-  it('draws the far side in one shaded group, as before', () => {
+  it('draws the far side in the far shade', () => {
     const node = drawRig(rig, idle, { facing: 1 }).node;
-    const character = node.type === 'group' ? node.children[1] : undefined;
-    const children = character?.type === 'group' ? character.children : [];
-    const far = children[0];
-    expect(far?.type === 'group' && far.shade).toBe(rig.farShade);
-    expect(far && layers(far)).toEqual(['hand', 'foot']);
-    expect(children.filter((c) => c.type === 'group' && c.shade)).toHaveLength(
-      1,
-    );
+    const tints = (n: DrawNode): (string | undefined)[] =>
+      n.type === 'part'
+        ? [n.tint]
+        : n.type === 'group'
+          ? n.children.flatMap(tints)
+          : [];
+    const shade = partTint(shadeTint(rig.farShade));
+    expect(tints(node)).toEqual([
+      shade,
+      shade,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
     expect(layers(node)).toEqual([
       'hand',
       'foot',

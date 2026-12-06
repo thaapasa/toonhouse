@@ -7,6 +7,7 @@
 import type { PartId, Rig, RigPart } from '@toonhouse/model';
 
 import type { DrawNode } from './draw.ts';
+import { shadeTint, tintNode } from './tint.ts';
 
 interface Slot {
   id: string;
@@ -15,17 +16,9 @@ interface Slot {
    * A drawn limb has none.
    */
   parts: readonly PartId[];
-  /** On the far side, drawn with the far shade. See `FarGroup`. */
-  far?: FarGroup;
+  /** On the far side, drawn with the far shade. */
+  far?: true;
 }
-
-/**
- * The far entries next to each other in the draw order share one group with
- * the far shade if they have the same `FarGroup`. The far ear of the rabbit
- * has a group of its own, because a shared group changes the anti-aliasing of
- * the whole drawing in Chrome.
- */
-export type FarGroup = 'body' | 'head';
 
 /** One thing in the draw order: a drawn limb or a layer of a part. */
 export interface DrawEntry {
@@ -37,7 +30,7 @@ export interface DrawEntry {
   /** The layer, if this is not the main layer of the part or a limb. */
   layer?: string;
   /** On the far side, drawn with the far shade of the rig. */
-  far?: FarGroup;
+  far?: true;
 }
 
 /** The slots of each rig kind, in the default draw order. */
@@ -48,10 +41,10 @@ function slots(rig: Rig): Slot[] {
       const behind = rig.feetBehindTorso === true;
       const footNear: Slot = { id: 'footNear', parts: ['foot'] };
       return [
-        { id: 'armFar', parts: [], far: 'body' },
-        { id: 'handFar', parts: ['hand'], far: 'body' },
-        { id: 'legFar', parts: [], far: 'body' },
-        { id: 'footFar', parts: ['foot'], far: 'body' },
+        { id: 'armFar', parts: [], far: true },
+        { id: 'handFar', parts: ['hand'], far: true },
+        { id: 'legFar', parts: [], far: true },
+        { id: 'footFar', parts: ['foot'], far: true },
         { id: 'legNear', parts: [] },
         ...(behind ? [footNear] : []),
         { id: 'torso', parts: ['torso'] },
@@ -66,9 +59,9 @@ function slots(rig: Rig): Slot[] {
     }
     case 'bird':
       return [
-        { id: 'wingFar', parts: ['wing', 'wingOpen'], far: 'body' },
-        { id: 'legFar', parts: [], far: 'body' },
-        { id: 'footFar', parts: ['foot'], far: 'body' },
+        { id: 'wingFar', parts: ['wing', 'wingOpen'], far: true },
+        { id: 'legFar', parts: [], far: true },
+        { id: 'footFar', parts: ['foot'], far: true },
         { id: 'legNear', parts: [] },
         { id: 'footNear', parts: ['foot'] },
         // The neck goes behind the body and the head, so only its middle
@@ -80,11 +73,11 @@ function slots(rig: Rig): Slot[] {
       ];
     case 'rabbit':
       return [
-        { id: 'hindLegFar', parts: [], far: 'body' },
-        { id: 'footFar', parts: ['foot'], far: 'body' },
-        { id: 'frontLegFar', parts: [], far: 'body' },
-        { id: 'pawFar', parts: ['paw'], far: 'body' },
-        { id: 'earFar', parts: ['ear'], far: 'head' },
+        { id: 'hindLegFar', parts: [], far: true },
+        { id: 'footFar', parts: ['foot'], far: true },
+        { id: 'frontLegFar', parts: [], far: true },
+        { id: 'pawFar', parts: ['paw'], far: true },
+        { id: 'earFar', parts: ['ear'], far: true },
         { id: 'earNear', parts: ['ear'] },
         { id: 'hindLegNear', parts: [] },
         { id: 'body', parts: ['body'] },
@@ -176,31 +169,19 @@ export function layered(
 
 /**
  * The nodes of the slots in the draw order of the rig, with the far entries
- * in groups with the far shade.
+ * in the far shade.
  */
 export function arrange(
   rig: Rig,
   drawn: Record<string, SlotDrawing | undefined>,
 ): DrawNode[] {
+  const shade = shadeTint('farShade' in rig ? rig.farShade : 1);
   const out: DrawNode[] = [];
-  let shaded = null as { far: FarGroup; nodes: DrawNode[] } | null;
   for (const e of drawOrder(rig)) {
     const slot = drawn[e.slot];
     const nodes = e.layer === undefined ? slot?.nodes : slot?.layers?.[e.layer];
     if (!nodes?.length) continue;
-    if (!e.far) {
-      shaded = null;
-      out.push(...nodes);
-    } else if (shaded?.far === e.far) {
-      shaded.nodes.push(...nodes);
-    } else {
-      shaded = { far: e.far, nodes: [...nodes] };
-      out.push({
-        type: 'group',
-        shade: 'farShade' in rig ? rig.farShade : 1,
-        children: shaded.nodes,
-      });
-    }
+    out.push(...(e.far ? nodes.map((n) => tintNode(n, shade)) : nodes));
   }
   return out;
 }

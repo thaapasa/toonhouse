@@ -76,7 +76,7 @@ export { drawRig, partBounds } from './draw.ts';
 export type { Library, PlacedActor, SceneFrame } from './frame.ts';
 export { actorKind, sceneFrame } from './frame.ts';
 export { clamp } from './math.ts';
-export type { DrawEntry, FarGroup } from './order.ts';
+export type { DrawEntry } from './order.ts';
 export { defaultDrawOrder, drawOrder } from './order.ts';
 export type { ActorState } from './scene.ts';
 export {
@@ -114,4 +114,5 @@ export {
   skyColors,
   skyWeatherAt,
 } from './skyDraw.ts';
+export { multiplyColor, partTint, shadeTint, tintNode } from './tint.ts';
 export type { ColorChoice } from '@toonhouse/model';

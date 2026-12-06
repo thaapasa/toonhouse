@@ -1,6 +1,8 @@
 import type { RoleColors, RolePatterns } from '@toonhouse/model';
+import { multiplyColor } from '@toonhouse/renderer';
 import { useMemo } from 'react';
 
+import { type PartTints, tintedId } from './Drawing.tsx';
 import { patternTile } from './patterns.ts';
 
 /** The SVG text of each layer of the rig parts, by `layerKey`. */
@@ -102,6 +104,31 @@ function parse(
   });
 }
 
+/**
+ * The colors that a tint multiplies. The asset SVGs write their colors as
+ * hex in these attributes, and so do the recoloring and the patterns here.
+ */
+const COLOR_ATTR = /\b(fill|stroke|stop-color)="(#[0-9a-fA-F]{3,8})"/g;
+
+/** The ids inside a symbol, such as of a pattern, and the links to them. */
+const INNER_ID = /\b(id="|url\(#)([^")]+)/g;
+
+/**
+ * The content of a symbol in the colors multiplied by `tint`. The ids inside
+ * get the tint too, so that the copy uses its own tinted patterns.
+ */
+export const tintContent = (content: string, tint: string) =>
+  content
+    .replace(
+      COLOR_ATTR,
+      (_, attr: string, color: string) =>
+        `${attr}="${multiplyColor(color, tint)}"`,
+    )
+    .replace(
+      INNER_ID,
+      (_, start: string, id: string) => `${start}${tintedId(id, tint)}`,
+    );
+
 export interface PartSymbolsProps {
   prefix: string;
   /** The SVG text of each layer. The files come from the repo, not from users. */
@@ -110,6 +137,11 @@ export interface PartSymbolsProps {
   colors?: RoleColors;
   /** Patterns to draw over the color roles, such as stars on a robe. */
   patterns?: RolePatterns;
+  /**
+   * The tints that the drawing draws the parts in, from `partTints`. Each
+   * tint of a part gets a copy of its symbol in the tinted colors.
+   */
+  tints?: PartTints | undefined;
 }
 
 /** Defines the rig parts as `<symbol>`s, for use inside an `<svg>`. */
@@ -118,14 +150,35 @@ export function PartSymbols({
   sources,
   colors,
   patterns,
+  tints,
 }: PartSymbolsProps) {
   const parts = useMemo(
     () => parse(prefix, sources, colors, patterns),
     [prefix, sources, colors, patterns],
   );
+  // The tints of the parts as text, so that the copies are made again only
+  // when the tints change, not with each new map.
+  const tintKey = parts
+    .flatMap((p) => (tints?.get(p.id) ?? []).map((t) => `${p.id} ${t}`))
+    .join(',');
+  const tinted = useMemo(
+    () =>
+      tintKey === ''
+        ? []
+        : tintKey.split(',').map((entry) => {
+            const [id, tint] = entry.split(' ') as [string, string];
+            const part = parts.find((p) => p.id === id)!;
+            return {
+              ...part,
+              id: tintedId(id, tint),
+              content: tintContent(part.content, tint),
+            };
+          }),
+    [parts, tintKey],
+  );
   return (
     <defs>
-      {parts.map((p) => (
+      {[...parts, ...tinted].map((p) => (
         <symbol
           key={p.id}
           id={p.id}

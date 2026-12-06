@@ -24,6 +24,7 @@ import {
   weatherAt,
   windDrift,
 } from './sky.ts';
+import { tintNode } from './tint.ts';
 
 /** The sky and the weather of a scene at one moment, as `drawScene` draws them. */
 export interface SkyWeather {
@@ -505,11 +506,8 @@ export function drawClouds(bg: Background, sw: SkyWeather): DrawNode | null {
   slots.sort((a, b) => a.size - b.size);
   const tint =
     cloudDark > 0 ? mixColor('#ffffff', STORM_GRAY, cloudDark) : undefined;
-  return {
-    type: 'group',
-    ...(tint && { tint }),
-    children: slots.map((s) => s.node),
-  };
+  const node: DrawNode = { type: 'group', children: slots.map((s) => s.node) };
+  return tint ? tintNode(node, tint) : node;
 }
 
 /** The particles of rain or snow that fall behind or in front of the actors. */

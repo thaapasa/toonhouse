@@ -6,7 +6,7 @@ import {
   restingSky,
   wholeBackground,
 } from '@toonhouse/renderer';
-import { Drawing, PartSymbols } from '@toonhouse/stage';
+import { Drawing, PartSymbols, partTints } from '@toonhouse/stage';
 import type { ReactNode } from 'react';
 
 import { type BackgroundAsset, SKY_SOURCES } from '../backgrounds.ts';
@@ -127,7 +127,11 @@ function Thumbnail({ character }: { character: Character }) {
   return (
     <span className="thumb">
       <svg viewBox={viewBox} aria-hidden="true">
-        <PartSymbols prefix={prefix} sources={character.parts} />
+        <PartSymbols
+          prefix={prefix}
+          sources={character.parts}
+          tints={partTints(node, prefix)}
+        />
         <Drawing node={node} prefix={prefix} />
       </svg>
     </span>
@@ -138,6 +142,7 @@ function BackgroundThumbnail({ asset }: { asset: BackgroundAsset }) {
   const prefix = `thumb-bg-${asset.id}`;
   const bg = asset.background;
   const node = drawScene(bg, wholeBackground(bg), [], restingSky(bg));
+  const tints = partTints(node, prefix);
   return (
     <span className="thumb">
       <svg
@@ -145,8 +150,8 @@ function BackgroundThumbnail({ asset }: { asset: BackgroundAsset }) {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <PartSymbols prefix={prefix} sources={SKY_SOURCES} />
-        <PartSymbols prefix={prefix} sources={asset.sources} />
+        <PartSymbols prefix={prefix} sources={SKY_SOURCES} tints={tints} />
+        <PartSymbols prefix={prefix} sources={asset.sources} tints={tints} />
         <Drawing node={node} prefix={prefix} />
       </svg>
     </span>

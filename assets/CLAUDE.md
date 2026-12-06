@@ -553,6 +553,14 @@ edges and leftovers of the background.
 If two colors merge in the trace, run it again with a fixed palette. Pick the
 colors from the image, such as `--palette '#3a2410,#f8c48c,#e01010,#22b010'`.
 
+## Colors in the SVG files
+
+Write each color of an SVG as a hex color in a `fill`, `stroke` or `stop-color`
+attribute, such as `fill="#3a2410"`. The redraw and the trace scripts already do
+this. The app tints the drawings at night, under dark clouds and on the far side
+of a character by changing these colors, so a color in a `style` attribute or a
+named color, such as `white`, doesn't get the tint.
+
 ## What to commit
 
 Commit the final SVG, the `.prompt.json` of the image it came from and the

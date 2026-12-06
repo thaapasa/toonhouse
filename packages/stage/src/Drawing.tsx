@@ -18,9 +18,20 @@ const matrix = (m: Matrix | undefined) =>
 export const layerKey = (part: PartId, layer?: string) =>
   layer === undefined ? part : `${part}.${layer}`;
 
-/** The id of the `<symbol>` of a layer of a rig part, made by `PartSymbols`. */
-export const partId = (prefix: string, part: PartId, layer?: string) =>
-  `${prefix}-${layerKey(part, layer)}`;
+/**
+ * The id of the `<symbol>` of a layer of a rig part, made by `PartSymbols`,
+ * in the colors multiplied by `tint` if set.
+ */
+export const partId = (
+  prefix: string,
+  part: PartId,
+  layer?: string,
+  tint?: string,
+) => tintedId(`${prefix}-${layerKey(part, layer)}`, tint);
+
+/** The id of the copy of a symbol with the colors multiplied by `tint`. */
+export const tintedId = (id: string, tint?: string) =>
+  tint ? `${id}-t${tint.slice(1)}` : id;
 
 /**
  * The prefix of the part symbols of an actor in a drawing of several actors,
@@ -46,18 +57,6 @@ function clipShape(shape: ClipShape) {
   );
 }
 
-const hex = (c: string, i: number) => parseInt(c.slice(i, i + 2), 16) / 255;
-
-/**
- * The matrix of an SVG filter that multiplies each color by `tint`, a CSS hex
- * color. The filter works in sRGB, so that it multiplies the colors as they
- * are written.
- */
-const tintMatrix = (tint: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => hex(tint, i).toFixed(4));
-  return `${r} 0 0 0 0 0 ${g} 0 0 0 0 0 ${b} 0 0 0 0 0 1 0`;
-};
-
 function gradient(id: string, fill: VerticalGradient) {
   return (
     <linearGradient id={id} x1={0} y1={0} x2={0} y2={1}>
@@ -79,7 +78,6 @@ function render(node: DrawNode, prefix: string, key: string): ReactNode {
       const clipId = node.clip ? `${prefix}-clip-${key}` : undefined;
       const inner =
         node.actor === undefined ? prefix : actorPrefix(prefix, node.actor);
-      const tintId = node.tint ? `${prefix}-tint-${key}` : undefined;
       const children = node.children.map((c, i) =>
         render(c, inner, `${key}-${i}`),
       );
@@ -94,20 +92,9 @@ function render(node: DrawNode, prefix: string, key: string): ReactNode {
           data-actor={node.actor}
           transform={matrix(node.transform)}
           opacity={node.opacity}
-          style={
-            node.shade === undefined
-              ? undefined
-              : { filter: `brightness(${node.shade})` }
-          }
         >
           {node.clip && <clipPath id={clipId}>{clipShape(node.clip)}</clipPath>}
-          {node.tint && (
-            <filter id={tintId} colorInterpolationFilters="sRGB">
-              <feColorMatrix type="matrix" values={tintMatrix(node.tint)} />
-            </filter>
-          )}
-          {/* The tint has a group of its own, so that it doesn't replace the shade. */}
-          {tintId ? <g filter={`url(#${tintId})`}>{clipped}</g> : clipped}
+          {clipped}
         </g>
       );
     }
@@ -115,7 +102,7 @@ function render(node: DrawNode, prefix: string, key: string): ReactNode {
       return (
         <use
           key={key}
-          href={`#${partId(prefix, node.part, node.layer)}`}
+          href={`#${partId(prefix, node.part, node.layer, node.tint)}`}
           width={node.width}
           height={node.height}
           transform={matrix(node.transform)}
@@ -203,6 +190,31 @@ export interface DrawingProps {
    */
   prefix: string;
 }
+
+/**
+ * The tints that the parts of `node` are drawn in, by the id of the symbol
+ * of the part. Give them to each `PartSymbols` of the drawing, so that it
+ * makes the tinted copies of its symbols.
+ */
+export function partTints(node: DrawNode, prefix: string): PartTints {
+  const tints = new Map<string, string[]>();
+  const walk = (n: DrawNode, p: string) => {
+    if (n.type === 'group') {
+      const inner = n.actor === undefined ? p : actorPrefix(p, n.actor);
+      for (const c of n.children) walk(c, inner);
+    } else if (n.type === 'part' && n.tint) {
+      const id = partId(p, n.part, n.layer);
+      const list = tints.get(id);
+      if (!list) tints.set(id, [n.tint]);
+      else if (!list.includes(n.tint)) list.push(n.tint);
+    }
+  };
+  walk(node, prefix);
+  return tints;
+}
+
+/** The tints of the parts of a drawing, by symbol id. See `partTints`. */
+export type PartTints = ReadonlyMap<string, readonly string[]>;
 
 /** Draws renderer output as SVG elements, for use inside an `<svg>`. */
 export function Drawing({ node, prefix }: DrawingProps) {

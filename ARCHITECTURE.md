@@ -272,10 +272,20 @@ order:
 6. Outdoors, the near rain and snow.
 
 The night tints everything from the clouds on by multiplying its colors with a
-blue color, the `tint` of a group, which the stage draws as an SVG filter.
-Indoors the tint is weaker, as the room has lights. The sky, the stars, the sun
-and the moon don't get the tint, and neither do the bubbles, which the frame
-draws apart. A scene with the sun off has no sun, moon, stars or night.
+blue color. Indoors the tint is weaker, as the room has lights. The sky, the
+stars, the sun and the moon don't get the tint, and neither do the bubbles,
+which the frame draws apart. A scene with the sun off has no sun, moon, stars or
+night. The dark clouds and the far shade of a rig are tints too.
+
+`tintNode` writes a tint into the colors of the shapes that the renderer draws,
+and gives each part the tint as its `tint`. The stage draws a part with a tint
+from a copy of its symbol in the tinted colors, which `PartSymbols` makes from
+the hex colors of the SVG. The renderer rounds the tints of the parts to 64
+levels for each channel, so a tint that changes, such as at dusk, makes a new
+copy only now and then. The stage doesn't use SVG filters for the tints, because
+Safari draws everything under a filter again on the CPU whenever anything under
+it moves. With rain over the whole frame, that made playback on an iPad drop to
+a few frames a second.
 
 The clouds and the snow move sideways by the wind added up from the start of the
 scene, `windDrift`, so that they don't jump when the wind changes. Between the
