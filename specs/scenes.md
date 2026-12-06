@@ -123,3 +123,14 @@ scene editor, but not the selection. When shot composition starts:
   A hook checks the selection against the scene, so that an undo can't leave an
   id that no longer exists, and it knows which actions are walks.
 - Move the choice of the toolbar for the selection into a component of its own.
+
+### Faster pinch zoom
+
+Each step of a pinch sets a new `viewBox` on the stage, and Safari draws the
+whole scene again at the new zoom. If the pinch is slow on an older iPad, zoom
+the stage with a CSS transform during the gesture. Set the transform on the
+`<svg>` element through its ref, without a render, and set the real `viewBox`
+once when the fingers lift. The GPU then scales the picture that is already
+drawn. While the user zooms in, the picture is a bit blurry, and when they zoom
+out, the edges stay empty until the fingers lift. The same works for a pan with
+two fingers, and for the wheel and the trackpad after a short pause.
