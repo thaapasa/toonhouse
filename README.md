@@ -14,6 +14,22 @@ cartoons, a first version of the scene editor and the player. Putting shots
 together into a cartoon doesn't exist yet, so the player plays the scenes one
 after another.
 
+## Screenshots
+
+The player plays a cartoon:
+
+![The player in the middle of a cartoon on a harbor](assets/screenshots/player.webp)
+
+In the editor, you place the actors on a scene and give them clips on the
+timeline. Here the camera box is selected, and the properties pane shows its
+camera move:
+
+![The editor with the camera box selected](assets/screenshots/editor.webp)
+
+The character studio plays the clips of a character and edits its rig:
+
+![The character studio with the rig of the emo girl](assets/screenshots/character-studio.webp)
+
 ## Art style
 
 The art is simple on purpose: a few large shapes with flat colors and outlines.
