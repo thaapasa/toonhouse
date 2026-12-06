@@ -70,9 +70,10 @@ export const setSun = (scene: Scene, sun: boolean): Scene => ({
   sky: { ...skyOf(scene), sun },
 });
 
+/** The start of a scene is a time of the day, so it wraps around midnight: 25 is 1 and -1 is 23. */
 export const setStartHour = (scene: Scene, hour: number): Scene => ({
   ...scene,
-  sky: { ...skyOf(scene), start: savedHour(hour) },
+  sky: { ...skyOf(scene), start: savedHour(((hour % 24) + 24) % 24) % 24 },
 });
 
 export const setStartWeather = (

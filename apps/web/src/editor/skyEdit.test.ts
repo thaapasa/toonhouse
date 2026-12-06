@@ -133,7 +133,13 @@ describe('the start values and the targets', () => {
     let s = setStartWeather(scene(), 'wind', -3);
     s = setStartWeather(s, 'rain', 0.456);
     expect(s.weather!.start).toEqual({ wind: -1, rain: 0.46 });
-    expect(setStartHour(scene(), -2).sky!.start).toBe(0);
+  });
+
+  it('wraps the start hour around midnight', () => {
+    expect(setStartHour(scene(), -2).sky!.start).toBe(22);
+    expect(setStartHour(scene(), 24).sky!.start).toBe(0);
+    expect(setStartHour(scene(), 25.5).sky!.start).toBe(1.5);
+    expect(setStartHour(scene(), 23.999).sky!.start).toBe(0);
   });
 
   it('sets the time of a change, past midnight too', () => {
