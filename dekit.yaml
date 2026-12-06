@@ -49,6 +49,12 @@ tasks:
     cmd: pnpm migrate
     deps: [db/postgres]
 
+  prod/:
+  prod/copy-db:
+    type: job
+    cmd: scripts/copy-prod-db.sh
+    deps: [db/postgres]
+
   build:
     type: job
     cmd: pnpm build
