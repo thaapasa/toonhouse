@@ -242,6 +242,24 @@ export function phaseAt(hour: number): Phase {
 const phaseOf = (sw: SkyWeather): Phase =>
   sw.sun && sw.sky.kind !== 'space' ? phaseAt(sw.hour) : DAYTIME;
 
+/**
+ * The steps of the night tint and the sky colors in each change of the phase.
+ * At each step, Safari styles all the tinted parts again, which is slow on
+ * an older iPad, so the tint changes in steps and not in every frame. If all
+ * the channels step together, a change from day to dusk or from dusk to night
+ * makes only this many steps. Rounding each channel on its own would make
+ * about 100.
+ */
+const NIGHT_TINT_STEPS = 32;
+const tintStep = (v: number) =>
+  Math.round(v * NIGHT_TINT_STEPS) / NIGHT_TINT_STEPS;
+
+const steppedPhase = (w: Phase): Phase => ({
+  day: tintStep(w.day),
+  dusk: tintStep(w.dusk),
+  night: tintStep(w.night),
+});
+
 function blend(colors: readonly string[], weights: readonly number[]): string {
   const sum = weights.reduce((a, b) => a + b, 0) || 1;
   const rgb = [0, 0, 0];
@@ -279,11 +297,22 @@ const phaseColors = (p: SkyPalette, w: Phase): SkyColors => {
   ];
 };
 
-/** The colors of the sky at the time of the scene. */
+/**
+ * How overcast the sky is, in the steps of the night tint. The sky and the
+ * stars change by it, and a change of the sky makes Safari draw the whole
+ * frame again.
+ */
+const steppedOvercast = (sw: SkyWeather) => tintStep(overcast(sw));
+
+/**
+ * The colors of the sky at the time of the scene. They change in the steps of
+ * the night tint, as a change of the sky makes Safari draw the whole frame
+ * again.
+ */
 export function skyColors(sw: SkyWeather): SkyColors {
-  const w = phaseOf(sw);
+  const w = steppedPhase(phaseOf(sw));
   const colors = phaseColors(palette(sw.sky), w);
-  const gray = overcast(sw);
+  const gray = steppedOvercast(sw);
   if (gray <= 0) return colors;
   return mixPair(colors, phaseColors(OVERCAST, w), gray);
 }
@@ -292,15 +321,6 @@ const DUSK_TINT = '#f0d2c0';
 const NIGHT_TINT = '#56659a';
 /** How much of the tint stays indoors, where the room has lights. */
 const INDOOR_TINT = 0.45;
-/**
- * The steps of the night tint in each change of the phase. The app draws each
- * tint of a part as a copy of its SVG. If all the channels step together, a
- * change from day to dusk or from dusk to night makes only this many copies.
- * Rounding each channel on its own would make about 100.
- */
-const NIGHT_TINT_STEPS = 32;
-const tintStep = (v: number) =>
-  Math.round(v * NIGHT_TINT_STEPS) / NIGHT_TINT_STEPS;
 
 /**
  * The color that the night multiplies the scene by, or undefined for none.
@@ -309,10 +329,8 @@ const tintStep = (v: number) =>
 export function nightTint(sw: SkyWeather, indoor: boolean): string | undefined {
   const w = phaseOf(sw);
   if (w.day >= 1) return undefined;
-  const tint = blend(
-    ['#ffffff', DUSK_TINT, NIGHT_TINT],
-    [w.day, w.dusk, w.night].map(tintStep),
-  );
+  const { day, dusk, night } = steppedPhase(w);
+  const tint = blend(['#ffffff', DUSK_TINT, NIGHT_TINT], [day, dusk, night]);
   return indoor ? mixColor('#ffffff', tint, INDOOR_TINT) : tint;
 }
 
@@ -365,11 +383,12 @@ function drawStars(bg: Background, seed: number, opacity: number): DrawNode {
     y: random(seed, i, 101) ** 1.3 * bg.height * 0.8,
     r: (0.0006 + 0.0012 * random(seed, i, 102)) * bg.width,
   }));
-  return {
-    type: 'group',
-    opacity,
-    children: [{ type: 'path', d: dotsPath(dots), fill: '#fff8dc' }],
-  };
+  // The alpha of the color fades the stars, as the opacity of a group would
+  // make Safari draw the group into an offscreen image in every frame.
+  const alpha = Math.round(clamp01(opacity) * 255)
+    .toString(16)
+    .padStart(2, '0');
+  return { type: 'path', d: dotsPath(dots), fill: `#fff8dc${alpha}` };
 }
 
 /**
@@ -432,9 +451,9 @@ export function drawSky(bg: Background, sw: SkyWeather): DrawNode {
     children.push(drawStars(bg, sw.seed, 1));
     return { type: 'group', children };
   }
-  const clear = 1 - overcast(sw);
+  const clear = 1 - steppedOvercast(sw);
   if (!sw.sun || clear <= 0) return { type: 'group', children };
-  const w = phaseAt(sw.hour);
+  const w = steppedPhase(phaseAt(sw.hour));
   const stars = clamp01(w.night + 0.3 * w.dusk) * clear;
   if (stars > 0) children.push(drawStars(bg, sw.seed, stars));
   const arc = bg.sun ?? defaultArc(bg);

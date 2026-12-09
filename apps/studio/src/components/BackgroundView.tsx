@@ -16,7 +16,6 @@ import {
   Drawing,
   type PartSources,
   PartSymbols,
-  partTints,
 } from '@toonhouse/stage';
 import {
   type PointerEvent,
@@ -94,7 +93,6 @@ export function BackgroundView(props: Props) {
   const k = Math.min(width / bg.width, height / bg.height) || 1;
   const prefix = `bg-${asset.id}`;
   const node = drawScene(bg, camera, guest ? [guest.actor] : [], sky);
-  const tints = partTints(node, prefix);
 
   const set = (c: Camera) => {
     const next = clampCamera(bg, c);
@@ -304,15 +302,14 @@ export function BackgroundView(props: Props) {
           onPointerUp={up}
           onPointerCancel={up}
         >
-          <PartSymbols prefix={prefix} sources={SKY_SOURCES} tints={tints} />
-          <PartSymbols prefix={prefix} sources={asset.sources} tints={tints} />
+          <PartSymbols prefix={prefix} sources={SKY_SOURCES} />
+          <PartSymbols prefix={prefix} sources={asset.sources} />
           {guest && (
             <PartSymbols
               prefix={actorPrefix(prefix, guest.actor.id)}
               sources={guest.parts}
               colors={guest.colors}
               patterns={guest.patterns}
-              tints={tints}
             />
           )}
           <clipPath id={`${prefix}-frame`}>

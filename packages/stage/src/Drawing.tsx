@@ -4,7 +4,7 @@ import type {
   DrawNode,
   VerticalGradient,
 } from '@toonhouse/renderer';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 
 const matrix = (m: Matrix | undefined) =>
   m
@@ -18,20 +18,26 @@ const matrix = (m: Matrix | undefined) =>
 export const layerKey = (part: PartId, layer?: string) =>
   layer === undefined ? part : `${part}.${layer}`;
 
-/**
- * The id of the `<symbol>` of a layer of a rig part, made by `PartSymbols`,
- * in the colors multiplied by `tint` if set.
- */
-export const partId = (
-  prefix: string,
-  part: PartId,
-  layer?: string,
-  tint?: string,
-) => tintedId(`${prefix}-${layerKey(part, layer)}`, tint);
+/** The id of the `<symbol>` of a layer of a rig part, made by `PartSymbols`. */
+export const partId = (prefix: string, part: PartId, layer?: string) =>
+  `${prefix}-${layerKey(part, layer)}`;
 
-/** The id of the copy of a symbol with the colors multiplied by `tint`. */
-export const tintedId = (id: string, tint?: string) =>
-  tint ? `${id}-t${tint.slice(1)}` : id;
+const TINT_HEX = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
+const unit = (h: string) => Math.round((parseInt(h, 16) / 255) * 1000) / 1000;
+
+/**
+ * The custom properties that multiply the colors of a part by `tint`, which
+ * the symbols of `PartSymbols` read.
+ */
+function tintStyle(tint: string | undefined): CSSProperties | undefined {
+  const m = tint ? TINT_HEX.exec(tint) : null;
+  if (!m) return undefined;
+  return {
+    '--tr': unit(m[1]!),
+    '--tg': unit(m[2]!),
+    '--tb': unit(m[3]!),
+  } as CSSProperties;
+}
 
 /**
  * The prefix of the part symbols of an actor in a drawing of several actors,
@@ -102,7 +108,8 @@ function render(node: DrawNode, prefix: string, key: string): ReactNode {
       return (
         <use
           key={key}
-          href={`#${partId(prefix, node.part, node.layer, node.tint)}`}
+          href={`#${partId(prefix, node.part, node.layer)}`}
+          style={tintStyle(node.tint)}
           width={node.width}
           height={node.height}
           transform={matrix(node.transform)}
@@ -190,31 +197,6 @@ export interface DrawingProps {
    */
   prefix: string;
 }
-
-/**
- * The tints that the parts of `node` are drawn in, by the id of the symbol
- * of the part. Give them to each `PartSymbols` of the drawing, so that it
- * makes the tinted copies of its symbols.
- */
-export function partTints(node: DrawNode, prefix: string): PartTints {
-  const tints = new Map<string, string[]>();
-  const walk = (n: DrawNode, p: string) => {
-    if (n.type === 'group') {
-      const inner = n.actor === undefined ? p : actorPrefix(p, n.actor);
-      for (const c of n.children) walk(c, inner);
-    } else if (n.type === 'part' && n.tint) {
-      const id = partId(p, n.part, n.layer);
-      const list = tints.get(id);
-      if (!list) tints.set(id, [n.tint]);
-      else if (!list.includes(n.tint)) list.push(n.tint);
-    }
-  };
-  walk(node, prefix);
-  return tints;
-}
-
-/** The tints of the parts of a drawing, by symbol id. See `partTints`. */
-export type PartTints = ReadonlyMap<string, readonly string[]>;
 
 /** Draws renderer output as SVG elements, for use inside an `<svg>`. */
 export function Drawing({ node, prefix }: DrawingProps) {

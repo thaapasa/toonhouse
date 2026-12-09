@@ -1,9 +1,7 @@
 import type { RoleColors, RolePatterns } from '@toonhouse/model';
-import { multiplyColor } from '@toonhouse/renderer';
 import { useMemo } from 'react';
 
-import { type PartTints, tintedId } from './Drawing.tsx';
-import { patternTile } from './patterns.ts';
+import { type Box, patternTile, tileGrid } from './patterns.ts';
 
 /** The SVG text of each layer of the rig parts, by `layerKey`. */
 export type PartSources = Record<string, string>;
@@ -37,49 +35,118 @@ function recolor(svg: Element, colors: RoleColors) {
   }
 }
 
+/** The elements that a `<clipPath>` can hold. */
+const SHAPES = new Set([
+  'path',
+  'rect',
+  'circle',
+  'ellipse',
+  'polygon',
+  'polyline',
+]);
+
+/** The `viewBox` of an SVG, or its size if it has none. */
+function viewBoxOf(svg: Element): Box {
+  const [x = 0, y = 0, width = 0, height = 0] = (
+    svg.getAttribute('viewBox') ?? ''
+  )
+    .split(/[\s,]+/)
+    .filter((v) => v !== '')
+    .map(Number);
+  if (width > 0 && height > 0) return { x, y, width, height };
+  return {
+    x: 0,
+    y: 0,
+    width: Number.parseFloat(svg.getAttribute('width') ?? '') || 0,
+    height: Number.parseFloat(svg.getAttribute('height') ?? '') || 0,
+  };
+}
+
 /**
- * Draws a pattern over each filled path of a role in `patterns`: a copy of
- * the path, filled with a `<pattern>` in the pixels of the part, right after
- * the path, so that the lines drawn after it stay on top. `id` keeps the
- * pattern ids of the layers apart.
+ * The tiles of a pattern over the whole part, as a group with the id `id`.
+ * The group holds one tile and `<use>`s of it, so the tiles are drawn shapes
+ * in the copy of the part that a `<use>` draws, and get the tint of the part.
+ * A `<pattern>` would not: the browser takes the pattern from the symbol in
+ * the `<defs>`, which has no tint.
+ */
+function patternTiles(
+  doc: Document,
+  id: string,
+  pattern: RolePatterns[string],
+  view: Box,
+): Element[] {
+  const tile = patternTile(pattern.kind);
+  const scale = pattern.scale ?? 1;
+  const one = doc.createElementNS(SVG_NS, 'g');
+  one.setAttribute('id', `${id}-tile`);
+  const layers = [
+    { d: tile.d, fill: pattern.color },
+    ...(tile.accent
+      ? [{ d: tile.accent, fill: pattern.accent ?? pattern.color }]
+      : []),
+  ];
+  for (const layer of layers) {
+    const shapes = doc.createElementNS(SVG_NS, 'path');
+    shapes.setAttribute('d', layer.d);
+    shapes.setAttribute('fill', layer.fill);
+    one.append(shapes);
+  }
+  const all = doc.createElementNS(SVG_NS, 'g');
+  all.setAttribute('id', id);
+  all.setAttribute('transform', `rotate(${tile.turn}) scale(${scale})`);
+  for (const [x, y] of tileGrid(view, tile.size, tile.turn, scale)) {
+    const use = doc.createElementNS(SVG_NS, 'use');
+    use.setAttribute('href', `#${id}-tile`);
+    use.setAttribute('x', String(x));
+    use.setAttribute('y', String(y));
+    all.append(use);
+  }
+  return [one, all];
+}
+
+/**
+ * Draws a pattern over each filled shape of a role in `patterns`: the tiles
+ * of the pattern, clipped to the shape, right after the shape, so that the
+ * lines drawn after it stay on top. `id` keeps the ids of the layers apart.
  */
 function addPatterns(svg: Element, patterns: RolePatterns, id: string) {
   const doc = svg.ownerDocument;
+  const view = viewBoxOf(svg);
   const made = new Set<string>();
+  let defs: Element | null = null;
+  let clips = 0;
   for (const el of [...svg.querySelectorAll('[class]')]) {
     const role = roleOf(el, (r) => patterns[r] !== undefined);
     if (role === undefined || el.getAttribute('fill') === 'none') continue;
-    const pattern = patterns[role]!;
-    const patternId = `${id}-pattern-${role}`;
+    if (!SHAPES.has(el.localName)) continue;
+    if (!defs) {
+      defs = doc.createElementNS(SVG_NS, 'defs');
+      svg.prepend(defs);
+    }
+    const tilesId = `${id}-pattern-${role}`;
     if (!made.has(role)) {
       made.add(role);
-      const tile = patternTile(pattern.kind);
-      const p = doc.createElementNS(SVG_NS, 'pattern');
-      p.setAttribute('id', patternId);
-      p.setAttribute('patternUnits', 'userSpaceOnUse');
-      p.setAttribute('width', String(tile.size));
-      p.setAttribute('height', String(tile.size));
-      p.setAttribute(
-        'patternTransform',
-        `rotate(${tile.turn}) scale(${pattern.scale ?? 1})`,
-      );
-      const layers = [
-        { d: tile.d, fill: pattern.color },
-        ...(tile.accent
-          ? [{ d: tile.accent, fill: pattern.accent ?? pattern.color }]
-          : []),
-      ];
-      for (const layer of layers) {
-        const shapes = doc.createElementNS(SVG_NS, 'path');
-        shapes.setAttribute('d', layer.d);
-        shapes.setAttribute('fill', layer.fill);
-        p.append(shapes);
-      }
-      svg.prepend(p);
+      defs.append(...patternTiles(doc, tilesId, patterns[role]!, view));
     }
-    const over = el.cloneNode() as Element;
-    over.removeAttribute('class');
-    over.setAttribute('fill', `url(#${patternId})`);
+    // The clip is only the outline, so it doesn't need the tint.
+    const clipId = `${id}-pattern-clip-${clips++}`;
+    const clip = doc.createElementNS(SVG_NS, 'clipPath');
+    clip.setAttribute('id', clipId);
+    const outline = el.cloneNode() as Element;
+    for (const attr of ['class', 'transform', 'fill', 'stroke', 'style']) {
+      outline.removeAttribute(attr);
+    }
+    const rule = el.getAttribute('fill-rule');
+    if (rule) outline.setAttribute('clip-rule', rule);
+    clip.append(outline);
+    defs.append(clip);
+    const over = doc.createElementNS(SVG_NS, 'g');
+    const transform = el.getAttribute('transform');
+    if (transform) over.setAttribute('transform', transform);
+    over.setAttribute('clip-path', `url(#${clipId})`);
+    const tiles = doc.createElementNS(SVG_NS, 'use');
+    tiles.setAttribute('href', `#${tilesId}`);
+    over.append(tiles);
     el.after(over);
   }
 }
@@ -99,7 +166,7 @@ function parse(
     return {
       id,
       viewBox: svg.getAttribute('viewBox') ?? '',
-      content: svg.innerHTML,
+      content: tintableContent(svg.innerHTML),
     };
   });
 }
@@ -107,27 +174,43 @@ function parse(
 /**
  * The colors that a tint multiplies. The asset SVGs write their colors as
  * hex in these attributes, and so do the recoloring and the patterns here.
+ * The stops of a gradient don't get the tint, as the browser takes a gradient
+ * from the symbol in the `<defs>`, which has no tint, just like a pattern.
  */
-const COLOR_ATTR = /\b(fill|stroke|stop-color)="(#[0-9a-fA-F]{3,8})"/g;
+const COLOR_ATTR = /\s(fill|stroke)="(#[0-9a-fA-F]{3,8})"/g;
+const STYLE_ATTR = /\sstyle="([^"]*)"/;
+const START_TAG = /<([a-zA-Z][\w:-]*)(\s[^>]*?)?(\/?)>/g;
 
-/** The ids inside a symbol, such as of a pattern, and the links to them. */
-const INNER_ID = /\b(id="|url\(#)([^")]+)/g;
+/** A CSS color: `color` multiplied by the tint of the `<use>` of the part. */
+const tintedColor = (color: string) =>
+  `rgb(from ${color} calc(r * var(--tr, 1)) calc(g * var(--tg, 1)) calc(b * var(--tb, 1)) / alpha)`;
 
 /**
- * The content of a symbol in the colors multiplied by `tint`. The ids inside
- * get the tint too, so that the copy uses its own tinted patterns.
+ * The content of a symbol with its hex colors moved into the `style`, where
+ * they are multiplied by the tint that the `<use>` of the part sets in
+ * `--tr`, `--tg` and `--tb`. The custom properties inherit into the copy of
+ * the symbol that the `<use>` draws, so a change of the tint only styles the
+ * copy again. Making a tinted copy of each symbol instead made Safari parse
+ * and draw all the parts again on each step of a dusk.
  */
-export const tintContent = (content: string, tint: string) =>
-  content
-    .replace(
+export const tintableContent = (content: string) =>
+  content.replace(START_TAG, (tag, name: string, attrs = '', end: string) => {
+    const colors: string[] = [];
+    let rest = (attrs as string).replace(
       COLOR_ATTR,
-      (_, attr: string, color: string) =>
-        `${attr}="${multiplyColor(color, tint)}"`,
-    )
-    .replace(
-      INNER_ID,
-      (_, start: string, id: string) => `${start}${tintedId(id, tint)}`,
+      (_, attr: string, color: string) => {
+        colors.push(`${attr}:${tintedColor(color)}`);
+        return '';
+      },
     );
+    if (colors.length === 0) return tag;
+    const style = STYLE_ATTR.exec(rest);
+    if (style) rest = rest.replace(STYLE_ATTR, '');
+    const css = [...(style ? [style[1]!.replace(/;\s*$/, '')] : []), ...colors]
+      .filter((d) => d !== '')
+      .join(';');
+    return `<${name}${rest} style="${css}"${end}>`;
+  });
 
 export interface PartSymbolsProps {
   prefix: string;
@@ -137,13 +220,6 @@ export interface PartSymbolsProps {
   colors?: RoleColors;
   /** Patterns to draw over the color roles, such as stars on a robe. */
   patterns?: RolePatterns;
-  /**
-   * The tints that the drawing draws the parts in, from `partTints`. Each
-   * tint of a part gets a copy of its symbol in the tinted colors. It is
-   * required because a drawing without the copies leaves its tinted parts
-   * out, such as the far limbs of a character and everything at night.
-   */
-  tints: PartTints;
 }
 
 /** Defines the rig parts as `<symbol>`s, for use inside an `<svg>`. */
@@ -152,35 +228,14 @@ export function PartSymbols({
   sources,
   colors,
   patterns,
-  tints,
 }: PartSymbolsProps) {
   const parts = useMemo(
     () => parse(prefix, sources, colors, patterns),
     [prefix, sources, colors, patterns],
   );
-  // The tints of the parts as text, so that the copies are made again only
-  // when the tints change, not with each new map.
-  const tintKey = parts
-    .flatMap((p) => (tints.get(p.id) ?? []).map((t) => `${p.id} ${t}`))
-    .join(',');
-  const tinted = useMemo(
-    () =>
-      tintKey === ''
-        ? []
-        : tintKey.split(',').map((entry) => {
-            const [id, tint] = entry.split(' ') as [string, string];
-            const part = parts.find((p) => p.id === id)!;
-            return {
-              ...part,
-              id: tintedId(id, tint),
-              content: tintContent(part.content, tint),
-            };
-          }),
-    [parts, tintKey],
-  );
   return (
     <defs>
-      {[...parts, ...tinted].map((p) => (
+      {parts.map((p) => (
         <symbol
           key={p.id}
           id={p.id}

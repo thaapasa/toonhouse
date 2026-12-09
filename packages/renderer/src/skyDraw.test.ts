@@ -126,12 +126,17 @@ describe('the sky', () => {
     expect(skyColors(sw({ weather: storm }))).not.toEqual(skyColors(sw()));
     expect(overcast(sw({ weather: storm, sky: { kind: 'space' } }))).toBe(0);
 
+    // The stars fade by the alpha of their color, and the moon and the sun
+    // by the opacity of their group.
+    const opacityOf = (c: DrawNode) => {
+      if (c.type === 'group') return c.opacity ?? 1;
+      if (c.type === 'path' && c.fill?.length === 9) {
+        return Math.round((parseInt(c.fill.slice(7), 16) / 255) * 100) / 100;
+      }
+      return 1;
+    };
     const opacities = (g: DrawNode): number[] =>
-      g.type === 'group'
-        ? g.children
-            .slice(1)
-            .map((c) => (c.type === 'group' ? (c.opacity ?? 1) : 1))
-        : [];
+      g.type === 'group' ? g.children.slice(1).map(opacityOf) : [];
     // At night the sky has the stars and the moon, and at noon the sun.
     const clearNight = opacities(drawSky(bg, sw({ hour: 0 })));
     const halfNight = opacities(drawSky(bg, sw({ hour: 0, weather: half })));
@@ -152,7 +157,7 @@ describe('the sky', () => {
     expect(nightTint(sw(), false)).toBeUndefined();
   });
 
-  // Each part tint is a copy of the SVG of the part in the app.
+  // Each change of a part tint styles the part again in the app.
   it('makes few part tints over a change from dusk to night', () => {
     const tints = new Set<string>();
     for (let hour = 18; hour <= 19; hour += 0.001) {
@@ -160,6 +165,33 @@ describe('the sky', () => {
     }
     expect(tints.size).toBeLessThanOrEqual(33);
     expect(tints.size).toBeGreaterThan(16);
+  });
+
+  // A change of the sky colors draws the whole frame again in the app.
+  it('changes the sky colors in the steps of the night tint', () => {
+    const colors = new Set<string>();
+    for (let hour = 18; hour <= 19; hour += 0.001) {
+      colors.add(skyColors(sw({ hour })).join());
+    }
+    expect(colors.size).toBeLessThanOrEqual(33);
+  });
+
+  it('changes the sky and the stars in steps as the clouds get darker', () => {
+    const colors = new Set<string>();
+    const stars = new Set<string>();
+    for (let dark = 0; dark <= 1; dark += 0.001) {
+      const s = sw({
+        hour: 18.5,
+        weather: { ...FAIR_WEATHER, clouds: 1, cloudDark: dark },
+      });
+      colors.add(skyColors(s).join());
+      const sky = drawSky(bg, s);
+      const star = sky.type === 'group' ? sky.children[1] : undefined;
+      if (star?.type === 'path') stars.add(star.fill ?? '');
+    }
+    expect(colors.size).toBeLessThanOrEqual(33);
+    expect(stars.size).toBeGreaterThan(1);
+    expect(stars.size).toBeLessThanOrEqual(33);
   });
 });
 

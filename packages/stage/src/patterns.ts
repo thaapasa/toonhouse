@@ -84,7 +84,7 @@ const FLOWERS: Tile = {
 
 const TILES: Record<PatternKind, Tile> = { stars: STARS, flowers: FLOWERS };
 
-/** The tile of a pattern kind, for a `<pattern>` element. */
+/** The tile of a pattern kind. */
 export const patternTile = (kind: PatternKind): Tile => TILES[kind];
 
 /** An icon of a pattern kind in a 20 × 20 box, for a color swatch. */
@@ -95,4 +95,51 @@ export function patternIcon(kind: PatternKind): { d: string; accent?: string } {
     case 'flowers':
       return { d: petalsPath(10, 10, 8), accent: flowerMiddle(10, 10, 8) };
   }
+}
+
+/** A box in the pixels of a part, such as its `viewBox`. */
+export interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * The corners of the tiles that cover `box`, in the space of the tiles: the
+ * tiles are `size` wide, turned by `turn` degrees and scaled by `scale`, and
+ * the tile at 0, 0 has its corner at 0, 0 of the part.
+ */
+export function tileGrid(
+  box: Box,
+  size: number,
+  turn: number,
+  scale: number,
+): [x: number, y: number][] {
+  const a = (-turn * Math.PI) / 180;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const corners = [
+    [box.x, box.y],
+    [box.x + box.width, box.y],
+    [box.x, box.y + box.height],
+    [box.x + box.width, box.y + box.height],
+  ].map(([x, y]) => [
+    (x! * cos - y! * sin) / scale,
+    (x! * sin + y! * cos) / scale,
+  ]);
+  const range = (k: 0 | 1) => {
+    const vs = corners.map((c) => c[k]!);
+    return [
+      Math.floor(Math.min(...vs) / size),
+      Math.floor(Math.max(...vs) / size),
+    ];
+  };
+  const [i0, i1] = range(0);
+  const [j0, j1] = range(1);
+  const grid: [number, number][] = [];
+  for (let j = j0!; j <= j1!; j++) {
+    for (let i = i0!; i <= i1!; i++) grid.push([i * size, j * size]);
+  }
+  return grid;
 }

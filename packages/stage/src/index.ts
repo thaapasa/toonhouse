@@ -1,11 +1,5 @@
-export type { DrawingProps, PartTints } from './Drawing.tsx';
-export {
-  actorPrefix,
-  Drawing,
-  layerKey,
-  partId,
-  partTints,
-} from './Drawing.tsx';
+export type { DrawingProps } from './Drawing.tsx';
+export { actorPrefix, Drawing, layerKey, partId } from './Drawing.tsx';
 export {
   assetFolder,
   backgroundSources,

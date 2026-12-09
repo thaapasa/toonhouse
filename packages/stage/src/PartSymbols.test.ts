@@ -1,17 +1,24 @@
 import { describe, expect, it } from 'vitest';
 
-import { tintContent } from './PartSymbols.tsx';
+import { tintableContent } from './PartSymbols.tsx';
 
-describe('tinted symbols', () => {
-  it('multiplies the colors and gives the inner ids the tint', () => {
+const t = (c: string) =>
+  `rgb(from ${c} calc(r * var(--tr, 1)) calc(g * var(--tg, 1)) calc(b * var(--tb, 1)) / alpha)`;
+
+describe('tintable symbols', () => {
+  it('moves the hex colors into the style', () => {
     const content =
-      '<pattern id="p-pattern-robe"><path fill="#ffffff"/></pattern>' +
-      '<path class="c-robe" fill="#ff8000" stroke="#ffffff80"/>' +
+      '<path class="c-robe" fill="#ff8000" stroke="#ffffff80" d="M0 0"/>' +
       '<path fill="url(#p-pattern-robe)"/><path fill="none"/>';
-    expect(tintContent(content, '#808080')).toBe(
-      '<pattern id="p-pattern-robe-t808080"><path fill="#808080"/></pattern>' +
-        '<path class="c-robe" fill="#804000" stroke="#80808080"/>' +
-        '<path fill="url(#p-pattern-robe-t808080)"/><path fill="none"/>',
+    expect(tintableContent(content)).toBe(
+      `<path class="c-robe" d="M0 0" style="fill:${t('#ff8000')};stroke:${t('#ffffff80')}"/>` +
+        '<path fill="url(#p-pattern-robe)"/><path fill="none"/>',
+    );
+  });
+
+  it('keeps the style that an element has', () => {
+    expect(tintableContent('<path style="opacity:0.5;" fill="#000"/>')).toBe(
+      `<path style="opacity:0.5;fill:${t('#000')}"/>`,
     );
   });
 });

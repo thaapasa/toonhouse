@@ -160,12 +160,16 @@ into a color for each role. Two places use those colors:
   `colorRoles` of the rig names for it, such as `lid: "skin"`.
 
 A preset can also draw a pattern over a role, such as stars on a robe, in
-`patterns`. `PartSymbols` adds a copy of each path of the role, filled with an
-SVG `<pattern>` that `packages/stage` draws in code from a fixed layout, such as
-stars or flowers in one or two colors. The pattern is in the pixels of the part,
-so it moves with the part, and the lines drawn after the path stay on top of it.
-The limbs that the renderer draws get the color of the role but not its pattern,
-because a pattern on a bending limb would stay still while the limb moves.
+`patterns`. `PartSymbols` draws the tiles of the pattern over each path of the
+role, clipped to the path. `packages/stage` draws the tiles in code from a fixed
+layout, such as stars or flowers in one or two colors. The pattern is in the
+pixels of the part, so it moves with the part, and the lines drawn after the
+path stay on top of it. The tiles are shapes in the symbol and not an SVG
+`<pattern>`, because the browser takes a `<pattern>` from the symbol in the
+`<defs>` and not from the copy that a `<use>` draws, so it wouldn't get the tint
+of the part. The limbs that the renderer draws get the color of the role but not
+its pattern, because a pattern on a bending limb would stay still while the limb
+moves.
 
 The colors and the patterns are data of the rig, so the renderer stays pure. A
 test in `apps/studio` checks that every role in a preset is in the SVG layers or
@@ -278,14 +282,26 @@ which the frame draws apart. A scene with the sun off has no sun, moon, stars or
 night. The dark clouds and the far shade of a rig are tints too.
 
 `tintNode` writes a tint into the colors of the shapes that the renderer draws,
-and gives each part the tint as its `tint`. The stage draws a part with a tint
-from a copy of its symbol in the tinted colors, which `PartSymbols` makes from
-the hex colors of the SVG. The renderer rounds the tints of the parts to 64
-levels for each channel, so a tint that changes, such as at dusk, makes a new
-copy only now and then. The stage doesn't use SVG filters for the tints, because
-Safari draws everything under a filter again on the CPU whenever anything under
-it moves. With rain over the whole frame, that made playback on an iPad drop to
-a few frames a second.
+and gives each part the tint as its `tint`. `PartSymbols` writes each hex color
+of the SVG of a part as a CSS color that is multiplied by the custom properties
+`--tr`, `--tg` and `--tb`, and `Drawing` sets those on the `<use>` of a part
+with a tint. The custom properties inherit into the copy of the symbol that the
+`<use>` draws, so each use of a symbol can have its own tint. The CSS colors
+need relative color syntax, which Safari has from version 16.4.
+
+The stage doesn't use SVG filters for the tints, because Safari draws everything
+under a filter again on the CPU whenever anything under it moves. With rain over
+the whole frame, that made playback on an iPad drop to a few frames a second.
+
+A change of a tint still makes Safari style all the shapes of the tinted parts
+again, which takes a while on an older iPad. So the night tint changes in 32
+steps in each change of the phase, and the renderer rounds the tints of the
+parts to 64 levels for each channel. The sky colors and the stars change in the
+same steps, also when the clouds get darker, because a change of the sky makes
+Safari draw the whole frame again. A tinted layer over the whole stage with
+`mix-blend-mode: multiply` was faster, but it also tints the sky, the stars and
+the moon, and anything that should stay untinted, such as a fire, would have to
+go in front of the whole scene.
 
 The clouds and the snow move sideways by the wind added up from the start of the
 scene, `windDrift`, so that they don't jump when the wind changes. Between the

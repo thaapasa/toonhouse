@@ -11,7 +11,6 @@ import {
   partId,
   type PartSources,
   PartSymbols,
-  partTints,
 } from '@toonhouse/stage';
 
 import { useI18n } from '../i18n/index.tsx';
@@ -294,7 +293,6 @@ export function PieceView(props: Props) {
             sources={parts}
             colors={props.colors}
             patterns={props.patterns}
-            tints={new Map()}
           />
           {content}
         </svg>
@@ -307,7 +305,6 @@ export function PieceView(props: Props) {
             sources={parts}
             colors={props.colors}
             patterns={props.patterns}
-            tints={partTints(props.drawing.node, `${prefix}-preview`)}
           />
           <Drawing node={props.drawing.node} prefix={`${prefix}-preview`} />
         </svg>

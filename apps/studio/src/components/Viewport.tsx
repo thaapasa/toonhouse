@@ -1,11 +1,6 @@
 import type { RoleColors, RolePatterns } from '@toonhouse/model';
 import type { RigDrawing } from '@toonhouse/renderer';
-import {
-  Drawing,
-  type PartSources,
-  PartSymbols,
-  partTints,
-} from '@toonhouse/stage';
+import { Drawing, type PartSources, PartSymbols } from '@toonhouse/stage';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { useI18n } from '../i18n/index.tsx';
@@ -188,7 +183,6 @@ export function Viewport({
             sources={parts}
             colors={colors}
             patterns={patterns}
-            tints={partTints(drawing.node, prefix)}
           />
           <line
             className="ground-line"

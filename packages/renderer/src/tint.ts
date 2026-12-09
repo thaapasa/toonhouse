@@ -1,8 +1,10 @@
 // Tints multiply the colors of a drawing by a color, such as the blue of the
 // night or the gray of the far side of a character. The renderer writes the
-// tinted colors into the drawing instead of leaving a filter for the app to
-// draw, because SVG filters are slow in Safari: the browser draws everything
-// under a filter again on the CPU whenever anything under it moves.
+// tinted colors into the shapes that it draws, and gives each part its tint,
+// which the app multiplies the colors of the part by. It doesn't leave a
+// filter for the app to draw, because SVG filters are slow in Safari: the
+// browser draws everything under a filter again on the CPU whenever anything
+// under it moves.
 import type { DrawNode, GradientStop } from './draw.ts';
 
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
@@ -41,9 +43,10 @@ export function multiplyColor(color: string, tint: string): string {
 }
 
 /**
- * The levels of each channel of the tint of a part. The app draws each tint
- * of a part as a copy of its SVG, so a tint that changes over time, such as
- * at dusk, makes a new copy only when it gets to the next level.
+ * The levels of each channel of the tint of a part. The app styles all the
+ * shapes of a part again when its tint changes, so a tint that changes over
+ * time, such as under clouds that get darker, changes the part only when it
+ * gets to the next level.
  */
 const PART_TINT_LEVELS = 64;
 

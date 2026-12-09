@@ -20,8 +20,6 @@ import {
   Drawing,
   type PartSources,
   PartSymbols,
-  type PartTints,
-  partTints,
 } from '@toonhouse/stage';
 import { useMemo } from 'react';
 
@@ -81,25 +79,19 @@ export function SceneDrawing(props: {
     else waiting.add(actor.id);
   }
   const node = leaveOut(frame.node, waiting);
-  const tints = partTints(node, prefix);
   const view = props.offstage
     ? cameraBounds(bg, frame.camera)
     : { x: 0, y: 0, width: bg.width, height: bg.height };
   return (
     <>
-      {skySources && (
-        <PartSymbols prefix={prefix} sources={skySources} tints={tints} />
-      )}
-      {bgSources && (
-        <PartSymbols prefix={prefix} sources={bgSources} tints={tints} />
-      )}
+      {skySources && <PartSymbols prefix={prefix} sources={skySources} />}
+      {bgSources && <PartSymbols prefix={prefix} sources={bgSources} />}
       {actors.map(({ id, sources, paint }) => (
         <ActorSymbols
           key={id}
           prefix={actorPrefix(prefix, id)}
           sources={sources}
           paint={paint}
-          tints={tints}
         />
       ))}
       <clipPath id={`${prefix}-frame`}>
@@ -135,7 +127,6 @@ function ActorSymbols(props: {
   sources: PartSources;
   /** The colors and the patterns of the roles as JSON. */
   paint: string;
-  tints: PartTints;
 }) {
   const { colors, patterns } = useMemo(
     () =>
@@ -151,7 +142,6 @@ function ActorSymbols(props: {
       sources={props.sources}
       colors={colors}
       patterns={patterns}
-      tints={props.tints}
     />
   );
 }
