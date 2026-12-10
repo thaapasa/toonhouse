@@ -36,7 +36,7 @@ Props have no face.
 - [x] An expression shows with the mouth, the eyebrows and the eyelids. A
       character shows it with what its face has: the hen has a beak that can't
       smile, so her eyebrows and eyelids show it.
-- [ ] Every character in the library shows every expression. A new character
+- [x] Every character in the library shows every expression. A new character
       gets its face data for the expressions when it is added.
 - [x] The eyes still blink during every expression.
 

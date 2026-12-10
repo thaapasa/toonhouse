@@ -10,6 +10,12 @@
         "y": 253
       }
     },
+    "mouthPatch": {
+      "svg": "mouth-patch.svg",
+      "width": 302,
+      "height": 277,
+      "pivot": { "x": 122, "y": 253 }
+    },
     "ear": {
       "svg": "ear.svg",
       "width": 124,
@@ -273,8 +279,8 @@
         "y": 196
       },
       "control": {
-        "x": 254,
-        "y": 206
+        "x": 250,
+        "y": 212
       },
       "openDepth": 60,
       "teeth": "M256 199h8v11q0 2-2 2h-4q-2 0-2-2zM265 199h8v11q0 2-2 2h-4q-2 0-2-2z"

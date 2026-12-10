@@ -179,3 +179,9 @@ are drawn by the renderer, so they get the color of the robe but no stars.
 
 A staff preset colors the wood and the crystal, and is named after the crystal.
 The pupil is part of the outline paths, so the wizard has no eye setting.
+
+## Face
+
+The bushy brow is part of the hair, so the brow drawn in code lies on it, wide
+and in the color of the hair (`"brow": "hair"` in `colorRoles`). The face data
+is a first round, to be tuned in the Face tab of the studio.

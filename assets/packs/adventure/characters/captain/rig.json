@@ -179,6 +179,16 @@
         "drop": 10,
         "grow": 4
       }
+    },
+    "brow": {
+      "at": {
+        "x": 288,
+        "y": 104
+      },
+      "length": 68,
+      "angle": 4,
+      "arch": 7,
+      "width": 9
     }
   },
   "motion": {

@@ -166,3 +166,9 @@ wave, and the talk with a blink at 3×.
   against the brown skin. A tighter ellipse would gain under a pixel. A fix
   belongs in the renderer, for example a lash line that thickens as the eye
   closes.
+
+## Face
+
+The traced brow was a gap in the skin, so a skin-colored path in `head.svg` now
+covers it, and the brow is drawn in code at the same place (`face.brow`). The
+face data is a first round, to be tuned in the Face tab of the studio.
