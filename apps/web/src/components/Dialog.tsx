@@ -1,16 +1,18 @@
 import { type ReactNode, useEffect, useRef } from 'react';
 
 /**
- * A modal dialog. It uses the `dialog` element, which keeps the focus inside
- * and closes on Escape.
+ * A modal dialog. It uses the `dialog` element, which keeps the focus inside.
+ * Escape and a tap on the backdrop close it, unless `dismissable` is false.
+ * Then only the dialog's own buttons close it.
  */
 export function Dialog(props: {
   title: string;
   onClose: () => void;
+  dismissable?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const { onClose } = props;
+  const { onClose, dismissable = true } = props;
 
   useEffect(() => {
     const dialog = ref.current;
@@ -26,12 +28,18 @@ export function Dialog(props: {
       aria-labelledby="dialog-title"
       onCancel={(e) => {
         e.preventDefault();
-        onClose();
+        if (dismissable) onClose();
+      }}
+      // Chrome closes the dialog anyway when the user presses Escape twice, so
+      // a dialog that must stay open opens again.
+      onClose={(e) => {
+        const dialog = e.currentTarget;
+        if (!dismissable && dialog.isConnected) dialog.showModal();
       }}
       // The body fills the dialog, so only a tap on the backdrop lands on the
       // dialog element itself.
       onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
+        if (dismissable && e.target === e.currentTarget) onClose();
       }}
     >
       <div className="dialog-body">

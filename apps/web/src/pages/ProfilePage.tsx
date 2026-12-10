@@ -164,7 +164,13 @@ function ResetPasswordDialog({ onClose }: { onClose: () => void }) {
 
   if (reset.isSuccess) {
     return (
-      <Dialog title={tr('profile.newPassword')} onClose={onClose}>
+      // The user needs time to save the password in a password manager, so
+      // only the close button closes the dialog.
+      <Dialog
+        title={tr('profile.newPassword')}
+        onClose={onClose}
+        dismissable={false}
+      >
         <p className="muted">{tr('profile.newPasswordInfo')}</p>
         <SecretField label={tr('profile.newPassword')} value={reset.data} />
         <div className="row end">
