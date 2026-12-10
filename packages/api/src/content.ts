@@ -343,11 +343,12 @@ export type SaveContentRequest = z.infer<typeof SaveContentRequest>;
 export const SaveContentResponse = z.object({ revision: Revision });
 
 /**
- * Why the server refused a save with 409: the web app knows an older version
- * of the format, or someone saved the content after the revision that the
- * save edited.
+ * Why the server refused a save or a load of the content with 409: the web
+ * app knows an older version of the format, someone saved the content after
+ * the revision that the save edited, or the server couldn't upgrade the
+ * cartoon to the latest format.
  */
 export const ContentConflict = z.object({
   error: z.string(),
-  reason: z.enum(['version', 'revision']),
+  reason: z.enum(['version', 'revision', 'broken']),
 });

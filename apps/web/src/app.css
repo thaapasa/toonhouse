@@ -321,6 +321,22 @@ button:disabled {
   box-shadow: 0 3px 10px rgba(20, 60, 90, 0.25);
 }
 
+/* A cartoon that the server couldn't upgrade, in place of the play badge. */
+.broken-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(20, 60, 90, 0.25);
+}
+
 @media (hover: hover) {
   .preview-image:hover .play-badge {
     background: #fff;

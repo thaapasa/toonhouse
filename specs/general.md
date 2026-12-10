@@ -59,7 +59,7 @@ breaks the saved cartoons needs a new format version and a converter.
       knows, such as a new setting, when it saves a cartoon.
 - [ ] Cartoons saved with an older version of the app open in the latest
       version.
-- [ ] If the server can't upgrade a cartoon to the latest format, the cartoon
+- [x] If the server can't upgrade a cartoon to the latest format, the cartoon
       list shows it as broken, and the user can't open it. The other cartoons
       work as before.
 - [x] If a version of the web app that knows an older format tries to save a

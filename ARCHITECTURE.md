@@ -446,28 +446,36 @@ as its own: the save of the kept edits as the next revision, which a closing
 editor sends. A later save of that editor may have newer edits, since it may
 still be open in another window.
 
-#### Planned upgrades
+#### Upgrades
 
-A change that breaks the old cartoons gets a new version and an upgrade. None of
-this is built yet, so the first such change must build it.
-
-When the format changes so that old cartoons no longer fit it, the version goes
-up by one, and `packages/model` gets a converter from the previous version to
-the new one. The converters are pure functions, and they run in a chain, so a
-cartoon at version 1 goes through every converter up to the latest version. The
-tests keep a saved cartoon of each old version and check that it upgrades to the
-latest one.
+A change that breaks the old cartoons gets a new version and an upgrade. When
+the format changes so that old cartoons no longer fit it, `CARTOON_VERSION` goes
+up by one, and `CONVERTERS` in `packages/model` gets a converter from the
+previous version to the new one. The converters are pure functions on plain
+JSON, and `upgradeContent` runs them in a chain, so a cartoon at version 1 goes
+through every converter up to the latest version. The schema checks the result
+after the last converter. The tests in `apps/web/src/format` keep a saved
+cartoon of each old version and check that it upgrades to the latest one.
 
 A change to the library can also need a new version. If a character, a prop, a
 clip or a background is renamed, removed or changes its structure, such as the
 bones of a rig, the converter updates the cartoons that refer to it.
 
-At startup, the server upgrades every cartoon that has an older version and
-saves the result. If a converter fails on a cartoon, the server marks that
-cartoon as broken and goes on with the startup. The web app can't open a broken
-cartoon, so that the developer can fix it by hand. Because of this, the server
-reads and sends only cartoons in the latest format. The export client sends its
-version too, and the server tells an old export client to update.
+At startup, after the migrations, the server upgrades every cartoon that has an
+older version and saves the result. The upgrade keeps the revision of the
+content, so an editor that is still open on the old version gets 409 for the
+version at its next save and loads the new web app. If a converter or the schema
+fails on a cartoon, the server logs the error, marks the cartoon as broken in
+`content_broken`, and goes on. It tries the broken cartoons again at each
+startup, so a fixed converter clears the mark. The list shows a broken cartoon
+with a mark, the server answers 409 with the reason `broken` to a load or a save
+of its content, and the web app doesn't open it. The developer can then fix it
+by hand. Because of this, the server reads and sends only cartoons in the latest
+format.
+
+The editor upgrades the edits that it kept in the browser before it uses them,
+so that edits kept by an older web app aren't lost. The export client will send
+its version too, and the server will tell an old export client to update.
 
 The web app calls the API under `/api/app`. The server serves the build of the
 web app from `apps/web/dist`, and every other path gets its `index.html`.
