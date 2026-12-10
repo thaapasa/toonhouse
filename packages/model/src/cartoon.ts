@@ -16,6 +16,9 @@ export const CARTOON_VERSION = 2;
  */
 export const SCENE_TAIL = 4;
 
+/** A scene is at least this long, in seconds. */
+export const MIN_SCENE_LENGTH = 10;
+
 /** The expressions of a face, in the order that the editor shows them. */
 export const EXPRESSION_KINDS = [
   'neutral',
