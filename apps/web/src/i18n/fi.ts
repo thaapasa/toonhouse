@@ -498,4 +498,17 @@ export const fi: Texts = {
   'face.talkEnd': 'Puheen loppu kohdassa {time}',
   'face.talkLength': 'Puhuu ajan',
   'face.talkHint': '{name} puhuu alusta loppuun ilman kuplaa.',
+  'face.setExpression': 'Aseta ilme',
+  'face.expression': 'Ilme',
+  'face.expressionHint':
+    'Hahmon {name} kasvot muuttuvat tässä tähän ilmeeseen, ja ilme pysyy seuraavaan ilmeeseen asti.',
+  'face.expressionOnTimeline': 'Ilme {name} kohdassa {time}',
+  'face.strength': 'Voimakkuus',
+  'expression.neutral': 'Neutraali',
+  'expression.happy': 'Iloinen',
+  'expression.sad': 'Surullinen',
+  'expression.angry': 'Vihainen',
+  'expression.surprised': 'Yllättynyt',
+  'expression.scared': 'Peloissaan',
+  'expression.sleepy': 'Unelias',
 };

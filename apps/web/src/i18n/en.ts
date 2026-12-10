@@ -485,6 +485,19 @@ export const en = {
   'face.talkEnd': 'End of the talking at {time}',
   'face.talkLength': 'Talks for',
   'face.talkHint': '{name} talks from the start to the end, without a bubble.',
+  'face.setExpression': 'Set the expression',
+  'face.expression': 'Expression',
+  'face.expressionHint':
+    'The face of {name} changes to this expression here, and it stays until the next expression.',
+  'face.expressionOnTimeline': 'Expression {name} at {time}',
+  'face.strength': 'Strength',
+  'expression.neutral': 'Neutral',
+  'expression.happy': 'Happy',
+  'expression.sad': 'Sad',
+  'expression.angry': 'Angry',
+  'expression.surprised': 'Surprised',
+  'expression.scared': 'Scared',
+  'expression.sleepy': 'Sleepy',
 };
 
 export type TextKey = keyof typeof en;

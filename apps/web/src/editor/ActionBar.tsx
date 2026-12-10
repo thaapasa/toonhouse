@@ -1,15 +1,22 @@
 // The toolbar of the selected actor: a button for each of its clips, which
 // starts the clip at the current time, and the tools for the actor.
-import type { Clip, ClipId } from '@toonhouse/model';
+import {
+  type Clip,
+  type ClipId,
+  EXPRESSION_KINDS,
+  type ExpressionKind,
+} from '@toonhouse/model';
 
 import { IconButton } from '../components/IconButton.tsx';
 import {
   BiggerIcon,
   CameraJumpIcon,
   CameraMoveIcon,
+  CloseIcon,
   DeleteIcon,
   DoneIcon,
   EditIcon,
+  ExpressionIcon,
   PlusIcon,
   RemoveActionIcon,
   SmallerIcon,
@@ -36,7 +43,8 @@ interface Props {
    * The face tools of a character. A prop has none. `onTalk` adds a talk
    * span at the current time, if one fits there.
    */
-  face?: { onTalk?: (() => void) | undefined } | undefined;
+  face?:
+    { onTalk?: (() => void) | undefined; onExpression(): void } | undefined;
   /** Removes the action selected on the timeline. */
   onRemoveAction?: (() => void) | undefined;
   actor?: ActorTools | undefined;
@@ -77,6 +85,13 @@ export function ActionBar(props: Props) {
             onClick={props.face.onTalk}
           >
             <TalkIcon />
+          </IconButton>
+          <IconButton
+            className="bar-button"
+            label="face.setExpression"
+            onClick={props.face.onExpression}
+          >
+            <ExpressionIcon kind="happy" />
           </IconButton>
         </>
       )}
@@ -243,6 +258,41 @@ export function FaceBar(props: {
         onClick={props.onRemove}
       >
         <DeleteIcon />
+      </IconButton>
+    </div>
+  );
+}
+
+/**
+ * Shown on the stage while the user picks an expression. Each button sets
+ * the expression at the playhead.
+ */
+export function ExpressionBar(props: {
+  onPick(kind: ExpressionKind): void;
+  onClose(): void;
+}) {
+  const { tr } = useI18n();
+  return (
+    <div
+      className="action-bar"
+      role="toolbar"
+      aria-label={tr('face.setExpression')}
+    >
+      {EXPRESSION_KINDS.map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          className="bar-button"
+          aria-label={tr(`expression.${kind}`)}
+          title={tr(`expression.${kind}`)}
+          onClick={() => props.onPick(kind)}
+        >
+          <ExpressionIcon kind={kind} size={26} />
+        </button>
+      ))}
+      <div className="divider" />
+      <IconButton className="bar-button" label="close" onClick={props.onClose}>
+        <CloseIcon />
       </IconButton>
     </div>
   );

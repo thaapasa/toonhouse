@@ -1,12 +1,19 @@
-import type { Scene, TalkSpan } from '@toonhouse/model';
+import type { Expression, Scene, TalkSpan } from '@toonhouse/model';
 import { describe, expect, it } from 'vitest';
 
 import {
   dragTalk,
+  expressionsOf,
+  moveExpression,
   newTalk,
+  removeExpression,
   removeTalk,
+  setExpression,
+  setKind,
+  setStrength,
   setTalkLength,
   talksOf,
+  updateExpressions,
   updateTalks,
 } from './faceEdit.ts';
 
@@ -61,5 +68,45 @@ describe('talk spans', () => {
     expect(talksOf(s, 'a')).toEqual([span('x', 1, 2)]);
     s = updateTalks(s, 'a', (t) => removeTalk(t, 'x'));
     expect(s.actors[0]).not.toHaveProperty('talks');
+  });
+});
+
+describe('expressions', () => {
+  const mark = (id: string, t: number, kind: Expression['kind'] = 'happy') => ({
+    id,
+    t,
+    kind,
+  });
+
+  it('replaces the expression at the same time', () => {
+    const list = setExpression(
+      [mark('a', 1), mark('b', 2)],
+      mark('c', 2, 'sad'),
+    );
+    expect(list.map((e) => e.id).sort()).toEqual(['a', 'c']);
+  });
+
+  it('moves an expression only between its neighbours', () => {
+    const list = [mark('a', 1), mark('b', 2), mark('c', 3)];
+    expect(moveExpression(list, 'b', 2.5)[1]!.t).toBe(2.5);
+    expect(moveExpression(list, 'b', 9)[1]!.t).toBeLessThan(3);
+    expect(moveExpression(list, 'b', 0)[1]!.t).toBeGreaterThan(1);
+    expect(moveExpression(list, 'a', -5)[0]!.t).toBe(0);
+  });
+
+  it('rounds the strength to whole percents, and leaves out 100 %', () => {
+    const list = [mark('a', 1)];
+    expect(setStrength(list, 'a', 0.456)[0]!.strength).toBe(0.46);
+    expect(setStrength(list, 'a', 1)[0]).not.toHaveProperty('strength');
+    expect(setStrength(list, 'a', 2)[0]).not.toHaveProperty('strength');
+    expect(setStrength(list, 'a', -1)[0]!.strength).toBe(0);
+  });
+
+  it('changes the kind, and removes the list with the last expression', () => {
+    let s = updateExpressions(scene(), 'a', (l) => [...l, mark('x', 1)]);
+    s = updateExpressions(s, 'a', (l) => setKind(l, 'x', 'angry'));
+    expect(expressionsOf(s, 'a')).toEqual([mark('x', 1, 'angry')]);
+    s = updateExpressions(s, 'a', (l) => removeExpression(l, 'x'));
+    expect(s.actors[0]).not.toHaveProperty('expressions');
   });
 });

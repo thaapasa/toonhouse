@@ -25,7 +25,7 @@ Props have no face.
 
 ## Expressions
 
-- [ ] User can set the expression of an actor at the playhead. The expression
+- [x] User can set the expression of an actor at the playhead. The expression
       lasts until the next expression of the same actor.
 - [x] The expressions are neutral, happy, sad, angry, surprised, scared and
       sleepy. An actor is neutral until its first expression.
@@ -42,18 +42,18 @@ Props have no face.
 
 ## On the timeline
 
-- [ ] An actor that has talk spans or expressions gets a face lane under its row
+- [x] An actor that has talk spans or expressions gets a face lane under its row
       on the timeline. A talk span shows there as a bar from its start to its
       end, and an expression as a time mark with the name of the expression.
 - [x] The bubbles that make the actor talk show only in the bubble lane, so that
       the user doesn't see the same talking twice.
-- [ ] A tap on a talk span or an expression selects it, and the
+- [x] A tap on a talk span or an expression selects it, and the
       [properties pane](properties.md) shows its data: the start and the length
       of a talk span, and the kind, the strength and the start of an expression.
 - [x] User can drag a talk span to move it, and drag its end to change its
       length.
-- [ ] User can drag an expression to move it. The expressions keep their order.
-- [ ] User can change and remove a talk span and an expression. Undo brings a
+- [x] User can drag an expression to move it. The expressions keep their order.
+- [x] User can change and remove a talk span and an expression. Undo brings a
       removed one back.
 
 ## Free choices

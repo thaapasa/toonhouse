@@ -53,7 +53,7 @@ import type { CameraDrag } from './cameraEdit.ts';
 import { CameraLane } from './CameraLane.tsx';
 import { ChangeLane } from './ChangeLane.tsx';
 import type { FaceSelection } from './faceEdit.ts';
-import { FACE_LINE, FaceLane } from './FaceLane.tsx';
+import { FACE_LINE, FaceLane, faceLines } from './FaceLane.tsx';
 import type { EditRun } from './history.ts';
 import { useNames } from './names.ts';
 import { changesOf, type SkyRow } from './skyEdit.ts';
@@ -131,6 +131,7 @@ interface Props {
     t: number,
     run: EditRun,
   ): void;
+  onExpressionDrag(actorId: string, id: string, t: number, run: EditRun): void;
   /** Takes away the step of a drag that a pinch cancelled. */
   onRevert(run: EditRun): void;
   cameraSelected: boolean;
@@ -274,7 +275,9 @@ export function Timeline(props: Props) {
   /** The face lane of an actor, if it has talk spans or expressions. */
   const faceTrack = (actor: CastScene['actors'][number]) => {
     const talks = actor.talks ?? [];
-    if (talks.length === 0) return null;
+    const expressions = actor.expressions ?? [];
+    const lines = faceLines(talks, expressions);
+    if (lines === 0) return null;
     return (
       <div key={`face-${actor.id}`} className="track bubble-track">
         <div className="track-label">
@@ -282,12 +285,13 @@ export function Timeline(props: Props) {
         </div>
         <div
           className="lane bubble-lane"
-          style={{ width, height: FACE_LINE }}
+          style={{ width, height: lines * FACE_LINE }}
           onClick={(e) => props.onSeek(timeAt(e, e.currentTarget))}
         >
           <FaceLane
             actorId={actor.id}
             talks={talks}
+            expressions={expressions}
             pps={pps}
             fps={props.fps}
             selected={props.face}
@@ -296,6 +300,10 @@ export function Timeline(props: Props) {
             onTalkDrag={(id, part, at, run) => {
               dragMove(run);
               props.onTalkDrag(actor.id, id, part, at, run);
+            }}
+            onExpressionDrag={(id, at, run) => {
+              dragMove(run);
+              props.onExpressionDrag(actor.id, id, at, run);
             }}
             onDragDone={unfreeze}
             pinches={pinches}
