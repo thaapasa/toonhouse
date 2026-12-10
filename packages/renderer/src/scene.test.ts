@@ -1,4 +1,8 @@
-import type { Background, ClipKind } from '@toonhouse/model';
+import {
+  type Background,
+  type ClipKind,
+  MIN_SCENE_LENGTH,
+} from '@toonhouse/model';
 import { describe, expect, it } from 'vitest';
 
 import type { CastActor, CastScene } from './cast.ts';
@@ -13,7 +17,6 @@ import {
   actorStateAt,
   clipSpeed,
   isMoving,
-  MIN_SCENE_LENGTH,
   minSceneLength,
   sceneLength,
   walkTime,
@@ -357,5 +360,13 @@ describe('scene length', () => {
     };
     expect(sceneLength(scene([a]), flat, () => 'cutout')).toBe(21);
     expect(minSceneLength(scene([a]))).toBeCloseTo(8.1);
+  });
+
+  it('lasts a few seconds past the last expression', () => {
+    const a = {
+      ...actor([]),
+      expressions: [{ id: 'e', t: 12.5, kind: 'happy' as const }],
+    };
+    expect(sceneLength(scene([a]), flat, () => 'cutout')).toBe(17);
   });
 });

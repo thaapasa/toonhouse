@@ -29,6 +29,7 @@ export {
   CARTOON_VERSION,
   emptyContent,
   EXPRESSION_KINDS,
+  MIN_SCENE_LENGTH,
   SCENE_TAIL,
 } from './cartoon.ts';
 export { talkActionsToSpans } from './converters.ts';

@@ -1,5 +1,6 @@
 import { CartoonContent } from '@toonhouse/api';
-import { SCENE_TAIL, talkActionsToSpans } from '@toonhouse/model';
+import { talkActionsToSpans } from '@toonhouse/model';
+import { castScene, sceneLength } from '@toonhouse/renderer';
 import { describe, expect, it } from 'vitest';
 
 const actor = (actions: object[], more: object = {}) => ({
@@ -43,8 +44,50 @@ describe('version 1 to 2', () => {
   });
 
   it('lets the last talk go on until the old end of a scene without a length', () => {
-    const a = converted([{ id: 't', t: 3, clip: 'talk' }]);
-    expect(a.talks).toEqual([{ id: 't', t: 3, length: SCENE_TAIL }]);
+    // The tail after the latest start, rounded up to a whole second.
+    const a = converted([{ id: 't', t: 9.5, clip: 'talk' }]);
+    expect(a.talks).toEqual([{ id: 't', t: 9.5, length: 4.5 }]);
+  });
+
+  it('lets a talk in a short scene go on until the minimum length', () => {
+    const a = converted([{ id: 't', t: 1, clip: 'talk' }]);
+    expect(a.talks).toEqual([{ id: 't', t: 1, length: 9 }]);
+  });
+
+  it('lets the last talk go on while other things in the scene go on', () => {
+    const other = {
+      ...actor([{ id: 'w', t: 12, clip: 'wave' }]),
+      id: 'a2',
+    };
+    const bubble = { id: 'b', t: 3, length: 15, text: 'Hei' };
+    const result = talkActionsToSpans(
+      content([actor([{ id: 't', t: 1, clip: 'talk' }]), other], {
+        bubbles: [bubble],
+      }),
+    ) as { scenes: { actors: { talks?: object[] }[] }[] };
+    // The bubble ends at 18 s, and the scene 4 s after it.
+    expect(result.scenes[0]!.actors[0]!.talks).toEqual([
+      { id: 't', t: 1, length: 21 },
+    ]);
+    const camera = content([actor([{ id: 't', t: 1, clip: 'talk' }])], {
+      camera: { entries: [{ id: 'c', t: 5, length: 10.5, to: {} }] },
+    });
+    const fromCamera = talkActionsToSpans(camera) as typeof result;
+    expect(fromCamera.scenes[0]!.actors[0]!.talks).toEqual([
+      { id: 't', t: 1, length: 19 },
+    ]);
+  });
+
+  it('keeps the length of an upgraded scene', () => {
+    for (const t of [1, 6.3, 20]) {
+      const v1 = content([actor([{ id: 't', t, clip: 'talk' }])]);
+      const v2 = CartoonContent.parse(talkActionsToSpans(v1));
+      const scene = castScene(v2.scenes[0]!, []);
+      // The talk span ends where the scene of version 1 ended, and the scene
+      // gets no extra seconds after it.
+      const v1Length = Math.max(10, Math.ceil(t + 4));
+      expect(sceneLength(scene, null, () => 'cutout')).toBe(v1Length);
+    }
   });
 
   it('makes a span for each of two talks in a row', () => {
