@@ -3,6 +3,7 @@ import type { ColorChoice } from '@toonhouse/renderer';
 import { useState } from 'react';
 
 import { useI18n } from '../i18n/index.tsx';
+import type { FaceLocation } from '../location.ts';
 import {
   type AngleField,
   angleOf,
@@ -16,6 +17,7 @@ import {
 import { useRigNames } from '../rigNames.ts';
 import { ColorPanel } from './ColorPanel.tsx';
 import { DrawOrderPanel } from './DrawOrderPanel.tsx';
+import { FacePanel } from './FacePanel.tsx';
 import { ArrowIcon, TurnIcon } from './icons.tsx';
 import { TuningPanel } from './TuningPanel.tsx';
 
@@ -40,6 +42,9 @@ interface Props {
   onAngle(field: AngleField, deg: number): void;
   /** Changes the rig, such as its draw order. */
   onRig(rig: Rig): void;
+  /** The face that the views preview. It isn't saved. */
+  facePreview: FaceLocation;
+  onFacePreview(preview: FaceLocation): void;
   /** The color presets that the views preview. They aren't saved. */
   colorChoice: ColorChoice;
   onColorChoice(choice: ColorChoice): void;
@@ -56,9 +61,9 @@ export function Inspector(props: Props) {
   const { tr } = useI18n();
   const names = useRigNames();
   const [step, setStep] = useState<number>(1);
-  const [tab, setTab] = useState<'rig' | 'tuning' | 'drawOrder' | 'colors'>(
-    'rig',
-  );
+  const [tab, setTab] = useState<
+    'rig' | 'tuning' | 'face' | 'drawOrder' | 'colors'
+  >('rig');
   const found = findTarget(rig, target);
   const list = attachments(rig);
   const groups = [...new Set(list.map((a) => a.group))];
@@ -103,22 +108,34 @@ export function Inspector(props: Props) {
   return (
     <aside className="inspector" aria-label={tr('properties')}>
       <div className="tabs" role="tablist">
-        {(['rig', 'tuning', 'drawOrder', 'colors'] as const).map((id) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={tab === id}
-            onClick={() => setTab(id)}
-          >
-            {tr(id)}
-          </button>
-        ))}
+        {(['rig', 'tuning', 'face', 'drawOrder', 'colors'] as const).map(
+          (id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={tab === id}
+              onClick={() => setTab(id)}
+            >
+              {tr(id)}
+            </button>
+          ),
+        )}
       </div>
 
       {tab === 'tuning' && (
         <div className="inspector-body">
           <TuningPanel rig={rig} onRig={props.onRig} />
+        </div>
+      )}
+      {tab === 'face' && (
+        <div className="inspector-body">
+          <FacePanel
+            rig={rig}
+            onRig={props.onRig}
+            preview={props.facePreview}
+            onPreview={props.onFacePreview}
+          />
         </div>
       )}
       {tab === 'drawOrder' && (
