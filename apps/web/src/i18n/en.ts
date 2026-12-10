@@ -5,6 +5,8 @@ export const en = {
   loadError: 'Loading failed. Try again later.',
   close: 'Close',
   cancel: 'Cancel',
+  showPassword: 'Show password',
+  hidePassword: 'Hide password',
 
   'home.myCartoons': 'My cartoons',
   'home.sharedCartoons': 'Shared with me',

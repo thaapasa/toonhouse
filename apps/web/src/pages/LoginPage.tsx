@@ -4,6 +4,7 @@ import { type FormEvent, useState } from 'react';
 
 import { ApiError, login, meQuery } from '../api.ts';
 import { AppHeader } from '../components/AppHeader.tsx';
+import { PasswordField } from '../components/PasswordField.tsx';
 import { type TextKey, useI18n } from '../i18n/index.tsx';
 
 const route = getRouteApi('/login');
@@ -55,16 +56,12 @@ export function LoginPage() {
               autoFocus
             />
           </label>
-          <label className="field">
-            <span>{tr('login.password')}</span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-            />
-          </label>
+          <PasswordField
+            label={tr('login.password')}
+            value={password}
+            onChange={setPassword}
+            autoComplete="current-password"
+          />
           {submit.isError && (
             <p role="alert" className="error">
               {tr(loginErrorKey(submit.error))}

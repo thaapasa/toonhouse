@@ -464,6 +464,23 @@ button:disabled {
   font-size: 16px;
 }
 
+.password-input {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.password-input input {
+  padding-right: 48px;
+}
+
+.password-input .icon-button {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  color: var(--muted);
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;

@@ -7,6 +7,8 @@ export const fi: Texts = {
   loadError: 'Lataus epäonnistui. Yritä myöhemmin uudelleen.',
   close: 'Sulje',
   cancel: 'Peruuta',
+  showPassword: 'Näytä salasana',
+  hidePassword: 'Piilota salasana',
 
   'home.myCartoons': 'Omat piirretyt',
   'home.sharedCartoons': 'Jaetut minulle',

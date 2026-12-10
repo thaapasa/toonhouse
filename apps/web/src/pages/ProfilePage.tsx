@@ -16,6 +16,7 @@ import { AppHeader } from '../components/AppHeader.tsx';
 import { Dialog } from '../components/Dialog.tsx';
 import { IconButton } from '../components/IconButton.tsx';
 import { CheckIcon, CopyIcon } from '../components/icons.tsx';
+import { PasswordField } from '../components/PasswordField.tsx';
 import { PageMessage, RequireUser } from '../components/RequireUser.tsx';
 import { type TextKey, useI18n } from '../i18n/index.tsx';
 
@@ -178,17 +179,13 @@ function ResetPasswordDialog({ onClose }: { onClose: () => void }) {
     <Dialog title={tr('profile.resetPassword')} onClose={onClose}>
       <form className="card-form" onSubmit={onSubmit}>
         <p className="muted">{tr('profile.resetPasswordInfo')}</p>
-        <label className="field">
-          <span>{tr('profile.currentPassword')}</span>
-          <input
-            type="password"
-            value={currentPassword}
-            onChange={(e) => setCurrentPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-            autoFocus
-          />
-        </label>
+        <PasswordField
+          label={tr('profile.currentPassword')}
+          value={currentPassword}
+          onChange={setCurrentPassword}
+          autoComplete="current-password"
+          autoFocus
+        />
         {reset.isError && (
           <p role="alert" className="error">
             {tr(resetErrorKey(reset.error))}
