@@ -82,17 +82,21 @@ export function blendShape(
   return result;
 }
 
-/** The eyebrow of a face, with the defaults from the size of the eye. */
+/**
+ * The eyebrow of a face. The fields that the rig doesn't set get defaults
+ * from the size of the eye.
+ */
 export function browOf(face: EyeFace): BrowFace {
   const { eye } = face;
+  const { at, ...rest } = face.brow ?? {};
   return {
-    at: { x: eye.cx, y: eye.cy - eye.ry * 1.55 },
     length: eye.rx * 2.4,
     angle: 0,
     arch: eye.rx * 0.2,
     width: Math.max(4, eye.rx * 0.3),
     raise: eye.ry * 0.45,
     tilt: 18,
-    ...face.brow,
+    ...rest,
+    at: { x: eye.cx, y: eye.cy - eye.ry * 1.55, ...at },
   };
 }

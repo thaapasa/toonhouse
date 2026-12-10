@@ -247,7 +247,7 @@ export interface EyeFace {
    * The eyebrow, which the renderer draws above the eye. A field that is not
    * set gets a default from the size of the eye.
    */
-  brow?: Partial<BrowFace>;
+  brow?: Partial<Omit<BrowFace, 'at'>> & { at?: Partial<Pt> };
   /**
    * How each expression looks on this face, where it differs from the
    * default of the renderer. A field that is not set keeps the default.

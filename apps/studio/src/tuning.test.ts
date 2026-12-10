@@ -1,10 +1,11 @@
 import type { CutoutRig, Rig } from '@toonhouse/model';
-import { HIP_HEIGHT } from '@toonhouse/renderer';
+import { DEFAULT_EXPRESSIONS, HIP_HEIGHT } from '@toonhouse/renderer';
 import { describe, expect, it } from 'vitest';
 
 import testTree from '../../../assets/fixtures/props/test-tree/rig.json';
 import boy from '../../../assets/packs/sunny/characters/blond-boy/rig.json';
 import chicken from '../../../assets/packs/sunny/characters/hen/rig.json';
+import { expressionFields, faceFields } from './faceTuning.ts';
 import { isTuned, tuneFields, tuneValue, withTune } from './tuning.ts';
 
 // The boy without the motion settings and the torso scale of his rig file.
@@ -92,5 +93,41 @@ describe('tuning', () => {
     expect(tuneValue(withTune(chicken as Rig, shank, 7), shank)).toBe(7);
     // A field without a fallback stays in the rig.
     expect(withTune(rig, leg, undefined)).toBe(rig);
+  });
+});
+
+describe('face tuning', () => {
+  it('sets a value deep in the rig and removes the objects it empties', () => {
+    const x = faceFields(rig).find((f) => f.id === 'brow.at.x')!;
+    const tuned = withTune(rig, x, 250) as CutoutRig;
+    expect(tuned.face.brow).toEqual({ at: { x: 250 } });
+    expect(tuneValue(tuned, x)).toBe(250);
+    const back = withTune(tuned, x, undefined) as CutoutRig;
+    expect(back.face).toEqual(rig.face);
+    expect('brow' in back.face).toBe(false);
+  });
+
+  it('uses the defaults of the renderer as the fallbacks', () => {
+    const fields = expressionFields(rig, 'happy');
+    const smile = fields.find((f) => f.id === 'expression.smile')!;
+    expect(tuneValue(rig, smile)).toBe(DEFAULT_EXPRESSIONS.happy.smile);
+    const tuned = withTune(rig, smile, 0.6) as CutoutRig;
+    expect(tuned.face.expressions).toEqual({ happy: { smile: 0.6 } });
+    // The brow keeps its default as the fallback when the rig sets it.
+    const length = faceFields(rig).find((f) => f.id === 'brow.length')!;
+    const longer = withTune(rig, length, 99);
+    expect(
+      faceFields(longer).find((f) => f.id === 'brow.length')!.fallback,
+    ).toBe(length.fallback);
+  });
+
+  it('leaves out the smile and the width of a beak', () => {
+    const ids = expressionFields(chicken as Rig, 'happy').map((f) => f.id);
+    expect(ids).not.toContain('expression.smile');
+    expect(ids).toContain('expression.browRaise');
+    expect(faceFields(chicken as Rig).map((f) => f.id)).not.toContain(
+      'mouth.smile',
+    );
+    expect(faceFields(testTree as Rig)).toEqual([]);
   });
 });

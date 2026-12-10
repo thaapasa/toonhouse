@@ -1,11 +1,26 @@
 // The selection of the studio in the query of the URL, such as
-// `?character=adventure%2Fcaptain`, so that a reload keeps it.
+// `?character=adventure%2Fcaptain`, so that a reload keeps it. The face that
+// the views preview is there too, so that a reload or a screenshot shows the
+// same expression.
+import { EXPRESSION_KINDS, type ExpressionKind } from '@toonhouse/model';
+
+/** The face that the views show. See `FacePreview`. */
+export interface FaceLocation {
+  kind: ExpressionKind;
+  /** From 0 to 100. */
+  strength: number;
+  talking: boolean;
+}
 
 export interface Location {
   /** The character or the prop that the rig views show. */
   rig: string;
   background: string | null;
+  face: FaceLocation;
 }
+
+const isKind = (v: string | null): v is ExpressionKind =>
+  (EXPRESSION_KINDS as readonly (string | null)[]).includes(v);
 
 export interface Known {
   characters: readonly string[];
@@ -29,6 +44,19 @@ export function readLocation(search: string, known: Known): Location {
       pick('prop', known.props) ??
       known.characters[0]!,
     background: pick('background', known.backgrounds),
+    face: readFace(q),
+  };
+}
+
+function readFace(q: URLSearchParams): FaceLocation {
+  const kind = q.get('face');
+  const strength = Number(q.get('strength') ?? 100);
+  return {
+    kind: isKind(kind) ? kind : 'neutral',
+    strength: Number.isFinite(strength)
+      ? Math.min(100, Math.max(0, strength))
+      : 100,
+    talking: q.get('talk') === '1',
   };
 }
 
@@ -37,5 +65,8 @@ export function locationSearch(loc: Location, known: Known): string {
   const q = new URLSearchParams();
   q.set(known.props.includes(loc.rig) ? 'prop' : 'character', loc.rig);
   if (loc.background !== null) q.set('background', loc.background);
+  if (loc.face.kind !== 'neutral') q.set('face', loc.face.kind);
+  if (loc.face.strength !== 100) q.set('strength', String(loc.face.strength));
+  if (loc.face.talking) q.set('talk', '1');
   return `?${q.toString()}`;
 }

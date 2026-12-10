@@ -1048,3 +1048,20 @@ button:disabled {
   position: absolute;
   inset: 3px;
 }
+
+/* The expressions to preview on the character, and the talking. */
+.expression-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 8px 6px 0;
+}
+
+.expression-buttons .button {
+  height: 32px;
+  border: 2px solid transparent;
+}
+
+.expression-buttons .button[aria-pressed='true'] {
+  border-color: var(--accent);
+}

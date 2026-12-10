@@ -1,4 +1,4 @@
-import type { ClipId, Pt, Rig, WeatherState } from '@toonhouse/model';
+import type { ClipId, Face, Pt, Rig, WeatherState } from '@toonhouse/model';
 import {
   type Camera,
   clipOf,
@@ -14,7 +14,9 @@ import {
   presetColors,
   presetPatterns,
   restClip,
+  RESTING_FACE,
   restingSky,
+  talkAt,
   wholeBackground,
 } from '@toonhouse/renderer';
 import { usePlayback } from '@toonhouse/stage';
@@ -34,7 +36,7 @@ import { Inspector, type SaveStatus } from './components/Inspector.tsx';
 import { PieceView } from './components/PieceView.tsx';
 import { type ViewOptions, Viewport } from './components/Viewport.tsx';
 import { isTextKey, useI18n } from './i18n/index.tsx';
-import { locationSearch, readLocation } from './location.ts';
+import { type FaceLocation, locationSearch, readLocation } from './location.ts';
 import {
   type AngleField,
   angleFields,
@@ -62,6 +64,21 @@ const NO_CHOICE: ColorChoice = {};
  */
 const SKY_LOOP = 60;
 
+/** The time that the preview talks, from the start of the clip on. */
+const PREVIEW_TALK = [{ start: 0, end: Infinity }];
+
+/** The face of the preview at the time `t` of the clip. */
+function previewFace(preview: FaceLocation, t: number): Face {
+  const s = preview.kind === 'neutral' ? 1 : preview.strength / 100;
+  return {
+    ...(preview.talking ? talkAt(PREVIEW_TALK, t) : RESTING_FACE),
+    expression:
+      preview.kind === 'neutral'
+        ? { neutral: 1 }
+        : { [preview.kind]: s, neutral: 1 - s },
+  };
+}
+
 const sameRig = (a: Rig, b: Rig) => JSON.stringify(a) === JSON.stringify(b);
 
 function without<T>(record: Record<string, T>, key: string) {
@@ -78,6 +95,8 @@ export function App() {
   const [start] = useState(() => readLocation(window.location.search, KNOWN));
   const [characterId, setCharacterId] = useState(start.rig);
   const [backgroundId, setBackgroundId] = useState(start.background);
+  // The face that the views show. Only a preview, so the rig doesn't change.
+  const [facePreview, setFacePreview] = useState(start.face);
   const [clipId, setClipId] = useState<ClipId>('walk');
   // The time of day and the weather that the background shows. Each scene
   // has its own, so these are only a preview.
@@ -145,8 +164,10 @@ export function App() {
     () => presetPatterns(rig, colorChoice),
     [rig, colorChoice],
   );
+  const face = previewFace(facePreview, playback.t);
   const drawing = drawRig(colorRig(rig, roleColors), frame, {
     facing: view.facing,
+    face,
   });
 
   const pickClip = (id: ClipId) => {
@@ -193,6 +214,7 @@ export function App() {
         id: guestAsset.id,
         node: drawRig(colorRig(guestRig, guestColors), gFrame, {
           facing: view.facing,
+          face,
         }).node,
         ...(guestAt ?? background.background.ground.start),
       },
@@ -289,13 +311,13 @@ export function App() {
   // Keep the selection in the URL, so that a reload shows it again.
   useEffect(() => {
     const search = locationSearch(
-      { rig: characterId, background: backgroundId },
+      { rig: characterId, background: backgroundId, face: facePreview },
       KNOWN,
     );
     if (search !== window.location.search) {
       window.history.replaceState(null, '', search + window.location.hash);
     }
-  }, [characterId, backgroundId]);
+  }, [characterId, backgroundId, facePreview]);
 
   const { step, setPlaying, playing } = playback;
   useEffect(() => {
@@ -449,6 +471,8 @@ export function App() {
           angleMode={angleMode}
           onAngle={changeAngle}
           onRig={setRig}
+          facePreview={facePreview}
+          onFacePreview={setFacePreview}
           colorChoice={colorChoice}
           onColorChoice={(c) =>
             setColorChoices((all) => ({ ...all, [characterId]: c }))
