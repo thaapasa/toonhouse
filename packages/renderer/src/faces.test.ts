@@ -1,7 +1,18 @@
-import type { Bubble } from '@toonhouse/model';
+import {
+  type Bubble,
+  type Expression,
+  EXPRESSION_KINDS,
+  type ExpressionWeights,
+} from '@toonhouse/model';
 import { describe, expect, it } from 'vitest';
 
-import { faceAt, talkAt, talkIntervals } from './faces.ts';
+import {
+  EXPRESSION_BLEND,
+  expressionAt,
+  faceAt,
+  talkAt,
+  talkIntervals,
+} from './faces.ts';
 
 const bubble = (b: Partial<Bubble> & Pick<Bubble, 't'>): Bubble => ({
   id: `b${b.t}`,
@@ -88,5 +99,59 @@ describe('faceAt', () => {
     const opens = (id: string) =>
       [1, 1.5, 2, 2.5, 3].map((t) => faceAt({ id, talks }, [], t).open);
     expect(opens('a')).not.toEqual(opens('b'));
+  });
+});
+
+describe('expressionAt', () => {
+  const mark = (t: number, kind: Expression['kind'], strength?: number) => ({
+    id: `${kind}${t}`,
+    t,
+    kind,
+    ...(strength !== undefined && { strength }),
+  });
+  const close = (a: ExpressionWeights, b: ExpressionWeights) => {
+    for (const k of EXPRESSION_KINDS)
+      expect(a[k] ?? 0, k).toBeCloseTo(b[k] ?? 0, 3);
+  };
+
+  it('is neutral before the first expression', () => {
+    expect(expressionAt([mark(2, 'happy')], 1.9)).toEqual({ neutral: 1 });
+    expect(expressionAt([], 5)).toEqual({ neutral: 1 });
+  });
+
+  it('gets to the full expression after the blend', () => {
+    close(expressionAt([mark(2, 'happy')], 2 + EXPRESSION_BLEND), {
+      happy: 1,
+    });
+    close(expressionAt([mark(2, 'sad', 0.4)], 9), { sad: 0.4, neutral: 0.6 });
+  });
+
+  it('shows a neutral face at strength 0', () => {
+    close(expressionAt([mark(1, 'angry', 0)], 3), { neutral: 1 });
+  });
+
+  it('changes without a jump, also between marks closer than the blend', () => {
+    const marks = [mark(1, 'happy'), mark(1.1, 'angry'), mark(3, 'neutral')];
+    let last = expressionAt(marks, 0.9);
+    for (let t = 0.9; t < 4; t += 0.005) {
+      const now = expressionAt(marks, t);
+      for (const k of EXPRESSION_KINDS)
+        expect(Math.abs((now[k] ?? 0) - (last[k] ?? 0))).toBeLessThan(0.05);
+      last = now;
+    }
+  });
+
+  it('does not depend on the order of the marks', () => {
+    const marks = [mark(1, 'happy'), mark(2, 'sad'), mark(1.2, 'scared')];
+    for (const t of [1.1, 1.3, 2.2]) {
+      expect(expressionAt(marks, t)).toEqual(
+        expressionAt([...marks].reverse(), t),
+      );
+    }
+  });
+
+  it('gives the expression to the face of the actor', () => {
+    const actor = { id: 'a', expressions: [mark(0, 'surprised')] };
+    close(faceAt(actor, [], 1).expression, { surprised: 1 });
   });
 });

@@ -1,9 +1,11 @@
-import type {
-  BirdRig,
-  CutoutRig,
-  PropRig,
-  RabbitRig,
-  Rig,
+import {
+  type BirdRig,
+  type CutoutRig,
+  EXPRESSION_KINDS,
+  type Face,
+  type PropRig,
+  type RabbitRig,
+  type Rig,
 } from '@toonhouse/model';
 import { describe, expect, it } from 'vitest';
 
@@ -21,6 +23,8 @@ import {
   WALK_SPEED,
 } from './clips/index.ts';
 import { type DrawNode, drawRig } from './draw.ts';
+import { expressionShape } from './expression.ts';
+import { lids, lidState } from './face.ts';
 import { RESTING_FACE, talkAt } from './faces.ts';
 import { rotate, sub, twoBoneJoint } from './math.ts';
 import { defaultDrawOrder, drawOrder } from './order.ts';
@@ -79,6 +83,71 @@ describe.each([
 
   it('moves at the walking speed', () => {
     expect(walk.frameAt(1).travel).toBeCloseTo(speed, 6);
+  });
+});
+
+describe('faces', () => {
+  const rigs: [string, Rig][] = [
+    ['cutout', rig],
+    ['bird', bird],
+    ['rabbit', rabbit],
+  ];
+
+  it('shuts the eye at a blink under every expression', () => {
+    for (const kind of EXPRESSION_KINDS) {
+      const state = lidState(1, expressionShape(rig.face, kind));
+      expect(state.upper).toBe(1);
+      expect(state.lower).toBe(1);
+      expect(Math.abs(state.tilt)).toBe(0);
+      const { upper, lower } = lids(rig.face, state);
+      expect(upper).toBe(rig.face.shutY);
+      expect(lower).toBe(rig.face.shutY);
+    }
+  });
+
+  it('draws the same for the same face, with finite numbers', () => {
+    for (const [, r] of rigs) {
+      const frame = restClip(r.kind).frameAt(0.3);
+      for (const kind of EXPRESSION_KINDS) {
+        for (const open of [0, 0.5, 1]) {
+          const face = {
+            talking: open > 0,
+            open,
+            expression: { [kind]: 0.5, neutral: 0.5 },
+          };
+          const draw = () => drawRig(r, frame, { facing: 1, face });
+          expect(draw()).toEqual(draw());
+          expect(JSON.stringify(draw())).not.toContain('NaN');
+        }
+      }
+    }
+  });
+
+  it('shows the traced mouth of a neutral face that does not talk', () => {
+    const frame = clipOf('cutout', 'idle').frameAt(0);
+    const drawn = (expression: Face['expression']) =>
+      parts(
+        drawRig(rig, frame, {
+          facing: 1,
+          face: { ...RESTING_FACE, expression },
+        }).node,
+      );
+    expect(drawn({ neutral: 1 })).not.toContain('mouthPatch');
+    expect(drawn({ happy: 1 })).toContain('mouthPatch');
+    expect(drawn({ sleepy: 1 })).not.toContain('mouthPatch');
+  });
+
+  it('opens the beak of the hen for a surprise and keeps the squawk', () => {
+    const frame = clipOf('bird', 'idle').frameAt(0);
+    const beak = (face: Face, f = frame) =>
+      JSON.stringify(drawRig(bird, f, { facing: 1, face })).includes(
+        bird.colors.mouth,
+      );
+    expect(beak(RESTING_FACE)).toBe(false);
+    expect(beak({ ...RESTING_FACE, expression: { surprised: 1 } })).toBe(true);
+    const flap = clipOf('bird', 'flap').frameAt(1);
+    expect(flap.pose.beakOpen).toBeGreaterThan(0.5);
+    expect(beak(RESTING_FACE, flap)).toBe(true);
   });
 });
 

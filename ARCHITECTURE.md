@@ -367,12 +367,27 @@ so that two actors don't talk in step. It opens and closes smoothly at the ends
 of each time. The face goes to `drawRig` in the options, apart from the frame of
 the clip.
 
-The head of a cutout was traced with its mouth closed. While the actor talks,
-the renderer covers that mouth with the mouth patch, a layer in the color of the
-skin, and draws a mouth in code over it. A bird opens its beak, and a rabbit
-draws an open mouth under its traced smile. A clip can still open the beak of a
-bird as a part of its motion, such as the squawk of `flap`, with `beakOpen` in
-the pose.
+The expressions of the actor give the weight of each expression at `t`. The face
+is neutral until the first one, and it changes to each new expression over
+`EXPRESSION_BLEND` seconds, from where it was. An expression changes the face by
+the fields of `ExpressionShape`: it moves the brows, the lids and the mouth. The
+renderer has a default shape for each expression, and each rig can change the
+fields that don't suit its face in `face.expressions`. The rig also sets how far
+a field goes at 1, such as how far the brow moves up, so the same expression
+works on every face. The renderer draws the brows in code on every character. A
+blink closes the lids from where the expression has them.
+
+The head of a cutout was traced with its mouth closed. While the actor talks, or
+while the expression moves the mouth, the renderer covers that mouth with the
+mouth patch, a layer in the color of the skin, and draws a mouth in code over
+it. A neutral face that doesn't talk shows the traced mouth. While the actor
+talks, the mouth keeps the shape of the expression and opens further.
+
+A bird opens its beak. The hen's beak can't smile, so her brows and lids show
+most of the expression. A clip can open the beak too as a part of its motion,
+such as the squawk of `flap`, with `beakOpen` in the pose. A rabbit draws an
+open mouth under its traced smile, and a rabbit with a mouth patch draws the
+smile in code too, so that it can frown.
 
 ### Speech bubbles
 

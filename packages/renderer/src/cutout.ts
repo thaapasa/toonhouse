@@ -20,10 +20,21 @@ import {
   placed,
   rigOutline,
 } from './drawKit.ts';
-import { eyeLids, mouthShape, tongue, upperLip } from './face.ts';
+import { blendShape } from './expression.ts';
+import {
+  brow,
+  eyeLids,
+  lidState,
+  lipPoints,
+  mouthShape,
+  type MouthState,
+  tongue,
+  upperLip,
+} from './face.ts';
 import { RESTING_FACE } from './faces.ts';
 import {
   add,
+  clamp01,
   curveMiddle,
   deg,
   hoseControl,
@@ -280,9 +291,14 @@ export function drawCutout(
   };
 }
 
+/** A mouth that differs less than this from its rest shape counts as at rest. */
+const MOUTH_EPSILON = 0.01;
+
 /**
- * The head and the face drawn on it, in head pixels: lids for blinking, and a
- * mouth over the patch that covers the traced one.
+ * The head and the face drawn on it, in head pixels: lids for blinking and
+ * for the expression, the brow, and a mouth over the patch that covers the
+ * traced one. A face that doesn't talk and has the mouth at rest shows the
+ * traced mouth.
  */
 function headNodes(
   rig: CutoutRig,
@@ -292,15 +308,29 @@ function headNodes(
 ): DrawNode[] {
   const f = rig.face;
   const { colors } = rig;
-  const nodes: DrawNode[] = [part('head', [1, 0, 0, 1, 0, 0])];
+  const shape = blendShape(f, face.expression);
+  const nodes: DrawNode[] = [
+    part('head', [1, 0, 0, 1, 0, 0]),
+    ...eyeLids(f, lidState(blink, shape), colors),
+    brow(f, shape, colors.brow ?? colors.line),
+  ];
 
-  nodes.push(...eyeLids(f, blink, colors));
-
-  if (face.talking && rig.parts.mouthPatch) {
+  const exprOpen = clamp01(shape.open);
+  const mouth: MouthState = {
+    open: exprOpen + face.open * (1 - exprOpen),
+    smile: shape.smile,
+    width: shape.width,
+  };
+  const atRest =
+    !face.talking &&
+    mouth.open < MOUTH_EPSILON &&
+    Math.abs(mouth.smile) < MOUTH_EPSILON &&
+    Math.abs(mouth.width) < MOUTH_EPSILON;
+  if (!atRest && rig.parts.mouthPatch) {
     // A closed mouth is the smile line alone; an open one is a filled shape
     // with the tongue inside and the outline around it.
-    const open = face.open > 0.02;
-    const shape = open ? mouthShape(f, face.open) : upperLip(f);
+    const open = mouth.open > 0.02;
+    const shapeD = open ? mouthShape(f, mouth) : upperLip(f, mouth);
     const line = {
       stroke: colors.line,
       lineCap: 'round',
@@ -309,19 +339,29 @@ function headNodes(
     nodes.push(part('mouthPatch', [1, 0, 0, 1, 0, 0]));
     if (open) {
       nodes.push(
-        { type: 'path', d: shape, fill: colors.mouth },
+        { type: 'path', d: shapeD, fill: colors.mouth },
         {
           type: 'group',
-          clip: { type: 'path', d: shape },
+          clip: { type: 'path', d: shapeD },
           children: [
-            { type: 'ellipse', ...tongue(f, face.open), fill: colors.tongue },
+            { type: 'ellipse', ...tongue(f, mouth), fill: colors.tongue },
           ],
         },
       );
     }
+    // The dimple follows the back corner, and turns over in a frown.
+    const { shift } = lipPoints(f.mouth, mouth);
+    const flip = 1 - 1.6 * clamp01(-mouth.smile);
+    const pivotY = f.mouth.back.y;
     nodes.push(
-      { type: 'path', d: shape, ...line, strokeWidth: 5 },
-      { type: 'path', d: f.mouth.corner, ...line, strokeWidth: 4 },
+      { type: 'path', d: shapeD, ...line, strokeWidth: 5 },
+      {
+        type: 'group',
+        transform: [1, 0, 0, flip, shift.x, pivotY * (1 - flip) + shift.y],
+        children: [
+          { type: 'path', d: f.mouth.corner, ...line, strokeWidth: 4 },
+        ],
+      },
     );
   }
   return nodes;

@@ -1,7 +1,7 @@
 // Plays every clip on every character and prop of the library, and draws
 // every background in several kinds of weather, so that a new asset can't
 // break the renderer without a failing test.
-import type { Background, Clip } from '@toonhouse/model';
+import { type Background, type Clip, EXPRESSION_KINDS } from '@toonhouse/model';
 import {
   clipsFor,
   drawRig,
@@ -54,7 +54,10 @@ describe('library rigs', () => {
       const pa = numbers(a.pose);
       const pb = numbers(b.pose);
       pa.forEach((v, i) => expect(pb[i]).toBeCloseTo(v, 6));
-      expect('face' in b && b.face).toEqual('face' in a && a.face);
+      expect('blink' in b && b.blink).toBeCloseTo(
+        'blink' in a ? a.blink : 0,
+        6,
+      );
     });
 
     it('draws finite numbers at every frame', () => {
@@ -64,6 +67,31 @@ describe('library rigs', () => {
       }
     });
   });
+});
+
+describe('library faces', () => {
+  describe.each(CHARACTERS.map((c) => [c.id, c.rig] as const))(
+    '%s',
+    (_, rig) => {
+      const frame = restClip(rig.kind).frameAt(0);
+      it('draws every expression, talking or not, with finite numbers', () => {
+        for (const kind of EXPRESSION_KINDS) {
+          for (const strength of [0.5, 1]) {
+            for (const open of [0, 0.5, 1]) {
+              const face = {
+                talking: open > 0,
+                open,
+                expression: { [kind]: strength, neutral: 1 - strength },
+              };
+              const drawing = drawRig(rig, frame, { facing: 1, face });
+              for (const n of numbers(drawing))
+                expect(Number.isFinite(n)).toBe(true);
+            }
+          }
+        }
+      });
+    },
+  );
 });
 
 /** A noon in fair weather, and a stormy night past midnight with everything. */

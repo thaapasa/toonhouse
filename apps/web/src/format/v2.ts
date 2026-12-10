@@ -98,6 +98,44 @@ export const v2 = {
               length: 6,
             },
           ],
+          expressions: [
+            {
+              id: '0e1f2a3b-0000-4c5d-8e6f-7a8b9c0d1e2f',
+              t: 0,
+              kind: 'neutral',
+            },
+            {
+              id: '0e1f2a3b-0001-4c5d-8e6f-7a8b9c0d1e2f',
+              t: 1.5,
+              kind: 'happy',
+            },
+            {
+              id: '0e1f2a3b-0002-4c5d-8e6f-7a8b9c0d1e2f',
+              t: 3,
+              kind: 'sad',
+              strength: 0.45,
+            },
+            {
+              id: '0e1f2a3b-0003-4c5d-8e6f-7a8b9c0d1e2f',
+              t: 4.5,
+              kind: 'angry',
+            },
+            {
+              id: '0e1f2a3b-0004-4c5d-8e6f-7a8b9c0d1e2f',
+              t: 6,
+              kind: 'surprised',
+            },
+            {
+              id: '0e1f2a3b-0005-4c5d-8e6f-7a8b9c0d1e2f',
+              t: 7.5,
+              kind: 'scared',
+            },
+            {
+              id: '0e1f2a3b-0006-4c5d-8e6f-7a8b9c0d1e2f',
+              t: 9,
+              kind: 'sleepy',
+            },
+          ],
         },
         {
           id: 'd8e9fa0b-ad9e-4f8a-8cbf-3e7a9bacbdc9',

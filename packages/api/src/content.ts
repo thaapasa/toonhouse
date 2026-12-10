@@ -2,6 +2,7 @@ import {
   CARTOON_VERSION,
   type CartoonContent as Content,
   CLIP_IDS,
+  EXPRESSION_KINDS,
   SKY_PRESET_IDS,
 } from '@toonhouse/model';
 import { z } from 'zod';
@@ -84,6 +85,7 @@ export const CONTENT_LIMITS = {
   pathPoints: 10_000,
   bubbles: 10_000,
   talks: 10_000,
+  expressions: 10_000,
   cameraEntries: 10_000,
   timeChanges: 10_000,
   weatherChanges: 10_000,
@@ -147,6 +149,13 @@ const TalkSpan = z.looseObject({
   length: range(L.talkLength),
 });
 
+const Expression = z.looseObject({
+  id: Id,
+  t: Time,
+  kind: z.enum(EXPRESSION_KINDS),
+  strength: range({ min: 0, max: 1 }).exactOptional(),
+});
+
 const Actor = z.looseObject({
   id: Id,
   asset: Asset,
@@ -156,6 +165,7 @@ const Actor = z.looseObject({
   overrides: Settings.exactOptional(),
   actions: z.array(Action).max(L.actions),
   talks: z.array(TalkSpan).max(L.talks).exactOptional(),
+  expressions: z.array(Expression).max(L.expressions).exactOptional(),
 });
 
 const Color = z.string().regex(/^#[0-9a-fA-F]{6}$/);

@@ -1,3 +1,4 @@
+import type { ExpressionKind } from './cartoon.ts';
 import type { Pt } from './geometry.ts';
 
 /**
@@ -162,6 +163,8 @@ export interface CutoutRig extends RigBase {
     skin: string;
     /** Lines drawn on the face: the lash line and the mouth. */
     line: string;
+    /** The eyebrows, `line` if not set. */
+    brow?: string;
     lid: string;
     mouth: string;
     tongue: string;
@@ -240,6 +243,66 @@ export interface EyeFace {
   eyeClip?: string;
   /** Where the lids meet when the eye is closed. */
   shutY: number;
+  /**
+   * The eyebrow, which the renderer draws above the eye. A field that is not
+   * set gets a default from the size of the eye.
+   */
+  brow?: Partial<BrowFace>;
+  /**
+   * How each expression looks on this face, where it differs from the
+   * default of the renderer. A field that is not set keeps the default.
+   */
+  expressions?: Partial<Record<ExpressionKind, Partial<ExpressionShape>>>;
+}
+
+/**
+ * An eyebrow drawn in code: a curved stroke in the color of the `brow` role,
+ * in head pixels. An expression raises and tilts it.
+ */
+export interface BrowFace {
+  /** The middle of the brow at rest. */
+  at: Pt;
+  length: number;
+  /**
+   * How far the brow turns from level at rest, in degrees. A positive angle
+   * turns the front end down.
+   */
+  angle: number;
+  /** How far the middle of the brow bulges up from the line of its ends. */
+  arch: number;
+  /** The width of the stroke. */
+  width: number;
+  /** How far the brow moves up at `browRaise` 1. */
+  raise: number;
+  /** How far the brow turns at `browTilt` 1, in degrees. */
+  tilt: number;
+}
+
+/**
+ * How a face changes in one expression, against the face at rest. Each field
+ * goes from -1 to 1, or from 0 to 1 where only one way makes sense, and the
+ * face sets how far 1 goes, such as `BrowFace.raise`.
+ */
+export interface ExpressionShape {
+  /** Moves the brow up, or down if negative. */
+  browRaise: number;
+  /** Turns the front end of the brow down, as in anger, or up if negative. */
+  browTilt: number;
+  /** Lowers the upper lid, from 0 to 1, as in sleep. */
+  lidDroop: number;
+  /**
+   * Slants the edge of the upper lid down to the front, as in anger, or down
+   * to the back if negative, as in sadness.
+   */
+  lidTilt: number;
+  /** Raises the lower lid, from 0 to 1, as in a happy squint. */
+  lidRaise: number;
+  /** Moves the corners of the mouth up into a smile, or down if negative. */
+  smile: number;
+  /** Opens the mouth or the beak, from 0 to 1. */
+  open: number;
+  /** Makes the mouth wider, or narrower if negative. */
+  width: number;
 }
 
 /** The parts of the face that are drawn in code, in head pixels. */
@@ -251,6 +314,11 @@ export interface CutoutFace extends EyeFace {
     control: Pt;
     /** How far the lower lip drops when the mouth is fully open. */
     openDepth: number;
+    /**
+     * How far the back corner moves up at `smile` 1, and down at -1. A
+     * quarter of the width of the mouth if not set.
+     */
+    smile?: number;
     /** The dimple at the back corner, as SVG path data. */
     corner: string;
     tongue: {
@@ -318,6 +386,8 @@ export interface BirdRig extends RigBase {
     neck?: string;
     leg: string;
     line: string;
+    /** The eyebrows, `line` if not set. */
+    brow?: string;
     beak: string;
     mouth: string;
   };
@@ -348,7 +418,8 @@ export interface BirdHead extends EyeFace {
   };
 }
 
-export type RabbitPartId = 'head' | 'ear' | 'body' | 'paw' | 'foot';
+export type RabbitPartId =
+  'head' | 'mouthPatch' | 'ear' | 'body' | 'paw' | 'foot';
 
 /**
  * A rabbit: traced pieces for the head, an ear, the body with the haunch and
@@ -361,7 +432,14 @@ export type RabbitPartId = 'head' | 'ear' | 'body' | 'paw' | 'foot';
  */
 export interface RabbitRig extends RigBase {
   kind: 'rabbit';
-  parts: Record<RabbitPartId, RigPart>;
+  parts: Record<Exclude<RabbitPartId, 'mouthPatch'>, RigPart> & {
+    /**
+     * Covers the smile that the head was traced with, so that the mouth drawn
+     * in code can smile and frown. Drawn in head pixels. Without it, the
+     * traced smile stays.
+     */
+    mouthPatch?: RigPart;
+  };
   /**
    * Joints on the body, in body pixels. The body pivot is the hip, in the
    * middle of the haunch.
@@ -403,6 +481,8 @@ export interface RabbitRig extends RigBase {
     /** The front of the front legs and the inside of the hind legs. */
     belly: string;
     line: string;
+    /** The eyebrows, `line` if not set. */
+    brow?: string;
     mouth: string;
     tongue: string;
     teeth: string;
@@ -424,6 +504,11 @@ export interface RabbitHead extends EyeFace {
     front: Pt;
     control: Pt;
     openDepth: number;
+    /**
+     * How far the back corner moves up at `smile` 1, and down at -1, with a
+     * mouth patch. A quarter of the width of the mouth if not set.
+     */
+    smile?: number;
     /** The two front teeth, as SVG path data, under the upper lip. */
     teeth: string;
   };

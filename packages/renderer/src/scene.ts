@@ -344,7 +344,11 @@ export function actorEnd(
  */
 export function minSceneLength(scene: Scene): number {
   const starts = [
-    ...scene.actors.flatMap((a) => [...a.actions, ...(a.talks ?? [])]),
+    ...scene.actors.flatMap((a) => [
+      ...a.actions,
+      ...(a.talks ?? []),
+      ...(a.expressions ?? []),
+    ]),
     ...(scene.bubbles ?? []),
     ...(scene.camera?.entries ?? []),
     ...(scene.sky?.changes ?? []),

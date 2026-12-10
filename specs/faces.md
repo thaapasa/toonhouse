@@ -20,25 +20,25 @@ Props have no face.
       speech that has no text.
 - [x] The mouth closes smoothly at the start and the end of the talking, so that
       it doesn't jump open.
-- [ ] While the actor talks, its mouth keeps the shape of its expression, so
+- [x] While the actor talks, its mouth keeps the shape of its expression, so
       that an angry actor talks angrily.
 
 ## Expressions
 
 - [ ] User can set the expression of an actor at the playhead. The expression
       lasts until the next expression of the same actor.
-- [ ] The expressions are neutral, happy, sad, angry, surprised, scared and
+- [x] The expressions are neutral, happy, sad, angry, surprised, scared and
       sleepy. An actor is neutral until its first expression.
-- [ ] Each expression has a strength from 0% to 100%, so that an actor can look
+- [x] Each expression has a strength from 0% to 100%, so that an actor can look
       a little sad or very sad. The strength defaults to 100%.
-- [ ] The face changes smoothly from one expression to the next in a short
+- [x] The face changes smoothly from one expression to the next in a short
       moment, instead of jumping.
-- [ ] An expression shows with the mouth, the eyebrows and the eyelids. A
+- [x] An expression shows with the mouth, the eyebrows and the eyelids. A
       character shows it with what its face has: the hen has a beak that can't
       smile, so her eyebrows and eyelids show it.
 - [ ] Every character in the library shows every expression. A new character
       gets its face data for the expressions when it is added.
-- [ ] The eyes still blink during every expression.
+- [x] The eyes still blink during every expression.
 
 ## On the timeline
 
