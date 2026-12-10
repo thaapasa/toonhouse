@@ -87,7 +87,6 @@ export const fi: Texts = {
   'clip.idle': 'Seisoo',
   'clip.walk': 'Kävely',
   'clip.wave': 'Vilkutus',
-  'clip.talk': 'Puhe',
   'clip.peck': 'Nokkiminen',
   'clip.flap': 'Räpyttely',
   'clip.hop': 'Loikka',

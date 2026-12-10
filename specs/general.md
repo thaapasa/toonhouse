@@ -57,7 +57,7 @@ breaks the saved cartoons needs a new format version and a converter.
 
 - [x] An old version of the web app keeps the data that only a newer version
       knows, such as a new setting, when it saves a cartoon.
-- [ ] Cartoons saved with an older version of the app open in the latest
+- [x] Cartoons saved with an older version of the app open in the latest
       version.
 - [x] If the server can't upgrade a cartoon to the latest format, the cartoon
       list shows it as broken, and the user can't open it. The other cartoons
@@ -67,7 +67,7 @@ breaks the saved cartoons needs a new format version and a converter.
       version. The edits that were not saved can be lost.
 - [ ] If an old version of the export client downloads a cartoon, it tells the
       user to update the export client.
-- [ ] Tests cover the upgrades of the cartoon format, because a bug there breaks
+- [x] Tests cover the upgrades of the cartoon format, because a bug there breaks
       the saved cartoons.
 
 ## Not required

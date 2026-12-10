@@ -1,4 +1,5 @@
 import type { Cartoon, Sharing } from '@toonhouse/api';
+import { CARTOON_VERSION } from '@toonhouse/model';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { app } from '../app.ts';
@@ -100,7 +101,7 @@ describe('creating', () => {
     const first = await create();
     await sql`
       INSERT INTO cartoons (owner_id, title, content)
-      SELECT ${first.owner.id}, 'X', '{"version": 1, "scenes": []}'
+      SELECT ${first.owner.id}, 'X', ${sql.json({ version: CARTOON_VERSION, scenes: [] })}
       FROM generate_series(2, ${maxCartoonsPerUser})
     `;
     const res = await request('/api/app/cartoons', {
@@ -257,7 +258,7 @@ describe('editing', () => {
 
 describe('content', () => {
   const content = {
-    version: 1,
+    version: CARTOON_VERSION,
     scenes: [
       {
         id: 's1',
@@ -295,7 +296,7 @@ describe('content', () => {
     expect(await (await load(id)).json()).toEqual({
       revision: 0,
       editor: null,
-      content: { version: 1, cast: [], scenes: [] },
+      content: { version: CARTOON_VERSION, cast: [], scenes: [] },
     });
   });
 
@@ -339,7 +340,7 @@ describe('content', () => {
 
   it('refuses a save in an old format with 409', async () => {
     const { id } = await create();
-    const res = await save(id, { version: 0, scenes: [] });
+    const res = await save(id, { version: CARTOON_VERSION - 1, scenes: [] });
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({ reason: 'version' });
   });

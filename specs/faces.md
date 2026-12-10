@@ -12,13 +12,13 @@ Props have no face.
 - [ ] User can add a talk span to an actor at the playhead. The actor talks from
       its start to its end, and the mouth or the beak moves as if the character
       says words, with short pauses.
-- [ ] A talk span has a start and a length. It doesn't depend on the actions of
+- [x] A talk span has a start and a length. It doesn't depend on the actions of
       the actor, so the actor can talk while it plays any clip.
-- [ ] The actor of an attached bubble talks while its bubble shows, without a
+- [x] The actor of an attached bubble talks while its bubble shows, without a
       talk span. The requirement is in [Speech bubbles](bubbles.md).
 - [ ] User can add a talk span without a bubble, such as for mumbling or for
       speech that has no text.
-- [ ] The mouth closes smoothly at the start and the end of the talking, so that
+- [x] The mouth closes smoothly at the start and the end of the talking, so that
       it doesn't jump open.
 - [ ] While the actor talks, its mouth keeps the shape of its expression, so
       that an angry actor talks angrily.

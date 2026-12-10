@@ -1,6 +1,6 @@
 // The standing pose and the pieces of motion that the clips share. All values
 // are in sheet pixels, for the proportions of the boy.
-import type { Face, Pose, Pt } from '@toonhouse/model';
+import type { Pose, Pt } from '@toonhouse/model';
 
 import { deg, easeInOut, lerp, smoothstep } from '../math.ts';
 
@@ -56,13 +56,6 @@ export function standing(lift = 0): Pose {
     footFarFollow: STAND_FAR.follow,
   };
 }
-
-/** The face with the mouth that the head was traced with. */
-export const restingFace = (blink: number): Face => ({
-  talking: false,
-  open: 0,
-  blink,
-});
 
 /** How much a swinging foot turns with the shin at most, see `FootPose`. */
 const SWING_FOLLOW = 0.6;

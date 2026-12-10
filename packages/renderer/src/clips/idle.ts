@@ -2,7 +2,7 @@ import type { Clip, CutoutFrame } from '@toonhouse/model';
 
 import { blinkAt } from '../face.ts';
 import { deg } from '../math.ts';
-import { breath, restingFace, standing } from './body.ts';
+import { breath, standing } from './body.ts';
 
 const DURATION = 4;
 const BLINKS = [1.3, 3.1];
@@ -19,7 +19,7 @@ export const idle: Clip<CutoutFrame> = {
     return {
       kind: 'cutout',
       pose,
-      face: restingFace(blinkAt(t, BLINKS)),
+      blink: blinkAt(t, BLINKS),
       travel: 0,
     };
   },

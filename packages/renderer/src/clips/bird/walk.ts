@@ -2,7 +2,7 @@ import type { BirdFrame, Clip } from '@toonhouse/model';
 
 import { blinkAt } from '../../face.ts';
 import { deg, easeInOut, lerp, smoothstep } from '../../math.ts';
-import { HEAD, HIP_HEIGHT, quietFace } from './body.ts';
+import { HEAD, HIP_HEIGHT } from './body.ts';
 
 /** Seconds per walk cycle, that is, two steps. */
 const CYCLE = 0.5;
@@ -97,8 +97,9 @@ export const walk: Clip<BirdFrame> = {
         footFar: { x: far.x, y: far.y },
         footNearAngle: near.angle,
         footFarAngle: far.angle,
+        beakOpen: 0,
       },
-      face: quietFace(blinkAt(t, BLINKS)),
+      blink: blinkAt(t, BLINKS),
       travel: BIRD_WALK_SPEED * t,
     };
   },

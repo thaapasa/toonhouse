@@ -2,7 +2,13 @@
 // fail when a change could break the cartoons that users have saved. See
 // "Cartoon format versions" in ARCHITECTURE.md for what such a change needs.
 import { CartoonContent } from '@toonhouse/api';
-import type { Actor, ActorAsset, ClipKind } from '@toonhouse/model';
+import {
+  type Actor,
+  type ActorAsset,
+  CARTOON_VERSION,
+  type ClipKind,
+  upgradeContent,
+} from '@toonhouse/model';
 import { clipsFor } from '@toonhouse/renderer';
 import { describe, expect, it } from 'vitest';
 
@@ -11,16 +17,28 @@ import { newId, newScene } from '../editor/sceneEdit.ts';
 import { BACKGROUNDS, CHARACTERS, PROPS } from '../library/index.ts';
 import { colorIds } from './colorIds.ts';
 import { v1 } from './v1.ts';
+import { v2 } from './v2.ts';
 
 const SEE = 'See "Cartoon format versions" in ARCHITECTURE.md.';
 
 describe('cartoon format', () => {
   // The saved cartoon uses every optional field and every value of each list
-  // of choices in version 1.
-  it('reads a saved cartoon of version 1 as it was saved', () => {
-    const parsed = CartoonContent.safeParse(v1);
+  // of choices in the latest version.
+  it('reads a saved cartoon of the latest version as it was saved', () => {
+    const parsed = CartoonContent.safeParse(v2);
     expect(parsed.error, SEE).toBeUndefined();
-    expect(parsed.data, SEE).toEqual(v1);
+    expect(parsed.data, SEE).toEqual(v2);
+  });
+
+  it('upgrades a saved cartoon of each old version to the latest', () => {
+    const parsed = CartoonContent.safeParse(
+      upgradeContent(structuredClone(v1)),
+    );
+    expect(parsed.error, SEE).toBeUndefined();
+    // Version 2 turned the talk actions into talk spans.
+    const boy = parsed.data!.scenes[0]!.actors[0]!;
+    expect(boy.talks).toEqual(v2.scenes[0]!.actors[0]!.talks);
+    expect(boy.actions).toEqual(v2.scenes[0]!.actors[0]!.actions);
   });
 
   // The library takes any folder as an asset, but a save accepts only the ids
@@ -39,7 +57,7 @@ describe('cartoon format', () => {
       actions: [],
     });
     const content = {
-      version: 1,
+      version: CARTOON_VERSION,
       scenes: [
         ...BACKGROUNDS.map((b) => scene(b.id)),
         scene(null, [
@@ -57,7 +75,10 @@ describe('cartoon format', () => {
       background: 'sunny/meadow',
       bubbles: [newBubble(newId(), 1, { x: 100, y: 100 }, null)],
     };
-    const parsed = CartoonContent.safeParse({ version: 1, scenes: [scene] });
+    const parsed = CartoonContent.safeParse({
+      version: CARTOON_VERSION,
+      scenes: [scene],
+    });
     expect(parsed.error).toBeUndefined();
   });
 });
@@ -91,9 +112,9 @@ const backgrounds = [
   'sunny/village',
 ];
 const clips: Record<ClipKind, string[]> = {
-  cutout: ['idle', 'walk', 'wave', 'talk'],
-  bird: ['idle', 'walk', 'peck', 'flap', 'talk'],
-  rabbit: ['idle', 'hop', 'lookout', 'talk'],
+  cutout: ['idle', 'walk', 'wave'],
+  bird: ['idle', 'walk', 'peck', 'flap'],
+  rabbit: ['idle', 'hop', 'lookout'],
   prop: ['idle', 'rustle'],
 };
 
