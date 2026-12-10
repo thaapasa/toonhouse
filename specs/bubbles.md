@@ -96,6 +96,9 @@ adds bubbles in the [editor](scenes.md), and they show on the
       moment. User can turn this off for a bubble, and then it shows and
       disappears at once.
 - [x] An actor can have several bubbles at the same time.
+- [ ] The actor of an attached bubble talks while its bubble shows. User can
+      turn this off for each bubble, such as for a thought bubble. See
+      [Faces](faces.md).
 - [x] The scene lasts at least until the last bubble ends, unless the user sets
       the length of the scene. If the user sets the length, the scene can't end
       before the last bubble starts.
@@ -122,8 +125,6 @@ adds bubbles in the [editor](scenes.md), and they show on the
       color. Its bubbles start from that style, and the user can change each
       bubble. The style comes from the library, then the cast member, then the
       bubble. See [Cast](cast.md).
-- [ ] The mouth of an actor moves while its bubble shows. Until then, the user
-      starts a talk action for this.
 - [ ] The text of a bubble can type out one letter at a time.
 - [ ] Part of the text, such as one word, can have its own style.
 - [ ] A free bubble can move during the scene, if the editor gets a way to move

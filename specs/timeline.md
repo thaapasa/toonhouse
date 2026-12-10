@@ -4,7 +4,8 @@ The timeline works like in Cartooners. The user moves to a point in time and
 starts an action for a character there. The action goes on until the user starts
 another action for that character.
 
-The speech bubbles on the timeline are in [Speech bubbles](bubbles.md).
+The speech bubbles on the timeline are in [Speech bubbles](bubbles.md), and the
+talking and the expressions of the actors are in [Faces](faces.md).
 
 - [x] User can move to any point on the timeline, by scrolling it or by stepping
       one frame at a time.
