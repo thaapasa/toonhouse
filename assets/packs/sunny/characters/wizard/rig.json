@@ -84,12 +84,26 @@
   "farShade": 0.82,
   "shadow": { "rx": 130, "ry": 22 },
   "face": {
-    "eye": { "cx": 196, "cy": 272, "rx": 17, "ry": 17 },
+    "eye": {
+      "cx": 196,
+      "cy": 272,
+      "rx": 17,
+      "ry": 17
+    },
     "shutY": 275,
     "mouth": {
-      "back": { "x": 223, "y": 350 },
-      "front": { "x": 248, "y": 351 },
-      "control": { "x": 236, "y": 345 },
+      "back": {
+        "x": 223,
+        "y": 350
+      },
+      "front": {
+        "x": 248,
+        "y": 351
+      },
+      "control": {
+        "x": 236,
+        "y": 345
+      },
       "openDepth": 30,
       "corner": "M223 350Q220 352 220 355",
       "tongue": {
@@ -100,6 +114,16 @@
         "drop": 12,
         "grow": 4
       }
+    },
+    "brow": {
+      "at": {
+        "x": 205,
+        "y": 247
+      },
+      "length": 70,
+      "angle": 5,
+      "arch": 3,
+      "width": 18
     }
   },
   "drawOrder": [
@@ -119,6 +143,7 @@
   ],
   "motion": { "groundOffset": 17 },
   "colorRoles": {
+    "brow": "hair",
     "lid": "skin",
     "line": "outline",
     "sleeve": "robe",

@@ -140,3 +140,11 @@ without the shadow and found the lowest opaque row. The script is
 
 - At the mouth's full opening, the bottom of the mouth pokes a little past the
   line of the chin. It shows only in a close-up.
+
+## Face
+
+The squirrel got a mouth patch, `mouth-patch.svg`, so that the drawn mouth can
+smile and frown. The traced mouth is part of the outline, so the patch also
+draws the line of the chin again. The control point of the mouth moved down to
+follow the traced smile. The face data is a first round, to be tuned in the Face
+tab of the studio.

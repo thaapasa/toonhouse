@@ -153,3 +153,10 @@ sash, the trousers, the buttons and the buckle, the boots and the outline.
   own.
 - The pupil is part of the outline paths, so the quartermaster has no eye
   setting.
+
+## Face
+
+The traced bushy brow was a gap in the skin, so a skin-colored path in
+`head.svg` now covers it, and a thick brow is drawn in code at the same place
+(`face.brow`). The face data is a first round, to be tuned in the Face tab of
+the studio.

@@ -152,3 +152,10 @@ python3 assets/packs/sunny/characters/bunny/redraw/prep-body.py \
 
 All five configs use a higher `smooth` than the default, because the pieces are
 small and their edges came out lumpy.
+
+## Face
+
+The bunny got a mouth patch, `mouth-patch.svg` in the color of the belly, so
+that the drawn mouth can smile and frown. The control point of the mouth moved
+down to follow the deep curve of the traced smile. The face data is a first
+round, to be tuned in the Face tab of the studio.

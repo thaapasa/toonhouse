@@ -85,12 +85,26 @@
   "farShade": 0.82,
   "shadow": { "rx": 110, "ry": 20 },
   "face": {
-    "eye": { "cx": 195, "cy": 132, "rx": 25, "ry": 15 },
+    "eye": {
+      "cx": 195,
+      "cy": 132,
+      "rx": 25,
+      "ry": 15
+    },
     "shutY": 135,
     "mouth": {
-      "back": { "x": 208, "y": 244 },
-      "front": { "x": 246, "y": 229 },
-      "control": { "x": 228, "y": 231 },
+      "back": {
+        "x": 208,
+        "y": 244
+      },
+      "front": {
+        "x": 246,
+        "y": 229
+      },
+      "control": {
+        "x": 228,
+        "y": 231
+      },
       "openDepth": 30,
       "corner": "M208 244Q205 247 204 251",
       "tongue": {
@@ -101,6 +115,16 @@
         "drop": 12,
         "grow": 4
       }
+    },
+    "brow": {
+      "at": {
+        "x": 198,
+        "y": 108
+      },
+      "length": 68,
+      "angle": 4,
+      "arch": 8,
+      "width": 12
     }
   },
   "motion": { "hipHeight": 214, "groundOffset": 29 },

@@ -152,3 +152,10 @@ colors the inside of the cuff and the sole.
   colors both. At the default colors, only the edges changed a little.
 - The pupil is part of the outline paths, so the captain has no eye setting. The
   earring and the belt keep their colors.
+
+## Face
+
+The traced brow was a gap in the skin, so a skin-colored path in
+`head-front.svg` now covers it, and the brow is drawn in code at the same place
+(`face.brow`). The drawn mouth hides the traced lips while it shows. The face
+data is a first round, to be tuned in the Face tab of the studio.

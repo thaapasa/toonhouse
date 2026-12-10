@@ -181,3 +181,11 @@ and its detail, as in the drawings, such as a red skirt with a black plaid.
 - Light hair, such as the white or the blond preset, shows a thin line across
   the hair at the height of the chin. It is in the default colors too: it is the
   edge where the clipped hair layers of the head meet.
+
+## Face
+
+The two short brow lines at the edge of the fringe were removed from `head.svg`.
+The brow is drawn in code there, and the front hair hides its middle. The redraw
+had lost the mouth line, so `head.svg` got it back as a stroke on the drawn
+mouth at rest. The face data is a first round, to be tuned in the Face tab of
+the studio.

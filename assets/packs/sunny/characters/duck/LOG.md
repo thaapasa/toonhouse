@@ -137,3 +137,9 @@ without the shadow and finding the lowest opaque row, with
 - **Neck:** the neck showed below the collar in the green of the head, which
   looked like a bug. The bird rig now has an optional `colors.neck`, and the
   duck's neck is the grey of the body.
+
+## Face
+
+The traced brow line was removed from `head.svg`, and the brow is drawn in code
+at the same place (`face.brow`). The face data is a first round, to be tuned in
+the Face tab of the studio.

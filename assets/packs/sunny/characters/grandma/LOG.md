@@ -166,3 +166,9 @@ classes of the old file, with the paths of the drawings unchanged.
 The rig has its own draw order now, with each leg between the two layers of its
 slipper. The front of the near slipper is drawn after the dress, as the near
 foot was before.
+
+## Face
+
+The traced brow line was removed from `head.svg`, and the brow is drawn in code
+at the same place (`face.brow`). The face data is a first round, to be tuned in
+the Face tab of the studio.

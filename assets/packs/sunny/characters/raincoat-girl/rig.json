@@ -145,6 +145,16 @@
         "drop": 18,
         "grow": 5
       }
+    },
+    "brow": {
+      "at": {
+        "x": 306.5,
+        "y": 199
+      },
+      "length": 37,
+      "angle": -33,
+      "arch": 5,
+      "width": 9
     }
   },
   "drawOrder": [
