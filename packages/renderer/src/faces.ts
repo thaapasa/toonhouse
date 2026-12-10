@@ -1,7 +1,13 @@
-// The face of an actor at a time `t`: whether it talks and how far its mouth
-// is open. The talking comes from the talk spans of the actor and from its
-// attached bubbles, apart from the clip that it plays.
-import type { Actor, Bubble, Face } from '@toonhouse/model';
+// The face of an actor at a time `t`: whether it talks, how far its mouth is
+// open, and its expression. They come from the talk spans, the attached
+// bubbles and the expressions of the actor, apart from the clip that it plays.
+import type {
+  Actor,
+  Bubble,
+  Expression,
+  ExpressionWeights,
+  Face,
+} from '@toonhouse/model';
 
 import { bubbleEnd } from './bubbles/bubble.ts';
 import { talking } from './face.ts';
@@ -16,6 +22,9 @@ export interface Interval {
 
 /** How long the mouth takes to start and to stop moving, in seconds. */
 const TALK_FADE = 0.1;
+
+/** How long the face takes to change from one expression to the next, in seconds. */
+export const EXPRESSION_BLEND = 0.4;
 
 /** A face that doesn't talk and shows no expression. */
 export const RESTING_FACE: Face = {
@@ -70,14 +79,63 @@ export function talkAt(
 /** The shift of the words of an actor, from its id. */
 export const talkPhase = (actorId: string) => (hashText(actorId) % 1000) / 10;
 
+/** The expression strength of a mark, 1 if not set. */
+export const strengthOf = (e: Expression) => e.strength ?? 1;
+
+/** The expressions in the order of their times. */
+export const sortedExpressions = (expressions: readonly Expression[]) =>
+  [...expressions].sort((a, b) => a.t - b.t);
+
+/** The weights of the full face of a mark. */
+function target(e: Expression): ExpressionWeights {
+  if (e.kind === 'neutral') return { neutral: 1 };
+  const s = strengthOf(e);
+  return { [e.kind]: s, neutral: 1 - s };
+}
+
+function mixWeights(
+  a: ExpressionWeights,
+  b: ExpressionWeights,
+  u: number,
+): ExpressionWeights {
+  const result: ExpressionWeights = {};
+  for (const kind of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const k = kind as keyof ExpressionWeights;
+    const w = (a[k] ?? 0) * (1 - u) + (b[k] ?? 0) * u;
+    if (w > 0) result[k] = w;
+  }
+  return result;
+}
+
+/**
+ * The expression of an actor at `t`. The face is neutral until the first
+ * expression. From the start of each expression, it changes to it over
+ * `EXPRESSION_BLEND` seconds. If the next expression starts before that, the
+ * face changes on from where it got.
+ */
+export function expressionAt(
+  expressions: readonly Expression[],
+  t: number,
+): ExpressionWeights {
+  let weights: ExpressionWeights = { neutral: 1 };
+  const sorted = sortedExpressions(expressions);
+  for (const [i, e] of sorted.entries()) {
+    if (e.t > t) break;
+    const until = Math.min(t, sorted[i + 1]?.t ?? Infinity);
+    const u = smoothstep(e.t, e.t + EXPRESSION_BLEND, until);
+    weights = mixWeights(weights, target(e), u);
+  }
+  return weights;
+}
+
 /** The face of an actor at `t`. */
 export function faceAt(
-  actor: Pick<Actor, 'id' | 'talks'>,
+  actor: Pick<Actor, 'id' | 'talks' | 'expressions'>,
   bubbles: readonly Bubble[],
   t: number,
 ): Face {
   return {
     ...talkAt(talkIntervals(actor, bubbles), t, talkPhase(actor.id)),
-    expression: { neutral: 1 },
+    expression: expressionAt(actor.expressions ?? [], t),
   };
 }

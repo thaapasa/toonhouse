@@ -73,10 +73,21 @@ export type {
   VerticalGradient,
 } from './draw.ts';
 export { drawRig, partBounds } from './draw.ts';
+export {
+  blendShape,
+  browOf,
+  DEFAULT_EXPRESSIONS,
+  expressionShape,
+  NO_CHANGE,
+} from './expression.ts';
 export type { Interval } from './faces.ts';
 export {
+  EXPRESSION_BLEND,
+  expressionAt,
   faceAt,
   RESTING_FACE,
+  sortedExpressions,
+  strengthOf,
   talkAt,
   talkIntervals,
   talkPhase,

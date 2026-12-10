@@ -134,6 +134,22 @@ export interface Actor {
    * They don't overlap, and the order doesn't matter.
    */
   talks?: TalkSpan[];
+  /**
+   * How the face of the actor looks over the scene. Each expression lasts
+   * until the next one, and the order doesn't matter, only the times.
+   */
+  expressions?: Expression[];
+}
+
+/** How the face of an actor looks from `t` until its next expression. */
+export interface Expression {
+  /** Unique within the expressions of its actor. */
+  id: string;
+  /** When the face starts to change, in seconds from the start of the scene. */
+  t: number;
+  kind: ExpressionKind;
+  /** How strong the expression is, from 0 to 1, 1 if not set. */
+  strength?: number;
 }
 
 /**
