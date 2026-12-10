@@ -5,6 +5,8 @@ export const fi: Texts = {
   language: 'Kieli',
   loading: 'Ladataan…',
   loadError: 'Lataus epäonnistui. Yritä myöhemmin uudelleen.',
+  cartoonBroken:
+    'Tätä piirrettyä ei voi nyt avata. Kehittäjän pitää korjata se.',
   close: 'Sulje',
   cancel: 'Peruuta',
   showPassword: 'Näytä salasana',
@@ -31,6 +33,7 @@ export const fi: Texts = {
   'home.deleteTitle': 'Poistetaanko ”{title}”?',
   'home.deleteInfo':
     'Kaikki sen kohtaukset ja roolit poistuvat sen mukana. Tätä ei voi kumota.',
+  'home.broken': 'Ei voi avata',
   'home.deleteConfirm': 'Poista',
   'home.deleteError':
     'Piirretyn poisto epäonnistui. Yritä myöhemmin uudelleen.',

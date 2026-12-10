@@ -3,6 +3,8 @@ export const en = {
   language: 'Language',
   loading: 'Loading…',
   loadError: 'Loading failed. Try again later.',
+  cartoonBroken:
+    'This cartoon can’t be opened right now. It needs a fix from the developer.',
   close: 'Close',
   cancel: 'Cancel',
   showPassword: 'Show password',
@@ -28,6 +30,7 @@ export const en = {
   'home.deleteTitle': 'Delete “{title}”?',
   'home.deleteInfo':
     'All its scenes and its cast are deleted with it. You can’t undo this.',
+  'home.broken': 'Can’t be opened',
   'home.deleteConfirm': 'Delete',
   'home.deleteError': 'Deleting the cartoon failed. Try again later.',
 

@@ -80,3 +80,5 @@ export type {
   WeatherState,
 } from './sky.ts';
 export { SKY_PRESET_IDS } from './sky.ts';
+export type { Converter, JsonObject } from './upgrade.ts';
+export { CONVERTERS, upgradeContent } from './upgrade.ts';

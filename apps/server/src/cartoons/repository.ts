@@ -20,6 +20,7 @@ type Row = {
   createdAt: Date;
   updatedAt: Date;
   previewUpdatedAt: Date | null;
+  contentBroken: boolean;
 };
 
 /**
@@ -41,7 +42,7 @@ function selectCartoons(userId: string | null, where = sql``) {
   return sql<Row[]>`
     SELECT c.id, c.title, c.owner_id, u.display_name AS owner_name, c.visibility,
       c.group_id, g.name AS group_name, c.created_at, c.updated_at,
-      p.updated_at AS preview_updated_at
+      p.updated_at AS preview_updated_at, c.content_broken
     FROM cartoons c
     JOIN users u ON u.id = c.owner_id
     LEFT JOIN groups g ON g.id = c.group_id
@@ -65,6 +66,7 @@ function toCartoon(row: Row, userId: string | null): Cartoon {
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     previewUpdatedAt: row.previewUpdatedAt?.toISOString() ?? null,
+    broken: row.contentBroken,
   };
 }
 
@@ -146,21 +148,28 @@ export async function deleteCartoon(
   return rows.count > 0;
 }
 
-/** The scenes of a cartoon, or `null` if it doesn't exist or the user can't watch it. */
+/**
+ * The scenes of a cartoon, `'broken'` if the server couldn't upgrade them to
+ * the latest format, or `null` if the cartoon doesn't exist or the user can't
+ * watch it.
+ */
 export async function getContent(
   id: string,
   userId: string | null,
-): Promise<SavedContent | null> {
+): Promise<SavedContent | 'broken' | null> {
   const [row] = await sql<
     {
       content: CartoonContent;
       contentRevision: number;
       contentEditor: string | null;
+      contentBroken: boolean;
     }[]
   >`
-    SELECT c.content, c.content_revision, c.content_editor FROM cartoons c
+    SELECT c.content, c.content_revision, c.content_editor, c.content_broken
+    FROM cartoons c
     WHERE c.id = ${id} AND ${canWatch(userId)}
   `;
+  if (row?.contentBroken) return 'broken';
   return row
     ? {
         revision: row.contentRevision,
@@ -173,26 +182,28 @@ export async function getContent(
 /**
  * Saves the scenes of a cartoon if they still have the revision that the save
  * edited. Gives the new revision, `'conflict'` if the revision has changed,
- * or `null` if the user doesn't own the cartoon.
+ * `'broken'` if the cartoon is broken, or `null` if the user doesn't own the
+ * cartoon.
  */
 export async function setContent(
   id: string,
   ownerId: string,
   save: { revision: number; editor: string; content: CartoonContent },
-): Promise<number | 'conflict' | null> {
+): Promise<number | 'conflict' | 'broken' | null> {
   const [row] = await sql<{ contentRevision: number }[]>`
     UPDATE cartoons SET content = ${sql.json(save.content)},
       content_revision = content_revision + 1,
       content_editor = ${save.editor}, updated_at = now()
     WHERE id = ${id} AND owner_id = ${ownerId}
-      AND content_revision = ${save.revision}
+      AND content_revision = ${save.revision} AND NOT content_broken
     RETURNING content_revision
   `;
   if (row) return row.contentRevision;
-  const [owned] = await sql`
-    SELECT 1 FROM cartoons WHERE id = ${id} AND owner_id = ${ownerId}
+  const [owned] = await sql<{ contentBroken: boolean }[]>`
+    SELECT content_broken FROM cartoons WHERE id = ${id} AND owner_id = ${ownerId}
   `;
-  return owned ? 'conflict' : null;
+  if (!owned) return null;
+  return owned.contentBroken ? 'broken' : 'conflict';
 }
 
 export type PreviewType = 'image/webp' | 'image/png';
