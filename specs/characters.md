@@ -48,7 +48,8 @@ with the [character studio](studio.md).
 - [ ] A clip can change the draw order while it plays, such as when a hand
       reaches behind the back.
 - [x] A character can face left or right.
-- [ ] A character's mouth moves while it talks.
+- [ ] A character's mouth moves while it talks, and its face shows an
+      expression, such as happy or angry. See [Faces](faces.md).
 
 ## Open questions
 
