@@ -34,6 +34,7 @@ import {
 import { RESTING_FACE } from './faces.ts';
 import {
   add,
+  clamp,
   clamp01,
   curveMiddle,
   deg,
@@ -349,20 +350,22 @@ function headNodes(
         },
       );
     }
-    // The dimple follows the back corner, and turns over in a frown.
+    // The dimple follows the back corner. It deepens with the smile, so that
+    // the mouth at rest has none, and turns over in a frown.
     const { shift } = lipPoints(f.mouth, mouth);
-    const flip = 1 - 1.6 * clamp01(-mouth.smile);
+    const flip = clamp(mouth.smile, -1, 1);
     const pivotY = f.mouth.back.y;
-    nodes.push(
-      { type: 'path', d: shapeD, ...line, strokeWidth: 5 },
-      {
+    nodes.push({ type: 'path', d: shapeD, ...line, strokeWidth: 5 });
+    // A flat dimple would show as a hairline, since the scale thins the stroke.
+    if (Math.abs(flip) > 0.1) {
+      nodes.push({
         type: 'group',
         transform: [1, 0, 0, flip, shift.x, pivotY * (1 - flip) + shift.y],
         children: [
           { type: 'path', d: f.mouth.corner, ...line, strokeWidth: 4 },
         ],
-      },
-    );
+      });
+    }
   }
   return nodes;
 }

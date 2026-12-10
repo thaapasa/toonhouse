@@ -52,3 +52,23 @@ role, so that the outline preset colors every line.
 
 The black hair is `#2e2826`, a little lighter than the outline, so that the
 outline still shows around the hair.
+
+## Face
+
+The face data for the expressions came with the faces feature.
+
+- The drawn mouth at rest now lies on the traced mouth line, so that the mouth
+  doesn't jump when an expression starts. The old corners were placed for the
+  open grin of the prototype head. The dimple moved with the back corner.
+- The mouth patch was redrawn. Its profile line follows the traced profile from
+  under the nose to the chin, so that the profile stays in place when the patch
+  comes and goes.
+- The head has no traced brows. The dark curve above the eye is the edge of the
+  fringe, so the brow at rest sits on that edge and shows only when it moves. It
+  rises over the hair when he is surprised.
+- Angry lowers the brow more than the default and frowns more, and scared opens
+  the mouth a little more and narrows it, because the defaults read weakly on
+  his small mouth.
+
+The checks were contact sheets of every expression at full and half strength, at
+rest, talking and half blinked, and screenshots of the studio at a normal size.

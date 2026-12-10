@@ -124,26 +124,47 @@
     "shutY": 229,
     "mouth": {
       "back": {
-        "x": 254,
-        "y": 290
+        "x": 250.5,
+        "y": 298
       },
       "front": {
-        "x": 291,
-        "y": 293
+        "x": 293,
+        "y": 300
       },
       "control": {
-        "x": 272,
-        "y": 299
+        "x": 268,
+        "y": 302
       },
       "openDepth": 46,
-      "corner": "M249 284Q251 290 257 291",
+      "corner": "M245.5 292Q247.5 298 253.5 299",
       "tongue": {
-        "cx": 266,
-        "cy": 301,
+        "cx": 263,
+        "cy": 304,
         "rx": 16,
         "ry": 4,
         "drop": 19,
         "grow": 6
+      }
+    },
+    "brow": {
+      "at": {
+        "x": 247,
+        "y": 180
+      },
+      "length": 34,
+      "angle": -25,
+      "arch": 2,
+      "width": 6
+    },
+    "expressions": {
+      "angry": {
+        "smile": -0.7,
+        "browRaise": -0.8
+      },
+      "scared": {
+        "open": 0.35,
+        "smile": -0.5,
+        "width": -0.25
       }
     }
   },

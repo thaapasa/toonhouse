@@ -1,9 +1,10 @@
 # Making a cutout toon
 
-This guide describes how to make a 2D character that walks, waves, talks and
-blinks, in the same way as the boy in the 2D motion prototype. Follow it to make
-a new character in the style of an asset pack. Read [CLAUDE.md](CLAUDE.md)
-first: it covers generating images, writing prompts and redrawing.
+This guide describes how to make a 2D character that walks, waves, talks, blinks
+and shows expressions, in the same way as the boy in the 2D motion prototype.
+Follow it to make a new character in the style of an asset pack. Read
+[CLAUDE.md](CLAUDE.md) first: it covers generating images, writing prompts and
+redrawing.
 
 The boy is the worked example. His files are in `prototypes/`:
 
@@ -24,9 +25,9 @@ The character is a few traced pieces with the arms and legs drawn in code:
 - The arms and legs are thick curves with an outline, from the shoulder or the
   hip to the wrist or the ankle. The curve keeps about the same length, so the
   limb bends when the hand or the foot comes closer, like a rubber hose.
-- The face is drawn over the traced head: lids for blinking, and a mouth that
-  can close, smile or open to any size. A patch drawn by hand covers the mouth
-  that the image came with.
+- The face is drawn over the traced head: lids for blinking, brows, and a mouth
+  that can close, smile, frown or open to any size. A patch drawn by hand covers
+  the mouth that the image came with whenever the drawn mouth shows.
 - All motion is written by hand as functions of the time `t`. There are no
   keyframes and no clock: the picture at `t` depends only on `t`.
 
@@ -70,9 +71,10 @@ laces, side view, pointing right, with no leg. <style prompt> No text, no
 labels, no numbers, no ground shadow.
 ```
 
-The boy's head came with an open grin, and step 5 covers it with a patch. Asking
-for a closed mouth instead might make the patch unnecessary, but this has not
-been tried. The drawn mouth would then have to line up with the traced one.
+The boy's head came with an open grin, and its redraw has a closed smile line.
+Every character needs a mouth patch anyway, as step 5 describes, because the
+traced mouth can't talk or change its shape. A head with a closed, neutral mouth
+is the easiest to match.
 
 Generate three seeds at 1280×1024. Each takes about two minutes:
 
@@ -199,30 +201,54 @@ also covers a line around it, such as an eyeliner wing next to the lid crease,
 set `face.eyeClip` to a path around the eye. The lids are then clipped to the
 path, and `face.eye` only sets how far they move.
 
-**Mouth patch.** If the head came with an open mouth, cover it with a patch:
+**Mouth patch.** Every character needs one. The renderer shows the traced mouth
+only on a neutral face that doesn't talk. While the character talks or an
+expression moves the mouth, the patch covers the traced mouth and the renderer
+draws the mouth in code over it.
 
 1. Read the character map around the mouth. Find where the mouth ends at the
    back, where the upper lip meets the profile, and where the profile line
    continues below the mouth.
-2. Write `public/2d/mouth-patch.svg` with the same `viewBox` as the head. It has
-   two paths: a skin-colored shape over the whole mouth, and an outline stroke
-   along a new profile line from under the nose to the chin. Use the skin and
-   outline colors from the head SVG, and the outline width of the head.
-3. Render the patch over the head at 4× zoom and look at the joins. Move the
-   points until no old outline shows past the new line. To do this, put the
-   paths of the head SVG and the patch into one SVG with a `viewBox` around the
-   mouth and run `pnpm render-svg` on it.
+2. Write `mouth-patch.svg` with the same `viewBox` as the head. It has two
+   paths: a skin-colored shape over the whole mouth, and an outline stroke along
+   the profile line from under the nose to the chin. Use the skin and outline
+   colors from the head SVG, and the outline width of the head. Give the skin
+   path the class `c-skin` and the stroke `c-outline`.
+3. Make the stroke follow the traced profile as closely as you can. The patch
+   comes and goes when the expression changes, so a profile that differs shows
+   as a jump. Draw the head and the patch, with the patch in a see-through
+   color, into one SVG with a `viewBox` around the mouth and a grid every 5 px,
+   and run `pnpm render-svg` on it.
+4. Make the skin shape reach past the mouth on every side: the back corner moves
+   up in a smile and down in a frown by `face.mouth.smile`, a quarter of the
+   width of the mouth by default, and a wider mouth moves it back.
 
-**Mouth.** Set `FRONT` and `BACK` to the front and back corners of the mouth,
-`CORNER` to the dimple at the back corner, and the numbers in `upperLip`,
-`mouthShape` and `tongue` to match. An open mouth is the smile line closed by a
-curve below it. The bottom of a quadratic curve reaches only halfway to its
-control point, so place the tongue in the upper half of the drop.
+**Mouth.** In the rig, `face.mouth` sets the drawn mouth: `back` and `front` are
+the corners, `control` bends the upper lip, `openDepth` is how far the lower lip
+drops when the mouth is wide open, and `tongue` places the tongue. Put the
+corners and the control point on the traced mouth line, so that the drawn mouth
+at rest looks like the traced one. Otherwise the mouth jumps when a small
+expression starts. An open mouth is the lip line closed by a curve below it. The
+bottom of a quadratic curve reaches only halfway to its control point, so place
+the tongue in the upper half of the drop. `corner` is the dimple at the back
+corner. It grows with the smile, so a mouth at rest has none.
 
-`faceAt(t)` picks the expression over the scene: the drawn mouth closed, the
-drawn mouth talking, or the traced grin, with the patch hidden. `talking(t)`
-opens and closes the mouth from a hash of the frame number, so it looks random
-but stays a function of `t`.
+**Brows.** The renderer draws the brows in code, as a curved stroke above the
+eye. If the head was traced with brows, remove them from the head SVG, or set
+the brow at rest right on top of the traced one. Where the hair covers the
+forehead, the brow can sit on the edge of the fringe, so that it shows only when
+it moves, as on the boy. Set `face.brow` in the rig: the middle point, the
+length, the angle, the arch and the width of the stroke, and how far it moves at
+full strength, `raise` and `tilt`. The fields that you leave out get a default
+from the size of the eye. The brows have the color of the lines of the face, and
+`"brow": "hair"` in `colorRoles` makes them follow the hair.
+
+**Expressions.** Each expression changes the brows, the lids and the mouth by
+the fields of `ExpressionShape`. The renderer has a default for each expression,
+and `face.expressions` changes the fields that don't suit the face. Tune them in
+the Face tab of the character studio: pick an expression, a strength and the
+talking, change the values while a clip plays, and save the rig. The tab also
+sets the brow and `face.mouth.smile`.
 
 ### 6. Animate
 
@@ -306,6 +332,15 @@ Check these frames:
   cleanly?
 - the face at 3×: do the joins of the mouth patch show? Does the blink cover the
   whole eye?
+- each expression, at full strength and at half, with and without talking: does
+  the face read as that expression? Does the mouth stay inside the patch, and
+  does the profile stay in place when the patch comes and goes? Does the blink
+  still close the eye?
+
+The studio shows a face from its URL, such as
+`?character=sunny%2Fblond-boy&face=angry&strength=50&talk=1`, and
+`screenshot.ts` takes a full URL as its page, so that you can take a screenshot
+of each expression.
 
 ### 9. Commit
 
@@ -368,6 +403,9 @@ his [log](packs/sunny/characters/wizard/LOG.md) describes how it was set up:
 4. Add the color settings of the character to `rig.json`, as "Color settings" in
    [CLAUDE.md](CLAUDE.md) describes, and try them in the Colors tab of the
    studio.
+5. Give the character its face data: the brow and the expressions, as step 5
+   describes. Check every expression in the Face tab of the studio, with and
+   without talking, before the character goes into the library.
 
 The studio finds the folder by itself. Start it with `pnpm studio` and play each
 clip on the new character.
