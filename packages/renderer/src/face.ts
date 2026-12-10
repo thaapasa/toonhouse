@@ -129,6 +129,9 @@ export interface LidState {
   tilt: number;
 }
 
+/** The width of the lash line of a closed eye. */
+const LASH_WIDTH = 5;
+
 /** How far a slanted lid edge drops at the front end at `tilt` 1, against the height of the eye. */
 const LID_TILT = 0.35;
 
@@ -208,14 +211,20 @@ export function eyeLids(
       height: bottom - lower,
       fill: colors.lid,
     },
-    {
+  ];
+  // The lash line grows in as the lid comes down, so that it doesn't pop in
+  // over the eye.
+  const lash =
+    LASH_WIDTH * clamp01(Math.max(state.upper, Math.abs(state.tilt)) * 8);
+  if (lash > 0.2) {
+    nodes.push({
       type: 'path',
       d: lashLine(face, upper, slant, state.upper),
       stroke: colors.line,
-      strokeWidth: 5,
+      strokeWidth: lash,
       lineCap: 'round',
-    },
-  ];
+    });
+  }
   return [
     {
       type: 'group',

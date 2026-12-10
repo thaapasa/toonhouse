@@ -14,6 +14,10 @@ delete rig.motion;
 rig.scales = { ...rig.scales };
 delete rig.scales.torso;
 delete rig.scales.handOpen;
+// And without its face data, so that the face uses the defaults.
+rig.face = { ...rig.face };
+delete rig.face.brow;
+delete rig.face.expressions;
 const field = (r: Rig, id: string) => tuneFields(r).find((f) => f.id === id)!;
 
 describe('tuning', () => {
