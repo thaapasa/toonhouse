@@ -70,7 +70,8 @@ http://localhost:10700, the web app on http://localhost:10710 and the character
 studio on http://localhost:10711. The other tasks start only when you ask for
 them: the motion prototypes on http://localhost:10790, the checks (lint with
 `--fix`, format, typecheck, tests and tests in watch mode), the database
-migrations, adding a user, copying the production database and the build.
+migrations, adding a user, setting every password to `password`, copying the
+production database and the build.
 
 In the UI, select a task and press `s` to start it, `r` to restart it or `x` to
 stop it. Press `q` to quit, and then `d` to leave the tasks running in the
@@ -100,6 +101,10 @@ production database from `PROD_DB_URL` in `apps/server/.env`. It sets every
 password to `password` and removes the sessions. It needs Tailscale, and `psql`
 and `pg_dump` for PostgreSQL 18, which mise installs. The `prod/copy-db` task in
 dekit runs it.
+
+`scripts/reset-passwords.sh` sets every password in the local database to
+`password` and removes the sessions. The `db/reset-passwords` task in dekit runs
+it.
 
 The server reads its settings from the environment, and in development also from
 `apps/server/.env`. [apps/server/.env.example](apps/server/.env.example) lists

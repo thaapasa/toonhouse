@@ -55,17 +55,12 @@ CREATE SCHEMA public;
 SQL
 psql --quiet --set=ON_ERROR_STOP=1 --file="$dump_file" "$dev_url" >/dev/null
 
-# Argon2id hash of "password", made with apps/server/src/auth/password.ts.
 # The production sessions are removed, so that their cookies don't log in here.
-password_hash='$argon2id$v=19$m=65536,t=3,p=4$7iEX1fQFXrE_zAOvG9vHmQ$DftslMFhpBfFMQKQ8iVpYfyonyNoVmnm9bC0GFUrGa4'
-psql --quiet --set=ON_ERROR_STOP=1 --set=hash="$password_hash" "$dev_url" <<'SQL'
-UPDATE users SET password_hash = :'hash', password_changed_at = now();
-DELETE FROM sessions;
-SQL
+scripts/reset-passwords.sh
 
 # A restored database has no planner statistics and an empty visibility map,
 # so collect the statistics and vacuum to allow index-only scans.
 echo "Vacuuming and analyzing local database"
 psql --quiet --set=ON_ERROR_STOP=1 --command='VACUUM ANALYZE' "$dev_url"
 
-echo "Done. Every user's password is now \"password\"."
+echo "Done."
