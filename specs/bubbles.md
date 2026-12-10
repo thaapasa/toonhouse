@@ -96,7 +96,7 @@ adds bubbles in the [editor](scenes.md), and they show on the
       moment. User can turn this off for a bubble, and then it shows and
       disappears at once.
 - [x] An actor can have several bubbles at the same time.
-- [ ] The actor of an attached bubble talks while its bubble shows. User can
+- [x] The actor of an attached bubble talks while its bubble shows. User can
       turn this off for each bubble, such as for a thought bubble. See
       [Faces](faces.md).
 - [x] The scene lasts at least until the last bubble ends, unless the user sets

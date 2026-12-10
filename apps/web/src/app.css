@@ -2103,3 +2103,13 @@ button:disabled {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* A talk span in the face lane of an actor. */
+.talk-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-color: #c77b8f;
+  background: #f3c6d2;
+}

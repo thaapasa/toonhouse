@@ -13,6 +13,7 @@ import {
   PlusIcon,
   RemoveActionIcon,
   SmallerIcon,
+  TalkIcon,
   TurnIcon,
 } from '../components/icons.tsx';
 import { type TextKey, useI18n } from '../i18n/index.tsx';
@@ -31,6 +32,11 @@ interface Props {
   /** The clip that plays at the current time. */
   current: ClipId;
   onClip(clip: ClipId): void;
+  /**
+   * The face tools of a character. A prop has none. `onTalk` adds a talk
+   * span at the current time, if one fits there.
+   */
+  face?: { onTalk?: (() => void) | undefined } | undefined;
   /** Removes the action selected on the timeline. */
   onRemoveAction?: (() => void) | undefined;
   actor?: ActorTools | undefined;
@@ -62,6 +68,18 @@ export function ActionBar(props: Props) {
           </button>
         );
       })}
+      {props.face && (
+        <>
+          <div className="divider" />
+          <IconButton
+            className="bar-button"
+            label="face.addTalk"
+            onClick={props.face.onTalk}
+          >
+            <TalkIcon />
+          </IconButton>
+        </>
+      )}
       {(props.actor || props.onRemoveAction) && <div className="divider" />}
       {props.onRemoveAction && (
         <IconButton
@@ -201,6 +219,27 @@ export function ChangeBar(props: {
       <IconButton
         className="bar-button"
         label={`${k}.removeChange`}
+        onClick={props.onRemove}
+      >
+        <DeleteIcon />
+      </IconButton>
+    </div>
+  );
+}
+
+/** The toolbar of the selected talk span or expression. */
+export function FaceBar(props: {
+  kind: 'talk' | 'expression';
+  onRemove(): void;
+}) {
+  const { tr } = useI18n();
+  return (
+    <div className="action-bar" role="toolbar" aria-label={tr('face.title')}>
+      <IconButton
+        className="bar-button"
+        label={
+          props.kind === 'talk' ? 'face.removeTalk' : 'face.removeExpression'
+        }
         onClick={props.onRemove}
       >
         <DeleteIcon />

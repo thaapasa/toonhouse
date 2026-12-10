@@ -374,6 +374,9 @@ export const en = {
   'bubble.borderColor': 'Border color',
   'bubble.borderWidth': 'Border width',
   'bubble.pop': 'Pops in and out',
+  'bubble.talk': 'Makes the actor talk',
+  'bubble.talkHint':
+    'While the bubble shows, the mouth of its actor moves as if it says the words.',
   'bubble.textTitle': 'Text',
   'bubble.font': 'Font',
   'bubble.fontDefault': 'Default ({font})',
@@ -472,6 +475,16 @@ export const en = {
     'The app ran into an error. Load the page again, or go back to the home page.',
   'crash.reload': 'Reload',
   'crash.home': 'Back home',
+  'face.title': 'Face',
+  'face.talking': 'Talking',
+  'face.addTalk': 'Add talking',
+  'face.removeTalk': 'Remove the talking',
+  'face.removeExpression': 'Remove the expression',
+  'face.talkOnTimeline': 'Talking from {start} to {end}',
+  'face.talkStart': 'Start of the talking at {time}',
+  'face.talkEnd': 'End of the talking at {time}',
+  'face.talkLength': 'Talks for',
+  'face.talkHint': '{name} talks from the start to the end, without a bubble.',
 };
 
 export type TextKey = keyof typeof en;
