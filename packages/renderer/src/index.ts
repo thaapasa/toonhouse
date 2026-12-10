@@ -73,6 +73,14 @@ export type {
   VerticalGradient,
 } from './draw.ts';
 export { drawRig, partBounds } from './draw.ts';
+export type { Interval } from './faces.ts';
+export {
+  faceAt,
+  RESTING_FACE,
+  talkAt,
+  talkIntervals,
+  talkPhase,
+} from './faces.ts';
 export type { Library, PlacedActor, SceneFrame } from './frame.ts';
 export { actorKind, sceneFrame } from './frame.ts';
 export { clamp } from './math.ts';

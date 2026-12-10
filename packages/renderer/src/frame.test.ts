@@ -66,10 +66,20 @@ describe('scene frame', () => {
   });
 
   it('loops the clip of an action', () => {
+    // After the attached bubble, so that the actor doesn't talk.
     const { duration } = clipOf('cutout', 'wave');
-    const a = sceneFrame(scene, bg, library, 0.4).actors[0]!;
-    const b = sceneFrame(scene, bg, library, 0.4 + duration).actors[0]!;
+    const a = sceneFrame(scene, bg, library, 2.4).actors[0]!;
+    const b = sceneFrame(scene, bg, library, 2.4 + duration).actors[0]!;
     expect(b.drawing).toEqual(a.drawing);
+  });
+
+  it('makes the actor of an attached bubble talk', () => {
+    expect(sceneFrame(scene, bg, library, 1).actors[0]!.face.talking).toBe(
+      true,
+    );
+    expect(sceneFrame(scene, bg, library, 3).actors[0]!.face.talking).toBe(
+      false,
+    );
   });
 
   it('sizes the actor and its anchor by the background and the actor', () => {

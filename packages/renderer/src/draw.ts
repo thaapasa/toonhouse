@@ -1,6 +1,13 @@
 // Turns a rig and a clip frame into a list of things to draw. The output is
 // plain data, so that the editor can draw it as SVG and export on a canvas.
-import type { ClipFrame, Matrix, PartId, Pt, Rig } from '@toonhouse/model';
+import type {
+  ClipFrame,
+  Face,
+  Matrix,
+  PartId,
+  Pt,
+  Rig,
+} from '@toonhouse/model';
 
 import { drawBird } from './bird.ts';
 import { drawCutout } from './cutout.ts';
@@ -116,6 +123,8 @@ export interface RigDrawing {
 export interface DrawOptions {
   /** 1 faces right, -1 faces left. */
   facing: 1 | -1;
+  /** The talking and the expression of a character, `RESTING_FACE` if not set. */
+  face?: Face;
 }
 
 /**

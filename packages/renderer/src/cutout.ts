@@ -3,6 +3,7 @@
 import type {
   CutoutFrame,
   CutoutRig,
+  Face,
   Matrix,
   Pose,
   Pt,
@@ -20,6 +21,7 @@ import {
   rigOutline,
 } from './drawKit.ts';
 import { eyeLids, mouthShape, tongue, upperLip } from './face.ts';
+import { RESTING_FACE } from './faces.ts';
 import {
   add,
   curveMiddle,
@@ -59,7 +61,7 @@ export function fittedPose(rig: CutoutRig, pose: Pose): Pose {
 export function drawCutout(
   rig: CutoutRig,
   frame: CutoutFrame,
-  { facing }: DrawOptions,
+  { facing, face = RESTING_FACE }: DrawOptions,
 ): RigDrawing {
   const pose = fittedPose(rig, frame.pose);
   const { parts, limbs, colors } = rig;
@@ -233,7 +235,7 @@ export function drawCutout(
         transform: headTransform,
         children:
           layer === undefined
-            ? headNodes(rig, frame.face, part)
+            ? headNodes(rig, frame.blink, face, part)
             : [part('head', [1, 0, 0, 1, 0, 0], layer)],
       },
     ]),
@@ -284,14 +286,15 @@ export function drawCutout(
  */
 function headNodes(
   rig: CutoutRig,
-  face: CutoutFrame['face'],
+  blink: number,
+  face: Face,
   part: (id: RigPartId, transform: Matrix) => DrawNode,
 ): DrawNode[] {
   const f = rig.face;
   const { colors } = rig;
   const nodes: DrawNode[] = [part('head', [1, 0, 0, 1, 0, 0])];
 
-  nodes.push(...eyeLids(f, face.blink, colors));
+  nodes.push(...eyeLids(f, blink, colors));
 
   if (face.talking && rig.parts.mouthPatch) {
     // A closed mouth is the smile line alone; an open one is a filled shape

@@ -21,6 +21,7 @@ import {
   WALK_SPEED,
 } from './clips/index.ts';
 import { type DrawNode, drawRig } from './draw.ts';
+import { RESTING_FACE, talkAt } from './faces.ts';
 import { rotate, sub, twoBoneJoint } from './math.ts';
 import { defaultDrawOrder, drawOrder } from './order.ts';
 import { clearOfGround } from './rabbit.ts';
@@ -83,18 +84,19 @@ describe.each([
 
 describe('drawRig', () => {
   it('draws the mouth patch only while the character talks', () => {
-    const talk = clipOf('cutout', 'talk');
-    const drawn = (t: number) =>
-      parts(drawRig(rig, talk.frameAt(t), { facing: 1 }).node);
-    // Before the words, and between them with the mouth closed.
-    expect(drawn(0)).not.toContain('mouthPatch');
-    expect(drawn(1)).toContain('mouthPatch');
-    expect(drawn(2.9)).not.toContain('mouthPatch');
-    for (const clip of ['idle', 'walk'] as const) {
-      const frame = clipOf('cutout', clip).frameAt(0.5);
-      expect(parts(drawRig(rig, frame, { facing: 1 }).node)).not.toContain(
-        'mouthPatch',
+    const intervals = [{ start: 0.5, end: 2.5 }];
+    const drawn = (clip: 'idle' | 'walk' | 'wave', t: number) =>
+      parts(
+        drawRig(rig, clipOf('cutout', clip).frameAt(t), {
+          facing: 1,
+          face: { ...RESTING_FACE, ...talkAt(intervals, t) },
+        }).node,
       );
+    // Before the talking, during it and after it.
+    for (const clip of ['idle', 'walk', 'wave'] as const) {
+      expect(drawn(clip, 0)).not.toContain('mouthPatch');
+      expect(drawn(clip, 1)).toContain('mouthPatch');
+      expect(drawn(clip, 2.9)).not.toContain('mouthPatch');
     }
   });
 
@@ -343,9 +345,14 @@ describe('rabbit', () => {
   });
 
   it('opens the mouth to talk', () => {
-    const talk = clipOf('rabbit', 'talk');
-    const paths = (t: number) =>
-      JSON.stringify(drawRig(rabbit, talk.frameAt(t), { facing: 1 }));
+    const frame = clipOf('rabbit', 'idle').frameAt(0);
+    const paths = (open: number) =>
+      JSON.stringify(
+        drawRig(rabbit, frame, {
+          facing: 1,
+          face: { ...RESTING_FACE, talking: true, open },
+        }),
+      );
     expect(paths(0)).not.toContain(rabbit.colors.teeth);
     expect(paths(0.8)).toContain(rabbit.colors.teeth);
   });

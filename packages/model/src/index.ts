@@ -19,13 +19,20 @@ export type {
   CartoonContent,
   CastMember,
   ColorChoice,
+  ExpressionKind,
   Scene,
   SceneCamera,
+  TalkSpan,
 } from './cartoon.ts';
-export { CARTOON_VERSION, emptyContent } from './cartoon.ts';
+export {
+  CARTOON_VERSION,
+  emptyContent,
+  EXPRESSION_KINDS,
+  SCENE_TAIL,
+} from './cartoon.ts';
+export { talkActionsToSpans } from './converters.ts';
 export type { Matrix, Pt } from './geometry.ts';
 export type {
-  BirdFace,
   BirdFrame,
   BirdPose,
   Clip,
@@ -33,11 +40,11 @@ export type {
   ClipId,
   ClipKind,
   CutoutFrame,
+  ExpressionWeights,
   Face,
   Pose,
   PropFrame,
   PropPose,
-  RabbitFace,
   RabbitFrame,
   RabbitPose,
 } from './pose.ts';

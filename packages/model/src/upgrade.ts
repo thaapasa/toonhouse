@@ -1,4 +1,5 @@
 import { CARTOON_VERSION } from './cartoon.ts';
+import { talkActionsToSpans } from './converters.ts';
 
 /** Saved content as plain JSON, of any version of the format. */
 export type JsonObject = { [key: string]: unknown };
@@ -14,7 +15,9 @@ export type Converter = (content: JsonObject) => JsonObject;
  * The converters by the version that they convert from. A cartoon at version
  * 1 goes through each converter in turn up to `CARTOON_VERSION`.
  */
-export const CONVERTERS: Record<number, Converter> = {};
+export const CONVERTERS: Record<number, Converter> = {
+  1: talkActionsToSpans,
+};
 
 /**
  * Upgrades saved content to `latest`. Content that is at `latest` already

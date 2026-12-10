@@ -67,7 +67,7 @@ describe('actor state', () => {
 
   it('plays an action from its start until the next action', () => {
     const a = actor([
-      { id: '2', t: 3, clip: 'talk' },
+      { id: '2', t: 3, clip: 'walk' },
       { id: '1', t: 1, clip: 'wave' },
     ]);
     expect(actorStateAt(a, 'cutout', flat, 2.5)).toMatchObject({
@@ -75,7 +75,7 @@ describe('actor state', () => {
       clipT: 1.5,
     });
     expect(actorStateAt(a, 'cutout', flat, 4)).toMatchObject({
-      clip: 'talk',
+      clip: 'walk',
       clipT: 1,
     });
   });
@@ -348,5 +348,14 @@ describe('scene length', () => {
     };
     expect(sceneLength(s, flat, () => 'cutout')).toBe(19);
     expect(minSceneLength(s)).toBeCloseTo(12.1);
+  });
+
+  it('lasts until the last talk span ends, without the extra seconds', () => {
+    const a = {
+      ...actor([{ id: '1', t: 2, clip: 'idle' }]),
+      talks: [{ id: 't', t: 8, length: 12.5 }],
+    };
+    expect(sceneLength(scene([a]), flat, () => 'cutout')).toBe(21);
+    expect(minSceneLength(scene([a]))).toBeCloseTo(8.1);
   });
 });

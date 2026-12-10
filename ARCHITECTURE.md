@@ -351,10 +351,28 @@ stage looks up the parts of a group under the prefix of its actor.
 ### Clips as code
 
 For now, the clips are TypeScript code in `packages/renderer`: each clip is a
-function from the time `t` to a pose and a face. This kept the motion of the
-prototype, where the walk ties the steps to the distance walked so that the feet
-don't slide. Clips with keyframes, stored as JSON and edited in the studio, may
-come later as a second kind of clip.
+function from the time `t` to a pose and the blinks of the eyes. This kept the
+motion of the prototype, where the walk ties the steps to the distance walked so
+that the feet don't slide. Clips with keyframes, stored as JSON and edited in
+the studio, may come later as a second kind of clip.
+
+### Faces
+
+The face of a character doesn't come from its clip. The renderer builds it in
+`faceAt` from the scene data at `t`: the actor talks during its talk spans and
+while its attached bubbles show, unless a bubble has `talk: false`. Times that
+overlap join into one, so that the mouth doesn't close between two bubbles. The
+mouth opens and closes at random, from a hash of the time and of the actor id,
+so that two actors don't talk in step. It opens and closes smoothly at the ends
+of each time. The face goes to `drawRig` in the options, apart from the frame of
+the clip.
+
+The head of a cutout was traced with its mouth closed. While the actor talks,
+the renderer covers that mouth with the mouth patch, a layer in the color of the
+skin, and draws a mouth in code over it. A bird opens its beak, and a rabbit
+draws an open mouth under its traced smile. A clip can still open the beak of a
+bird as a part of its motion, such as the squawk of `flap`, with `beakOpen` in
+the pose.
 
 ### Speech bubbles
 

@@ -86,7 +86,6 @@ export const en = {
   'clip.idle': 'Idle',
   'clip.walk': 'Walk',
   'clip.wave': 'Wave',
-  'clip.talk': 'Talk',
   'clip.peck': 'Peck',
   'clip.flap': 'Flap',
   'clip.hop': 'Hop',

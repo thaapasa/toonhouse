@@ -12,6 +12,7 @@ import type {
   Pt,
   Scene,
 } from '@toonhouse/model';
+import { SCENE_TAIL } from '@toonhouse/model';
 
 import { actorScaleAt, minScaleY } from './background.ts';
 import { bubbleEnd } from './bubbles/bubble.ts';
@@ -24,8 +25,6 @@ import { changeEnd } from './sky.ts';
 export const FPS = 30;
 /** A scene is at least this long, in seconds. */
 export const MIN_SCENE_LENGTH = 10;
-/** The time after the last action of a scene, in seconds. */
-const SCENE_TAIL = 4;
 
 /** Whether an action with the clip walks along a path. */
 export const isMoving = (kind: ClipKind, id: ClipId) =>
@@ -345,7 +344,7 @@ export function actorEnd(
  */
 export function minSceneLength(scene: Scene): number {
   const starts = [
-    ...scene.actors.flatMap((a) => a.actions),
+    ...scene.actors.flatMap((a) => [...a.actions, ...(a.talks ?? [])]),
     ...(scene.bubbles ?? []),
     ...(scene.camera?.entries ?? []),
     ...(scene.sky?.changes ?? []),
@@ -357,8 +356,10 @@ export function minSceneLength(scene: Scene): number {
 /**
  * The length of a scene in seconds. It is the length that the user has set,
  * or else a few seconds after the last action or bubble ends, in whole
- * seconds, and at
- * least `MIN_SCENE_LENGTH`. `kindOf` gives the rig kind of an actor.
+ * seconds, and at least `MIN_SCENE_LENGTH`. The scene lasts until the last
+ * talk span ends, but without the extra seconds: a `talk` action of version
+ * 1 talked until the scene ended, and its talk span ends there, so the scene
+ * keeps its length. `kindOf` gives the rig kind of an actor.
  */
 export function sceneLength(
   scene: CastScene,
@@ -380,5 +381,12 @@ export function sceneLength(
       if (kind) end = Math.max(end, actorEnd(actor, kind, bg));
     }
   }
-  return Math.max(MIN_SCENE_LENGTH, Math.ceil(end + SCENE_TAIL));
+  const talkEnd = Math.max(
+    0,
+    ...scene.actors.flatMap((a) => (a.talks ?? []).map((s) => s.t + s.length)),
+  );
+  return Math.max(
+    MIN_SCENE_LENGTH,
+    Math.ceil(Math.max(end + SCENE_TAIL, talkEnd)),
+  );
 }

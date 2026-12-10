@@ -20,6 +20,7 @@ import {
   rigOutline,
 } from './drawKit.ts';
 import { eyeLids } from './face.ts';
+import { RESTING_FACE } from './faces.ts';
 import {
   add,
   curveMiddle,
@@ -50,7 +51,7 @@ export function clearOfGround(rig: RabbitRig, pose: RabbitPose): RabbitPose {
 export function drawRabbit(
   rig: RabbitRig,
   frame: RabbitFrame,
-  { facing }: DrawOptions,
+  { facing, face = RESTING_FACE }: DrawOptions,
 ): RigDrawing {
   const pose = clearOfGround(rig, frame.pose);
   const { parts, colors, legs, scales } = rig;
@@ -157,7 +158,7 @@ export function drawRabbit(
         transform: headTransform,
         children:
           layer === undefined
-            ? headNodes(rig, frame.face, part)
+            ? headNodes(rig, frame.blink, face.open, part)
             : [part('head', [1, 0, 0, 1, 0, 0], layer)],
       },
     ]),
@@ -206,18 +207,19 @@ export function drawRabbit(
  */
 function headNodes(
   rig: RabbitRig,
-  face: RabbitFrame['face'],
+  blink: number,
+  open: number,
   part: (id: RabbitPartId, transform: Matrix) => DrawNode,
 ): DrawNode[] {
   const f = rig.face;
   const { colors } = rig;
   const nodes: DrawNode[] = [
     part('head', [1, 0, 0, 1, 0, 0]),
-    ...eyeLids(f, face.blink, { lid: colors.fur, line: colors.line }),
+    ...eyeLids(f, blink, { lid: colors.fur, line: colors.line }),
   ];
-  if (face.open > 0.02) {
+  if (open > 0.02) {
     const { back, front, control, openDepth, teeth } = f.mouth;
-    const drop = 4 + face.open * openDepth;
+    const drop = 4 + open * openDepth;
     const upper = curve(back, control, front);
     const shape = `${upper}Q${fmt(control.x + 4)} ${fmt(control.y + drop)} ${fmt(back.x)} ${fmt(back.y)}Z`;
     const stroke = {

@@ -9,7 +9,6 @@ import {
   onToes,
   PAW_FAR,
   PAW_NEAR,
-  quietFace,
   SIT_FAR,
   SIT_NEAR,
   toeOf,
@@ -141,7 +140,7 @@ export const hop: Clip<RabbitFrame> = {
         footNearAngle: near.angle,
         footFarAngle: far.angle,
       },
-      face: quietFace(blinkAt(t, BLINKS)),
+      blink: blinkAt(t, BLINKS),
       travel: LENGTH * (k + s),
     };
   },

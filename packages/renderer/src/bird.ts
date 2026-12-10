@@ -18,6 +18,7 @@ import {
   rigOutline,
 } from './drawKit.ts';
 import { eyeLids } from './face.ts';
+import { RESTING_FACE } from './faces.ts';
 import { add, deg, pinned, rotate, sub, twoBoneJoint } from './math.ts';
 import { arrange, layered } from './order.ts';
 
@@ -33,7 +34,7 @@ export function legJoint(hip: Pt, ankle: Pt, thigh: number, shank: number) {
 export function drawBird(
   rig: BirdRig,
   frame: BirdFrame,
-  { facing }: DrawOptions,
+  { facing, face = RESTING_FACE }: DrawOptions,
 ): RigDrawing {
   const { pose } = frame;
   const { parts, colors, legs } = rig;
@@ -137,7 +138,12 @@ export function drawBird(
         transform: pinned(headAt, headAngle, rig.scales.head, parts.head.pivot),
         children:
           layer === undefined
-            ? headNodes(rig, frame.face, part)
+            ? headNodes(
+                rig,
+                frame.blink,
+                Math.max(face.open, pose.beakOpen),
+                part,
+              )
             : [part('head', [1, 0, 0, 1, 0, 0], layer)],
       },
     ]),
@@ -175,22 +181,23 @@ export function drawBird(
 
 /**
  * The head with the face drawn on it, in head pixels: lids for blinking, and
- * the lower half of the beak turning down to open it.
+ * the lower half of the beak turning down to open it, as far as `open`.
  */
 function headNodes(
   rig: BirdRig,
-  face: BirdFrame['face'],
+  blink: number,
+  open: number,
   part: (id: BirdPartId, transform: Matrix) => DrawNode,
 ): DrawNode[] {
   const f = rig.face;
   const { colors } = rig;
   const nodes: DrawNode[] = [
     part('head', [1, 0, 0, 1, 0, 0]),
-    ...eyeLids(f, face.blink, { lid: colors.feathers, line: colors.line }),
+    ...eyeLids(f, blink, { lid: colors.feathers, line: colors.line }),
   ];
-  if (face.open > 0.02) {
+  if (open > 0.02) {
     const { hinge, control, end, lower, openAngle } = f.beak;
-    const a = deg(openAngle) * face.open;
+    const a = deg(openAngle) * open;
     const turn = (p: Pt) => add(hinge, rotate(sub(p, hinge), a));
     const c2 = turn(control);
     const e2 = turn(end);

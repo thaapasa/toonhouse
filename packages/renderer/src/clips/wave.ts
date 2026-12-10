@@ -1,6 +1,6 @@
-import type { Clip, CutoutFrame, Face, Pt } from '@toonhouse/model';
+import type { Clip, CutoutFrame, Pt } from '@toonhouse/model';
 
-import { blinkAt, talking } from '../face.ts';
+import { blinkAt } from '../face.ts';
 import {
   clamp01,
   deg,
@@ -9,7 +9,7 @@ import {
   mix,
   smoothstep,
 } from '../math.ts';
-import { breath, restingFace, standing } from './body.ts';
+import { breath, standing } from './body.ts';
 
 const DURATION = 3.2;
 const START = 0.5;
@@ -18,8 +18,7 @@ const BLINKS = [2.85];
 
 /**
  * The wave: a small dip back, then the arm shoots up with an overshoot, the
- * hand opens and waves, and the arm comes down again. He says hello while
- * waving.
+ * hand opens and waves, and the arm comes down again.
  */
 export const wave: Clip<CutoutFrame> = {
   id: 'wave',
@@ -55,22 +54,8 @@ export const wave: Clip<CutoutFrame> = {
     return {
       kind: 'cutout',
       pose,
-      face: faceAt(t),
+      blink: blinkAt(t, BLINKS),
       travel: 0,
     };
   },
 };
-
-function faceAt(t: number): Face {
-  const talkStart = START + 0.7;
-  const talkEnd = END - 0.3;
-  const blink = blinkAt(t, BLINKS);
-  if (t >= talkStart && t < talkEnd) {
-    // Ease the talking in and out so the first and last frames are closed.
-    const fade =
-      smoothstep(talkStart, talkStart + 0.08, t) *
-      (1 - smoothstep(talkEnd - 0.08, talkEnd, t));
-    return { talking: true, open: clamp01(talking(t) * fade), blink };
-  }
-  return restingFace(blink);
-}
