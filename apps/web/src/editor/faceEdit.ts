@@ -1,10 +1,21 @@
 // The edits of the faces of the actors: the talk spans and the expressions.
 // The talk spans are blocks that don't overlap, as the camera moves are.
 import { CONTENT_LIMITS } from '@toonhouse/api';
-import type { Actor, Scene, TalkSpan } from '@toonhouse/model';
+import type {
+  Actor,
+  Expression,
+  ExpressionKind,
+  Scene,
+  TalkSpan,
+} from '@toonhouse/model';
 import { clamp } from '@toonhouse/renderer';
 
-import { type BlockDrag, dragBlock, newBlockLength } from './blockEdit.ts';
+import {
+  type BlockDrag,
+  dragBlock,
+  newBlockLength,
+  TIME_STEP,
+} from './blockEdit.ts';
 import { savedTime, updateActor } from './sceneEdit.ts';
 
 /** What the user has selected in the face lane of an actor. */
@@ -90,3 +101,80 @@ export function setTalkLength(
 
 export const removeTalk = (talks: readonly TalkSpan[], id: string) =>
   talks.filter((s) => s.id !== id);
+
+/** The expressions of an actor of the scene. */
+export const expressionsOf = (
+  scene: Scene,
+  actorId: string,
+): readonly Expression[] =>
+  scene.actors.find((a) => a.id === actorId)?.expressions ?? [];
+
+/** Changes the expressions of an actor, without the list if it gets empty. */
+export const updateExpressions = (
+  scene: Scene,
+  actorId: string,
+  fn: (list: Expression[]) => Expression[],
+): Scene =>
+  updateActor(scene, actorId, (a) => {
+    const list = fn([...(a.expressions ?? [])]);
+    const out = { ...a };
+    if (list.length) out.expressions = list;
+    else delete out.expressions;
+    return out;
+  });
+
+/**
+ * Sets the expression at the time of `mark`. A mark at the same time gives
+ * its place to it, so that the user can change the expression at the playhead
+ * by picking another one.
+ */
+export function setExpression(
+  list: readonly Expression[],
+  mark: Expression,
+): Expression[] {
+  const at = savedTime(mark.t);
+  return [...list.filter((e) => e.t !== at), { ...mark, t: at }];
+}
+
+/**
+ * Moves an expression to `t`, between the expressions before and after it,
+ * so that they keep their order.
+ */
+export function moveExpression(
+  list: readonly Expression[],
+  id: string,
+  t: number,
+): Expression[] {
+  const sorted = [...list].sort((a, b) => a.t - b.t);
+  const i = sorted.findIndex((e) => e.id === id);
+  if (i < 0) return [...list];
+  const lo = (sorted[i - 1]?.t ?? -TIME_STEP) + TIME_STEP;
+  const hi = (sorted[i + 1]?.t ?? Infinity) - TIME_STEP;
+  const at = savedTime(clamp(t, lo, Math.max(lo, hi)));
+  return list.map((e) => (e.id === id ? { ...e, t: at } : e));
+}
+
+/** Sets the strength from 0 to 1, in whole percents. 1 is left out. */
+export function setStrength(
+  list: readonly Expression[],
+  id: string,
+  strength: number,
+): Expression[] {
+  const s = Math.round(clamp(strength, 0, 1) * 100) / 100;
+  return list.map((e) => {
+    if (e.id !== id) return e;
+    const out = { ...e };
+    if (s === 1) delete out.strength;
+    else out.strength = s;
+    return out;
+  });
+}
+
+export const setKind = (
+  list: readonly Expression[],
+  id: string,
+  kind: ExpressionKind,
+): Expression[] => list.map((e) => (e.id === id ? { ...e, kind } : e));
+
+export const removeExpression = (list: readonly Expression[], id: string) =>
+  list.filter((e) => e.id !== id);
