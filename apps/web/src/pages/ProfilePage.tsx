@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import type { Profile } from '@toonhouse/api';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 
 import {
   ApiError,
@@ -214,16 +214,27 @@ function ResetPasswordDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** How long the copy button shows the check mark after a copy. */
+const COPIED_MS = 2000;
+
 /** A read-only field with a copy button. */
 function SecretField({ label, value }: { label: string; value: string }) {
-  const [copied, setCopied] = useState(false);
+  // Counts the copies, so that a new copy starts the timer again.
+  const [copies, setCopies] = useState(0);
+  const copied = copies > 0;
   // The clipboard API works only on HTTPS and on localhost. Elsewhere the user
   // selects the text.
   const canCopy = !!navigator.clipboard;
 
+  useEffect(() => {
+    if (copies === 0) return;
+    const timer = setTimeout(() => setCopies(0), COPIED_MS);
+    return () => clearTimeout(timer);
+  }, [copies]);
+
   const copy = async () => {
     await navigator.clipboard.writeText(value);
-    setCopied(true);
+    setCopies((n) => n + 1);
   };
 
   return (
