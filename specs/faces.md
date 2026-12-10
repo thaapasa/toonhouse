@@ -9,14 +9,14 @@ Props have no face.
 
 ## Talking
 
-- [ ] User can add a talk span to an actor at the playhead. The actor talks from
+- [x] User can add a talk span to an actor at the playhead. The actor talks from
       its start to its end, and the mouth or the beak moves as if the character
       says words, with short pauses.
 - [x] A talk span has a start and a length. It doesn't depend on the actions of
       the actor, so the actor can talk while it plays any clip.
 - [x] The actor of an attached bubble talks while its bubble shows, without a
       talk span. The requirement is in [Speech bubbles](bubbles.md).
-- [ ] User can add a talk span without a bubble, such as for mumbling or for
+- [x] User can add a talk span without a bubble, such as for mumbling or for
       speech that has no text.
 - [x] The mouth closes smoothly at the start and the end of the talking, so that
       it doesn't jump open.
@@ -45,12 +45,12 @@ Props have no face.
 - [ ] An actor that has talk spans or expressions gets a face lane under its row
       on the timeline. A talk span shows there as a bar from its start to its
       end, and an expression as a time mark with the name of the expression.
-- [ ] The bubbles that make the actor talk show only in the bubble lane, so that
+- [x] The bubbles that make the actor talk show only in the bubble lane, so that
       the user doesn't see the same talking twice.
 - [ ] A tap on a talk span or an expression selects it, and the
       [properties pane](properties.md) shows its data: the start and the length
       of a talk span, and the kind, the strength and the start of an expression.
-- [ ] User can drag a talk span to move it, and drag its end to change its
+- [x] User can drag a talk span to move it, and drag its end to change its
       length.
 - [ ] User can drag an expression to move it. The expressions keep their order.
 - [ ] User can change and remove a talk span and an expression. Undo brings a
