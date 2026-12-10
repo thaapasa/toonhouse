@@ -365,7 +365,10 @@ overlap join into one, so that the mouth doesn't close between two bubbles. The
 mouth opens and closes at random, from a hash of the time and of the actor id,
 so that two actors don't talk in step. It opens and closes smoothly at the ends
 of each time. The face goes to `drawRig` in the options, apart from the frame of
-the clip.
+the clip. A scene without a set length lasts until its last talk span ends, but
+without the extra seconds that it gets after its last action. Format version 2
+turned each `talk` action into a talk span, and a last one talked until the
+scene ended, so the span ends there, and the scene keeps its old length.
 
 The expressions of the actor give the weight of each expression at `t`. The face
 is neutral until the first one, and it changes to each new expression over
@@ -500,11 +503,11 @@ content, so an editor that is still open on the old version gets 409 for the
 version at its next save and loads the new web app. If a converter or the schema
 fails on a cartoon, the server logs the error, marks the cartoon as broken in
 `content_broken`, and goes on. It tries the broken cartoons again at each
-startup, so a fixed converter clears the mark. The list shows a broken cartoon
-with a mark, the server answers 409 with the reason `broken` to a load or a save
-of its content, and the web app doesn't open it. The developer can then fix it
-by hand. Because of this, the server reads and sends only cartoons in the latest
-format.
+startup, so a fixed converter or content fixed by hand clears the mark. The list
+shows a broken cartoon with a mark, the server answers 409 with the reason
+`broken` to a load or a save of its content, and the web app doesn't open it.
+The developer can then fix it by hand. Because of this, the server reads and
+sends only cartoons in the latest format.
 
 The editor upgrades the edits that it kept in the browser before it uses them,
 so that edits kept by an older web app aren't lost. The export client will send

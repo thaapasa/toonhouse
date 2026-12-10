@@ -129,4 +129,16 @@ describe('upgrading cartoons', () => {
     expect(save.status).toBe(409);
     expect(await save.json()).toMatchObject({ reason: 'broken' });
   });
+
+  it('clears the mark of a cartoon that was fixed by hand to the latest version', async () => {
+    const id = await insert({ version: 'x', scenes: [] });
+    await upgradeCartoons(converters);
+    expect((await stored(id)).contentBroken).toBe(true);
+    const fixed = { version: CARTOON_VERSION, scenes: [] };
+    await sql`UPDATE cartoons SET content = ${sql.json(fixed)} WHERE id = ${id}`;
+    await upgradeCartoons(converters);
+    const row = await stored(id);
+    expect(row.contentBroken).toBe(false);
+    expect(row.content).toEqual(fixed);
+  });
 });
