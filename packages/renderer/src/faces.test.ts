@@ -77,6 +77,17 @@ describe('talkAt', () => {
     expect(most).toBeGreaterThan(0.5);
   });
 
+  it('opens the mouth in a time without an end', () => {
+    const endless = [{ start: 0, end: Infinity }];
+    let most = 0;
+    for (let t = 0.2; t < 3; t += 0.01) {
+      const { open } = talkAt(endless, t);
+      expect(Number.isFinite(open)).toBe(true);
+      most = Math.max(most, open);
+    }
+    expect(most).toBeGreaterThan(0.5);
+  });
+
   it('keeps talking across the seam of joined times', () => {
     const joined = talkIntervals({ id: 'a' }, [
       bubble({ t: 1, actorId: 'a' }),

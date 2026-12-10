@@ -70,9 +70,11 @@ export function talkAt(
 ): Pick<Face, 'talking' | 'open'> {
   const i = intervals.find((i) => i.start <= t && t < i.end);
   if (!i) return { talking: false, open: 0 };
+  // A time without an end, such as the preview of the studio, doesn't fade
+  // out. The fade would divide infinity by infinity.
   const fade =
     smoothstep(i.start, i.start + TALK_FADE, t) *
-    (1 - smoothstep(i.end - TALK_FADE, i.end, t));
+    (Number.isFinite(i.end) ? 1 - smoothstep(i.end - TALK_FADE, i.end, t) : 1);
   return { talking: true, open: clamp01(talking(t + phase) * fade) };
 }
 
