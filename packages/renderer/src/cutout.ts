@@ -373,8 +373,11 @@ function mouthNodes(
       },
     );
   }
-  const width = f.mouth.lineWidth;
-  if (width) {
+  if (f.mouth.lineWidth) {
+    const width = {
+      back: f.mouth.lineWidth.back ?? MOUTH_LINE,
+      front: f.mouth.lineWidth.front ?? MOUTH_LINE,
+    };
     // The lip line tapers, so it is a filled shape. The lower lip of an open
     // mouth is a stroke of the mean width.
     const lip = lipPoints(f.mouth, mouth);

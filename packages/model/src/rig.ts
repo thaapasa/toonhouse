@@ -369,10 +369,10 @@ export interface CutoutFace extends EyeFace {
     smile?: number;
     /**
      * The width of the lip line at the back corner and at the front corner,
-     * so that the line can taper like a traced one. 5 at both ends if not
+     * so that the line can taper like a traced one. 5 at an end that is not
      * set.
      */
-    lineWidth?: { back: number; front: number };
+    lineWidth?: { back?: number; front?: number };
     /** The dimple at the back corner, as SVG path data. */
     corner: string;
     tongue: {

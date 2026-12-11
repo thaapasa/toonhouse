@@ -134,4 +134,64 @@ describe('face tuning', () => {
     );
     expect(faceFields(testTree as Rig)).toEqual([]);
   });
+
+  it('tunes the eye only on a rig with a drawn eye', () => {
+    const traced = faceFields(rig);
+    expect(traced.some((f) => f.group === 'eye')).toBe(false);
+    const looks = ['expression.eyeOpen', 'expression.lookX'];
+    const tracedKeys = expressionFields(rig, 'scared').map((f) => f.id);
+    for (const id of looks) expect(tracedKeys).not.toContain(id);
+
+    const drawn: CutoutRig = {
+      ...rig,
+      face: {
+        ...rig.face,
+        eyeDrawing: {
+          shape: 'M240 220A14 22 0 1 0 268 220A14 22 0 1 0 240 220Z',
+          pupil: 'M253 228A8 14 0 1 0 269 228A8 14 0 1 0 253 228Z',
+          pupilAt: { x: 261, y: 228 },
+          lines: [],
+          grow: { y: 0.2 },
+        },
+      },
+    };
+    const eye = faceFields(drawn).filter((f) => f.group === 'eye');
+    expect(eye.map((f) => f.id)).toEqual([
+      'eye.grow.x',
+      'eye.grow.y',
+      'eye.pupilGrow',
+      'eye.reach.x',
+      'eye.reach.y',
+      'eye.pupilAt.x',
+      'eye.pupilAt.y',
+    ]);
+    for (const f of eye) {
+      expect(Number.isFinite(tuneValue(drawn, f)), f.id).toBe(true);
+    }
+    // The fallback is the default, apart from what the rig sets.
+    const growY = eye.find((f) => f.id === 'eye.grow.y')!;
+    expect(growY.fallback).toBe(0.3);
+    expect(tuneValue(drawn, growY)).toBe(0.2);
+    expect(
+      tuneValue(
+        drawn,
+        eye.find((f) => f.id === 'eye.pupilAt.x')!,
+      ),
+    ).toBe(261);
+    const drawnKeys = expressionFields(drawn, 'scared').map((f) => f.id);
+    for (const id of looks) expect(drawnKeys).toContain(id);
+  });
+
+  it('tunes the corners and the line width of the mouth', () => {
+    const fields = faceFields(rig).filter((f) => f.group === 'mouth');
+    const width = fields.find((f) => f.id === 'mouth.lineWidth.back')!;
+    expect(tuneValue(rig, width)).toBe(5);
+    const thin = withTune(rig, width, 2) as CutoutRig;
+    expect(thin.face.mouth.lineWidth).toEqual({ back: 2 });
+    const back = fields.find((f) => f.id === 'mouth.back.x')!;
+    expect(tuneValue(rig, back)).toBe(rig.face.mouth.back.x);
+    expect(faceFields(chicken as Rig).some((f) => f.group === 'mouth')).toBe(
+      false,
+    );
+  });
 });
