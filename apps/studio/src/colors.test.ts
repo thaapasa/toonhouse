@@ -65,12 +65,21 @@ describe.each(cases)('color settings of %s', (_, asset) => {
   });
 
   it('has the colors of the drawings in the first preset', () => {
+    const rigColors: Record<string, string | undefined> =
+      'colors' in rig ? rig.colors : {};
     for (const s of settings) {
       for (const [role, color] of Object.entries(s.presets[0]!.colors)) {
-        if (!drawn.has(role)) continue;
-        expect([...drawn.get(role)!], `${s.id}: ${role}`).toEqual([
-          color.toLowerCase(),
-        ]);
+        if (drawn.has(role)) {
+          expect([...drawn.get(role)!], `${s.id}: ${role}`).toEqual([
+            color.toLowerCase(),
+          ]);
+        } else if (rigColors[role] !== undefined) {
+          // A role that only the renderer draws, such as the pupil of a
+          // drawn eye.
+          expect(rigColors[role]!.toLowerCase(), `${s.id}: ${role}`).toBe(
+            color.toLowerCase(),
+          );
+        }
       }
     }
   });

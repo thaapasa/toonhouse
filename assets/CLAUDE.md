@@ -512,11 +512,14 @@ settings, such as black hair, a little lighter than the black outline.
 ### Map the drawn colors
 
 The renderer draws some parts itself, such as the rubber-hose limbs, the
-sleeves, the eyelids and the lines of the face. A drawn color follows the role
-of the same name, such as `skin`. Map the others in `colorRoles`, such as
-`"lid": "skin"`, `"sleeve": "shirt"`, `"leg": "trousers"` and
-`"line": "outline"`. A bird draws its lids in `colors.feathers` and a rabbit in
-`colors.fur`, so they follow the role of that name without a mapping.
+sleeves, the eyelids, the lines of the face and a drawn eye. A drawn color
+follows the role of the same name, such as `skin`. Map the others in
+`colorRoles`, such as `"lid": "skin"`, `"sleeve": "shirt"`, `"leg": "trousers"`
+and `"line": "outline"`. A bird draws its lids in `colors.feathers` and a rabbit
+in `colors.fur`, so they follow the role of that name without a mapping. A drawn
+eye has the white in `colors.eye` and the pupil in `colors.pupil`, so an `eyes`
+setting colors the role `pupil`, and the first preset has the color of
+`colors.pupil`.
 
 ### Names and checks
 
