@@ -52,9 +52,11 @@ export function colorRig<R extends Rig>(rig: R, roles: RoleColors): R {
     const c = roleOf(key);
     if (c) colors[key] = c;
   }
-  // The brows are optional in the rig, so the loop above can miss them.
-  const brow = roleOf('brow');
-  if (brow) colors.brow = brow;
+  // These colors are optional in the rig, so the loop above can miss them.
+  for (const key of ['brow', 'eye', 'pupil'] as const) {
+    const c = roleOf(key);
+    if (c) colors[key] = c;
+  }
   if (rig.kind !== 'cutout') return { ...rig, colors };
   const limbs = { ...rig.limbs };
   const sleeve = roleOf('sleeve');

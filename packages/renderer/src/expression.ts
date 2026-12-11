@@ -2,10 +2,12 @@
 // blend of them that a face shows while one expression changes into the next.
 import type {
   BrowFace,
+  DrawnEye,
   ExpressionKind,
   ExpressionShape,
   ExpressionWeights,
   EyeFace,
+  Pt,
 } from '@toonhouse/model';
 import { EXPRESSION_KINDS } from '@toonhouse/model';
 
@@ -19,6 +21,10 @@ export const NO_CHANGE: ExpressionShape = {
   smile: 0,
   open: 0,
   width: 0,
+  eyeOpen: 0,
+  pupilSize: 0,
+  lookX: 0,
+  lookY: 0,
 };
 
 /**
@@ -30,6 +36,7 @@ export const DEFAULT_EXPRESSIONS: Record<ExpressionKind, ExpressionShape> = {
   happy: { ...NO_CHANGE, smile: 1, lidRaise: 0.35, browRaise: 0.3 },
   sad: {
     ...NO_CHANGE,
+    lookY: 0.4,
     smile: -0.8,
     browTilt: -1,
     browRaise: 0.2,
@@ -44,17 +51,34 @@ export const DEFAULT_EXPRESSIONS: Record<ExpressionKind, ExpressionShape> = {
     lidDroop: 0.25,
     lidTilt: 1,
     lidRaise: 0.2,
+    eyeOpen: -0.15,
   },
-  surprised: { ...NO_CHANGE, browRaise: 1, open: 0.5, width: -0.4 },
+  surprised: {
+    ...NO_CHANGE,
+    browRaise: 1,
+    open: 0.5,
+    width: -0.4,
+    eyeOpen: 0.8,
+    pupilSize: -0.3,
+  },
   scared: {
     ...NO_CHANGE,
+    eyeOpen: 0.6,
+    pupilSize: -0.6,
+    lookX: -0.2,
     browRaise: 0.7,
     browTilt: -0.7,
     open: 0.25,
     smile: -0.4,
     width: -0.1,
   },
-  sleepy: { ...NO_CHANGE, lidDroop: 0.6, browRaise: -0.2, lidTilt: -0.2 },
+  sleepy: {
+    ...NO_CHANGE,
+    lidDroop: 0.6,
+    browRaise: -0.2,
+    lidTilt: -0.2,
+    lookY: 0.2,
+  },
 };
 
 /** How an expression looks on a face, with the changes of the rig. */
@@ -98,5 +122,28 @@ export function browOf(face: EyeFace): BrowFace {
     tilt: 18,
     ...rest,
     at: { x: eye.cx, y: eye.cy - eye.ry * 1.55, ...at },
+  };
+}
+
+/** A drawn eye with the defaults for the fields that the rig doesn't set. */
+export type FullDrawnEye = Required<Omit<DrawnEye, 'grow' | 'reach'>> & {
+  grow: Pt;
+  reach: Pt;
+};
+
+/**
+ * The drawn eye of a face, with defaults for the fields that the rig doesn't
+ * set, or `undefined` if the head has an eye of its own. The pupil reaches a
+ * third of the eye box by default.
+ */
+export function drawnEyeOf(face: EyeFace): FullDrawnEye | undefined {
+  const d = face.eyeDrawing;
+  if (!d) return undefined;
+  const { eye } = face;
+  return {
+    ...d,
+    grow: { x: 0.1, y: 0.3, ...d.grow },
+    pupilGrow: d.pupilGrow ?? 0.4,
+    reach: { x: eye.rx / 3, y: eye.ry / 3, ...d.reach },
   };
 }

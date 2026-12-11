@@ -89,4 +89,11 @@ describe('color presets', () => {
       '#333',
     );
   });
+
+  it('colors the white and the pupil of a drawn eye from their roles', () => {
+    const colored = colorRig(rig, { eye: '#f7f7f5', pupil: '#2a6fd0' });
+    expect(colored.colors.eye).toBe('#f7f7f5');
+    expect(colored.colors.pupil).toBe('#2a6fd0');
+    expect(colorRig(rig, {}).colors.pupil).toBeUndefined();
+  });
 });
