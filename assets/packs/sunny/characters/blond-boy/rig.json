@@ -147,13 +147,14 @@
     },
     "brow": {
       "at": {
-        "x": 247,
-        "y": 180
+        "x": 249.5,
+        "y": 187.5
       },
-      "length": 34,
-      "angle": -25,
-      "arch": 2,
-      "width": 6
+      "length": 28,
+      "angle": 4,
+      "arch": 2.5,
+      "width": 6.5,
+      "raise": 6.5
     },
     "expressions": {
       "angry": {
