@@ -26,6 +26,7 @@ import {
   eyeNodes,
   lipPoints,
   lowerLip,
+  MOUTH_OPENS,
   mouthShape,
   type MouthState,
   taperedCurve,
@@ -353,7 +354,7 @@ function mouthNodes(
   colors: CutoutRig['colors'],
 ): DrawNode[] {
   const nodes: DrawNode[] = [];
-  const open = mouth.open > 0.02;
+  const open = mouth.open > MOUTH_OPENS;
   const shapeD = open ? mouthShape(f, mouth) : upperLip(f, mouth);
   const line = {
     stroke: colors.line,
