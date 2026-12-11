@@ -20,8 +20,8 @@ import {
   placed,
   rigOutline,
 } from './drawKit.ts';
-import { blendShape } from './expression.ts';
-import { brow, drawnFace, eyeNodes, lipPoints } from './face.ts';
+import { blendShape, drawnFace } from './expression.ts';
+import { brow, eyeNodes, lipPoints } from './face.ts';
 import { RESTING_FACE } from './faces.ts';
 import {
   add,

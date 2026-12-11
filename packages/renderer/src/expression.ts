@@ -125,6 +125,17 @@ export function browOf(face: EyeFace): BrowFace {
   };
 }
 
+/**
+ * Whether the renderer draws the whole eye of the face, and the whole mouth
+ * of a cutout or a rabbit. Such a head has no eye and no mouth in its SVG.
+ * The heads that still have them are traced faces.
+ */
+export function drawnFace(
+  face: EyeFace,
+): face is EyeFace & { eyeDrawing: DrawnEye } {
+  return face.eyeDrawing !== undefined;
+}
+
 /** A drawn eye with the defaults for the fields that the rig doesn't set. */
 export type FullDrawnEye = Required<Omit<DrawnEye, 'grow' | 'reach'>> & {
   grow: Pt;
@@ -137,8 +148,8 @@ export type FullDrawnEye = Required<Omit<DrawnEye, 'grow' | 'reach'>> & {
  * third of the eye box by default.
  */
 export function drawnEyeOf(face: EyeFace): FullDrawnEye | undefined {
+  if (!drawnFace(face)) return undefined;
   const d = face.eyeDrawing;
-  if (!d) return undefined;
   const { eye } = face;
   return {
     ...d,

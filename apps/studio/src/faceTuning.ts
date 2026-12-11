@@ -6,6 +6,7 @@ import {
   browOf,
   DEFAULT_EXPRESSIONS,
   drawnEyeOf,
+  drawnFace,
   NO_CHANGE,
 } from '@toonhouse/renderer';
 
@@ -36,7 +37,7 @@ export function mouthMoves(rig: Rig): boolean {
   if (rig.kind === 'cutout') return true;
   return (
     rig.kind === 'rabbit' &&
-    (rig.parts.mouthPatch !== undefined || rig.face.eyeDrawing !== undefined)
+    (rig.parts.mouthPatch !== undefined || drawnFace(rig.face))
   );
 }
 
@@ -70,8 +71,8 @@ export function faceFields(rig: Rig): TuneField[] {
     field('brow', ['raise'], { min: 0, max: 80, step: 1 }, brow.raise),
     field('brow', ['tilt'], { min: 0, max: 60, step: 1 }, brow.tilt),
   ];
-  const drawn = rig.face.eyeDrawing;
-  if (drawn) {
+  if (drawnFace(rig.face)) {
+    const drawn = rig.face.eyeDrawing;
     const eye = drawnEyeOf({
       ...rig.face,
       eyeDrawing: {
@@ -126,7 +127,7 @@ export function faceFields(rig: Rig): TuneField[] {
 /** The fields of one expression, with the defaults of the renderer as fallbacks. */
 export function expressionFields(rig: Rig, kind: ExpressionKind): TuneField[] {
   if (rig.kind === 'prop') return [];
-  const drawnEye = rig.face.eyeDrawing !== undefined;
+  const drawnEye = drawnFace(rig.face);
   const keys = (Object.keys(NO_CHANGE) as (keyof ExpressionShape)[]).filter(
     (k) =>
       (mouthMoves(rig) || (k !== 'smile' && k !== 'width')) &&
