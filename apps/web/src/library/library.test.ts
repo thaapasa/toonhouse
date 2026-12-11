@@ -4,6 +4,7 @@
 import { type Background, type Clip, EXPRESSION_KINDS } from '@toonhouse/model';
 import {
   clipsFor,
+  drawnEyeOf,
   drawRig,
   drawScene,
   restClip,
@@ -73,25 +74,58 @@ describe('library faces', () => {
   describe.each(CHARACTERS.map((c) => [c.id, c.rig] as const))(
     '%s',
     (_, rig) => {
-      const frame = restClip(rig.kind).frameAt(0);
       it('draws every expression, talking or not, with finite numbers', () => {
-        for (const kind of EXPRESSION_KINDS) {
-          for (const strength of [0.5, 1]) {
-            for (const open of [0, 0.5, 1]) {
-              const face = {
-                talking: open > 0,
-                open,
-                expression: { [kind]: strength, neutral: 1 - strength },
-              };
-              const drawing = drawRig(rig, frame, { facing: 1, face });
-              for (const n of numbers(drawing))
-                expect(Number.isFinite(n)).toBe(true);
+        for (const blink of [0, 1]) {
+          const frame = { ...restClip(rig.kind).frameAt(0), blink };
+          for (const kind of EXPRESSION_KINDS) {
+            for (const strength of [0.5, 1]) {
+              for (const open of [0, 0.5, 1]) {
+                const face = {
+                  talking: open > 0,
+                  open,
+                  expression: { [kind]: strength, neutral: 1 - strength },
+                };
+                const drawing = drawRig(rig, frame, { facing: 1, face });
+                for (const n of numbers(drawing))
+                  expect(Number.isFinite(n)).toBe(true);
+                // The numbers in the path data don't show to `numbers`.
+                expect(JSON.stringify(drawing)).not.toContain('NaN');
+              }
             }
           }
         }
       });
     },
   );
+});
+
+/** The characters whose eye and mouth the renderer draws whole. */
+const drawnFaces = CHARACTERS.flatMap(({ id, rig }) => {
+  if (rig.kind === 'prop') return [];
+  const eye = drawnEyeOf(rig.face);
+  return eye ? [[id, rig, eye] as const] : [];
+});
+
+describe.each(drawnFaces)('drawn face of %s', (_, rig, eye) => {
+  it('has the colors of its eye and no mouth patch', () => {
+    if (rig.kind !== 'bird') expect(rig.parts.mouthPatch).toBeUndefined();
+    expect(rig.colors.eye).toBeDefined();
+    expect(rig.colors.pupil).toBeDefined();
+  });
+
+  it('keeps the pupil inside the eye box at its reach', () => {
+    const { cx, cy, rx, ry } = rig.face.eye;
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ] as const) {
+      const x = eye.pupilAt.x + dx * eye.reach.x;
+      const y = eye.pupilAt.y + dy * eye.reach.y;
+      expect(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2).toBeLessThan(1);
+    }
+  });
 });
 
 /** A noon in fair weather, and a stormy night past midnight with everything. */

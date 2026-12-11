@@ -72,3 +72,32 @@ The face data for the expressions came with the faces feature.
 
 The checks were contact sheets of every expression at full and half strength, at
 rest, talking and half blinked, and screenshots of the studio at a normal size.
+
+### Drawn eye and mouth
+
+The boy was the first character whose head draws no eye and no mouth. The code
+draws both from his rig, so that the eye can open wide and look around, and the
+mouth looks the same at rest as when it moves.
+
+- The white, the pupil, the front arc around the eye and the mouth line were
+  removed from `head.svg`. The skin under them had no holes, so the head needed
+  no new skin path. The mouth patch was deleted.
+- `face.eyeDrawing` redraws the traced eye by hand: an egg-shaped white, a
+  tilted pupil and the front arc as one 4 px line. `colors.eye` and
+  `colors.pupil` have the colors of the traced white and pupil, and the `eyes`
+  setting still colors the pupil.
+- The box of the eye, `face.eye`, is 1 px wider and 0.5 px further to the front,
+  so that the lids cover the round end of the arc when the eye is shut.
+- The mouth corners, the bend and `lineWidth` were fitted to the traced mouth
+  line, which is thin at the back and thicker at the front. The fit is within
+  about 0.5 px, apart from the small upturned tick at the front tip, which one
+  quadratic curve can't follow, so the drawn mouth has none. The front corner is
+  at the end of the traced line, so the open mouth is a little narrower than the
+  old one over the patch.
+- The eye uses the defaults of the renderer for how much it grows, how much the
+  pupil grows and how far it moves.
+
+The check was a contact sheet of every expression at full strength, at rest,
+talking and half blinked, before and after, with two eye outlines: the traced
+front arc only, and a full outline around the eye. The front arc keeps the old
+look.
