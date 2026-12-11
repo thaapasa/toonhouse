@@ -63,9 +63,9 @@ The face data for the expressions came with the faces feature.
 - The mouth patch was redrawn. Its profile line follows the traced profile from
   under the nose to the chin, so that the profile stays in place when the patch
   comes and goes.
-- The head has no traced brows. The dark curve above the eye is the edge of the
-  fringe, so the brow at rest sits on that edge and shows only when it moves. It
-  rises over the hair when he is surprised.
+- The head has no traced brows. At first the brow at rest sat on the edge of the
+  fringe, which ended in a hook over the eye, so that it showed only when it
+  moved. See "Redrawn fringe" for how that changed.
 - Angry lowers the brow more than the default and frowns more, and scared opens
   the mouth a little more and narrows it, because the defaults read weakly on
   his small mouth.
@@ -101,3 +101,18 @@ The check was a contact sheet of every expression at full strength, at rest,
 talking and half blinked, before and after, with two eye outlines: the traced
 front arc only, and a full outline around the eye. The front arc keeps the old
 look.
+
+### Redrawn fringe
+
+The user redrew the fringe of `head.svg` in Affinity to take out the hook over
+the eye, which read as a brow. The code brow is now the only brow. Affinity
+dropped the role classes, so they were put back, and the file has the same paths
+in the same order as before. Only the fringe changed: a pixel diff of the old
+and the new head shows changes only above the eye, so the eye box, the mouth and
+the profile are as before.
+
+The brow moved down to the bare forehead between the fringe and the eye, and it
+got a little shorter and wider to read at a normal size. It moves only 6.5 px up
+at full raise, because the fringe is close above it. A surprised brow touches
+the edge of the fringe, and the front end of a sad or scared brow, which tilts
+up, reaches it too.
