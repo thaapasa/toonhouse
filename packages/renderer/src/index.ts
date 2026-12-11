@@ -73,10 +73,12 @@ export type {
   VerticalGradient,
 } from './draw.ts';
 export { drawRig, partBounds } from './draw.ts';
+export type { FullDrawnEye } from './expression.ts';
 export {
   blendShape,
   browOf,
   DEFAULT_EXPRESSIONS,
+  drawnEyeOf,
   expressionShape,
   NO_CHANGE,
 } from './expression.ts';

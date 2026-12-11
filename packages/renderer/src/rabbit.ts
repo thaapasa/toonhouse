@@ -21,7 +21,7 @@ import {
   rigOutline,
 } from './drawKit.ts';
 import { blendShape } from './expression.ts';
-import { brow, eyeLids, lidState, lipPoints } from './face.ts';
+import { brow, drawnFace, eyeNodes, lipPoints } from './face.ts';
 import { RESTING_FACE } from './faces.ts';
 import {
   add,
@@ -211,7 +211,8 @@ const MOUTH_EPSILON = 0.01;
  * The head with the face drawn on it, in head pixels: lids for blinking and
  * for the expression, the brow, and an open mouth with the front teeth under
  * the traced smile. With a mouth patch, the smile is drawn in code too, so
- * that it can smile more, frown and widen.
+ * that it can smile more, frown and widen. A drawn face always has the smile
+ * drawn in code.
  */
 function headNodes(
   rig: RabbitRig,
@@ -224,23 +225,23 @@ function headNodes(
   const shape = blendShape(f, face.expression);
   const nodes: DrawNode[] = [
     part('head', [1, 0, 0, 1, 0, 0]),
-    ...eyeLids(f, lidState(blink, shape), {
-      lid: colors.fur,
-      line: colors.line,
-    }),
+    ...eyeNodes(f, blink, shape, { ...colors, lid: colors.fur }),
     brow(f, shape, colors.brow ?? colors.line),
   ];
   const exprOpen = clamp01(shape.open);
-  const patched = rig.parts.mouthPatch !== undefined;
+  // A drawn face has no smile in its head, so the smile is always drawn.
+  const drawn = drawnFace(f);
+  const patched = drawn || rig.parts.mouthPatch !== undefined;
   const state = {
     open: exprOpen + face.open * (1 - exprOpen),
     smile: patched ? shape.smile : 0,
     width: patched ? shape.width : 0,
   };
   const moved =
-    patched &&
-    (Math.abs(state.smile) >= MOUTH_EPSILON ||
-      Math.abs(state.width) >= MOUTH_EPSILON);
+    drawn ||
+    (patched &&
+      (Math.abs(state.smile) >= MOUTH_EPSILON ||
+        Math.abs(state.width) >= MOUTH_EPSILON));
   const open = state.open > 0.02;
   if (!open && !moved) return nodes;
   const { back, front, control } = lipPoints(f.mouth, state);
@@ -251,7 +252,7 @@ function headNodes(
     lineCap: 'round',
     lineJoin: 'round',
   } as const;
-  if (moved) nodes.push(part('mouthPatch', [1, 0, 0, 1, 0, 0]));
+  if (moved && !drawn) nodes.push(part('mouthPatch', [1, 0, 0, 1, 0, 0]));
   if (!open) {
     nodes.push({ type: 'path', d: upper, ...stroke });
     return nodes;

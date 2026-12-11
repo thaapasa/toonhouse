@@ -18,10 +18,21 @@ const ONE_WAY = new Set<keyof ExpressionShape>([
   'open',
 ]);
 
+/** The expression fields that only a drawn eye uses. */
+const DRAWN_EYE = new Set<keyof ExpressionShape>([
+  'eyeOpen',
+  'pupilSize',
+  'lookX',
+  'lookY',
+]);
+
 /** Whether the mouth of the rig can smile and widen. */
 export function mouthMoves(rig: Rig): boolean {
   if (rig.kind === 'cutout') return true;
-  return rig.kind === 'rabbit' && rig.parts.mouthPatch !== undefined;
+  return (
+    rig.kind === 'rabbit' &&
+    (rig.parts.mouthPatch !== undefined || rig.face.eyeDrawing !== undefined)
+  );
 }
 
 /** The fields of the brow and of the mouth, which every expression uses. */
@@ -70,8 +81,11 @@ export function faceFields(rig: Rig): TuneField[] {
 /** The fields of one expression, with the defaults of the renderer as fallbacks. */
 export function expressionFields(rig: Rig, kind: ExpressionKind): TuneField[] {
   if (rig.kind === 'prop') return [];
+  const drawnEye = rig.face.eyeDrawing !== undefined;
   const keys = (Object.keys(NO_CHANGE) as (keyof ExpressionShape)[]).filter(
-    (k) => mouthMoves(rig) || (k !== 'smile' && k !== 'width'),
+    (k) =>
+      (mouthMoves(rig) || (k !== 'smile' && k !== 'width')) &&
+      (drawnEye || !DRAWN_EYE.has(k)),
   );
   return keys.map((key) => ({
     id: `expression.${key}`,

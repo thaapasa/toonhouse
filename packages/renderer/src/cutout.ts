@@ -23,11 +23,13 @@ import {
 import { blendShape } from './expression.ts';
 import {
   brow,
-  eyeLids,
-  lidState,
+  drawnFace,
+  eyeNodes,
   lipPoints,
+  lowerLip,
   mouthShape,
   type MouthState,
+  taperedCurve,
   tongue,
   upperLip,
 } from './face.ts';
@@ -295,11 +297,17 @@ export function drawCutout(
 /** A mouth that differs less than this from its rest shape counts as at rest. */
 const MOUTH_EPSILON = 0.01;
 
+/** The width of the lines of the mouth, if the rig doesn't set it. */
+const MOUTH_LINE = 5;
+/** The width of the dimple against the width of the lip line at the back corner. */
+const DIMPLE_LINE = 0.8;
+
 /**
- * The head and the face drawn on it, in head pixels: lids for blinking and
- * for the expression, the brow, and a mouth over the patch that covers the
- * traced one. A face that doesn't talk and has the mouth at rest shows the
- * traced mouth.
+ * The head and the face drawn on it, in head pixels: the eye, the brow and
+ * the mouth. A drawn face always gets the mouth drawn in code. A traced face
+ * shows the mouth of its head when it doesn't talk and the mouth is at rest,
+ * and otherwise a mouth drawn in code over the patch that covers the traced
+ * one.
  */
 function headNodes(
   rig: CutoutRig,
@@ -312,7 +320,7 @@ function headNodes(
   const shape = blendShape(f, face.expression);
   const nodes: DrawNode[] = [
     part('head', [1, 0, 0, 1, 0, 0]),
-    ...eyeLids(f, lidState(blink, shape), colors),
+    ...eyeNodes(f, blink, shape, colors),
     brow(f, shape, colors.brow ?? colors.line),
   ];
 
@@ -327,45 +335,90 @@ function headNodes(
     mouth.open < MOUTH_EPSILON &&
     Math.abs(mouth.smile) < MOUTH_EPSILON &&
     Math.abs(mouth.width) < MOUTH_EPSILON;
-  if (!atRest && rig.parts.mouthPatch) {
-    // A closed mouth is the smile line alone; an open one is a filled shape
-    // with the tongue inside and the outline around it.
-    const open = mouth.open > 0.02;
-    const shapeD = open ? mouthShape(f, mouth) : upperLip(f, mouth);
-    const line = {
-      stroke: colors.line,
-      lineCap: 'round',
-      lineJoin: 'round',
-    } as const;
+  const drawn = drawnFace(f);
+  if (!drawn) {
+    if (atRest || !rig.parts.mouthPatch) return nodes;
     nodes.push(part('mouthPatch', [1, 0, 0, 1, 0, 0]));
-    if (open) {
-      nodes.push(
-        { type: 'path', d: shapeD, fill: colors.mouth },
-        {
-          type: 'group',
-          clip: { type: 'path', d: shapeD },
-          children: [
-            { type: 'ellipse', ...tongue(f, mouth), fill: colors.tongue },
-          ],
-        },
-      );
-    }
-    // The dimple follows the back corner. It deepens with the smile, so that
-    // the mouth at rest has none, and turns over in a frown.
-    const { shift } = lipPoints(f.mouth, mouth);
-    const flip = clamp(mouth.smile, -1, 1);
-    const pivotY = f.mouth.back.y;
-    nodes.push({ type: 'path', d: shapeD, ...line, strokeWidth: 5 });
-    // A flat dimple would show as a hairline, since the scale thins the stroke.
-    if (Math.abs(flip) > 0.1) {
-      nodes.push({
+  }
+  nodes.push(...mouthNodes(f, mouth, colors));
+  return nodes;
+}
+
+/**
+ * The mouth drawn in code. A closed mouth is the lip line alone; an open one
+ * is a filled shape with the tongue inside and the lines around it.
+ */
+function mouthNodes(
+  f: CutoutRig['face'],
+  mouth: MouthState,
+  colors: CutoutRig['colors'],
+): DrawNode[] {
+  const nodes: DrawNode[] = [];
+  const open = mouth.open > 0.02;
+  const shapeD = open ? mouthShape(f, mouth) : upperLip(f, mouth);
+  const line = {
+    stroke: colors.line,
+    lineCap: 'round',
+    lineJoin: 'round',
+  } as const;
+  if (open) {
+    nodes.push(
+      { type: 'path', d: shapeD, fill: colors.mouth },
+      {
         type: 'group',
-        transform: [1, 0, 0, flip, shift.x, pivotY * (1 - flip) + shift.y],
+        clip: { type: 'path', d: shapeD },
         children: [
-          { type: 'path', d: f.mouth.corner, ...line, strokeWidth: 4 },
+          { type: 'ellipse', ...tongue(f, mouth), fill: colors.tongue },
         ],
+      },
+    );
+  }
+  const width = f.mouth.lineWidth;
+  if (width) {
+    // The lip line tapers, so it is a filled shape. The lower lip of an open
+    // mouth is a stroke of the mean width.
+    const lip = lipPoints(f.mouth, mouth);
+    nodes.push({
+      type: 'path',
+      d: taperedCurve(
+        lip.back,
+        lip.control,
+        lip.front,
+        width.back,
+        width.front,
+      ),
+      fill: colors.line,
+    });
+    if (open) {
+      nodes.push({
+        type: 'path',
+        d: lowerLip(f, mouth),
+        ...line,
+        strokeWidth: (width.back + width.front) / 2,
       });
     }
+  } else {
+    nodes.push({ type: 'path', d: shapeD, ...line, strokeWidth: MOUTH_LINE });
+  }
+  // The dimple follows the back corner. It deepens with the smile, so that
+  // the mouth at rest has none, and turns over in a frown.
+  const { shift } = lipPoints(f.mouth, mouth);
+  const flip = clamp(mouth.smile, -1, 1);
+  const pivotY = f.mouth.back.y;
+  // A flat dimple would show as a hairline, since the scale thins the stroke.
+  if (Math.abs(flip) > 0.1) {
+    nodes.push({
+      type: 'group',
+      transform: [1, 0, 0, flip, shift.x, pivotY * (1 - flip) + shift.y],
+      children: [
+        {
+          type: 'path',
+          d: f.mouth.corner,
+          ...line,
+          strokeWidth: DIMPLE_LINE * (f.mouth.lineWidth?.back ?? MOUTH_LINE),
+        },
+      ],
+    });
   }
   return nodes;
 }

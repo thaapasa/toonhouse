@@ -61,6 +61,7 @@ export type {
   CutoutFace,
   CutoutMotion,
   CutoutRig,
+  DrawnEye,
   ExpressionShape,
   EyeFace,
   PartId,

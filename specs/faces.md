@@ -39,6 +39,11 @@ Props have no face.
 - [x] Every character in the library shows every expression. A new character
       gets its face data for the expressions when it is added.
 - [x] The eyes still blink during every expression.
+- [ ] A surprised or scared character opens its eyes wide, and a scared one's
+      pupils get small.
+- [ ] An expression can move where the eyes look, such as down when sad.
+- [ ] The mouth looks the same at rest as when it moves, so that it doesn't jump
+      when the character starts to talk or an expression starts.
 
 ## On the timeline
 
@@ -56,6 +61,11 @@ Props have no face.
 - [x] User can change and remove a talk span and an expression. Undo brings a
       removed one back.
 
+## Later
+
+- [ ] User can make an actor look in a direction, such as at another actor, at
+      the camera or at a point, apart from its expression.
+
 ## Free choices
 
 - How long the change from one expression to the next takes.
@@ -70,7 +80,15 @@ Props have no face.
   format is not kept.
 - A clip gives the pose and the blinks. The renderer gets the talking and the
   expression from the scene data at `t`, and builds the face from them.
-- The mouth that the head of a character was traced with can't change shape, so
-  every character needs a mouth patch and a mouth drawn in code. The eyebrows
-  are drawn in code too. The steps go into
+- The heads draw no eyes and no mouths. The renderer draws the whole eye and the
+  whole mouth from the face data of each rig, so each character keeps its own
+  look. The eyebrows are drawn in code too. The steps go into
+  [assets/cutout-toons.md](../assets/cutout-toons.md).
+- The characters move to drawn faces one at a time, so for now the renderer also
+  draws the traced faces. When every character has `face.eyeDrawing`, make it
+  required and remove the support for traced faces: `mouthPatch` (the types, the
+  part ids, the `mouth-patch.svg` files, `rigEdit.ts`, `mouthMoves` and the
+  field filters in `faceTuning.ts`), the branches for a traced mouth and
+  `MOUTH_EPSILON`, the fallbacks for `colors.eye` and `colors.pupil`, the tests
+  of the mouth patch, and the mouth patch step in
   [assets/cutout-toons.md](../assets/cutout-toons.md).

@@ -19,7 +19,7 @@ import {
   rigOutline,
 } from './drawKit.ts';
 import { blendShape } from './expression.ts';
-import { brow, eyeLids, lidState } from './face.ts';
+import { brow, eyeNodes } from './face.ts';
 import { RESTING_FACE } from './faces.ts';
 import {
   add,
@@ -205,10 +205,7 @@ function headNodes(
   const shape = blendShape(f, face.expression);
   const nodes: DrawNode[] = [
     part('head', [1, 0, 0, 1, 0, 0]),
-    ...eyeLids(f, lidState(blink, shape), {
-      lid: colors.feathers,
-      line: colors.line,
-    }),
+    ...eyeNodes(f, blink, shape, { ...colors, lid: colors.feathers }),
     brow(f, shape, colors.brow ?? colors.line),
   ];
   const shown = clamp01(shape.open) * BEAK_EXPRESSION;

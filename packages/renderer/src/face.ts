@@ -1,12 +1,20 @@
 // Blinking, talking and drawing the parts of a face: the lids, the brows and
 // the mouth. Blinking and talking are functions of the time alone.
-import type { CutoutFace, EyeFace, Pt } from '@toonhouse/model';
+import type {
+  CutoutFace,
+  DrawnEye,
+  ExpressionShape,
+  EyeFace,
+  Matrix,
+  Pt,
+} from '@toonhouse/model';
 
 import type { DrawNode } from './draw.ts';
 import { fmt } from './drawKit.ts';
-import { browOf } from './expression.ts';
+import { browOf, drawnEyeOf, type FullDrawnEye } from './expression.ts';
 import {
   add,
+  clamp,
   clamp01,
   deg,
   hash,
@@ -99,11 +107,22 @@ export function upperLip(face: CutoutFace, state: MouthState = REST_MOUTH) {
   return `M${fmt(back.x)} ${fmt(back.y)}Q${fmt(control.x)} ${fmt(control.y)} ${fmt(front.x)} ${fmt(front.y)}`;
 }
 
-/** The whole mouth opening for a mouth state. */
-export function mouthShape(face: CutoutFace, state: MouthState) {
+/** The curve of the lower lip of an open mouth, from the front corner to the back one. */
+function lowerCurve(face: CutoutFace, state: MouthState) {
   const { back, control } = lipPoints(face.mouth, state);
   const drop = 6 + state.open * face.mouth.openDepth;
-  return `${upperLip(face, state)}Q${fmt(control.x - state.open * 4)} ${fmt(control.y + drop)} ${fmt(back.x)} ${fmt(back.y)}Z`;
+  return `Q${fmt(control.x - state.open * 4)} ${fmt(control.y + drop)} ${fmt(back.x)} ${fmt(back.y)}`;
+}
+
+/** The whole mouth opening for a mouth state. */
+export function mouthShape(face: CutoutFace, state: MouthState) {
+  return `${upperLip(face, state)}${lowerCurve(face, state)}Z`;
+}
+
+/** The lower lip of an open mouth as a line on its own. */
+export function lowerLip(face: CutoutFace, state: MouthState) {
+  const { front } = lipPoints(face.mouth, state);
+  return `M${fmt(front.x)} ${fmt(front.y)}${lowerCurve(face, state)}`;
 }
 
 /** The tongue, an ellipse at the bottom of the mouth. */
@@ -178,12 +197,13 @@ export function lashLine(
 
 /**
  * Lids over the eye for a lid state, with the lash line along the upper lid.
- * An open eye has none.
+ * An open eye has none. The lower lid reaches `overlap` above its edge.
  */
 export function eyeLids(
   face: EyeFace,
   state: LidState,
   colors: { lid: string; line: string },
+  overlap = 0,
 ): DrawNode[] {
   if (state.upper <= 0.02 && state.lower <= 0.02 && Math.abs(state.tilt) < 0.02)
     return [];
@@ -206,9 +226,9 @@ export function eyeLids(
     {
       type: 'rect',
       x: left,
-      y: lower,
+      y: lower - overlap,
       width: right - left,
-      height: bottom - lower,
+      height: bottom - lower + overlap,
       fill: colors.lid,
     },
   ];
@@ -262,4 +282,173 @@ export function brow(
     strokeWidth: b.width,
     lineCap: 'round',
   };
+}
+
+/**
+ * Whether the renderer draws the whole eye of the face, and the whole mouth
+ * of a cutout or a rabbit. Such a head has no eye and no mouth in its SVG.
+ * The heads that still have them are traced faces.
+ */
+export function drawnFace(
+  face: EyeFace,
+): face is EyeFace & { eyeDrawing: DrawnEye } {
+  return face.eyeDrawing !== undefined;
+}
+
+/** How far the lower lid of a drawn eye reaches under the upper one. */
+const LID_OVERLAP = 0.5;
+
+/** The smallest size of a drawn eye and of its pupil, against their size at rest. */
+const MIN_EYE_SCALE = 0.5;
+const MIN_PUPIL_SCALE = 0.3;
+
+/** How much a drawn eye grows along x and y for an expression. */
+export function eyeScale(eye: FullDrawnEye, shape: { eyeOpen: number }): Pt {
+  const open = clamp(shape.eyeOpen, -1, 1);
+  return {
+    x: Math.max(MIN_EYE_SCALE, 1 + eye.grow.x * open),
+    y: Math.max(MIN_EYE_SCALE, 1 + eye.grow.y * open),
+  };
+}
+
+/**
+ * The transform of the pupil for an expression: it grows around its middle
+ * and moves by up to the reach of the eye.
+ */
+export function pupilTransform(
+  eye: FullDrawnEye,
+  shape: { pupilSize: number; lookX: number; lookY: number },
+): Matrix {
+  const s = Math.max(
+    MIN_PUPIL_SCALE,
+    1 + eye.pupilGrow * clamp(shape.pupilSize, -1, 1),
+  );
+  const dx = eye.reach.x * clamp(shape.lookX, -1, 1);
+  const dy = eye.reach.y * clamp(shape.lookY, -1, 1);
+  const { x, y } = eye.pupilAt;
+  return [s, 0, 0, s, x * (1 - s) + dx, y * (1 - s) + dy];
+}
+
+/**
+ * The eye of a face for a blink and an expression. A traced eye gets only the
+ * lids. A drawn eye is the white, the pupil clipped to the white, the lines
+ * and then the lids, all scaled around the middle of the eye box. The lids
+ * shut at `shutY` in the same pixels, so a blink closes the eye at any scale.
+ */
+export function eyeNodes(
+  face: EyeFace,
+  blink: number,
+  shape: ExpressionShape,
+  colors: { lid: string; line: string; eye?: string; pupil?: string },
+): DrawNode[] {
+  const eye = drawnEyeOf(face);
+  // The lower lid of a drawn eye reaches a little under the upper one, so that
+  // the white doesn't show through the seam of a shut eye.
+  const lidNodes = eyeLids(
+    face,
+    lidState(blink, shape),
+    colors,
+    eye ? LID_OVERLAP : 0,
+  );
+  if (!eye) return lidNodes;
+  const scale = eyeScale(eye, shape);
+  const { cx, cy } = face.eye;
+  return [
+    {
+      type: 'group',
+      transform: [
+        scale.x,
+        0,
+        0,
+        scale.y,
+        cx * (1 - scale.x),
+        cy * (1 - scale.y),
+      ],
+      children: [
+        { type: 'path', d: eye.shape, fill: colors.eye ?? '#ffffff' },
+        {
+          type: 'group',
+          clip: { type: 'path', d: eye.shape },
+          children: [
+            {
+              type: 'group',
+              transform: pupilTransform(eye, shape),
+              children: [
+                {
+                  type: 'path',
+                  d: eye.pupil,
+                  fill: colors.pupil ?? colors.line,
+                },
+              ],
+            },
+          ],
+        },
+        ...eye.lines.map((l): DrawNode => ({
+          type: 'path',
+          d: l.d,
+          stroke: colors.line,
+          strokeWidth: l.width,
+          lineCap: 'round',
+          lineJoin: 'round',
+        })),
+        ...lidNodes,
+      ],
+    },
+  ];
+}
+
+/** How many straight pieces a tapered curve has on each side. */
+const TAPER_STEPS = 16;
+
+/** The unit vector of `v`, or of `fallback` if `v` has no length. */
+function unit(v: Pt, fallback: Pt): Pt {
+  const len = Math.hypot(v.x, v.y);
+  if (len > 1e-6) return { x: v.x / len, y: v.y / len };
+  const f = Math.hypot(fallback.x, fallback.y);
+  return f > 1e-6 ? { x: fallback.x / f, y: fallback.y / f } : { x: 1, y: 0 };
+}
+
+/**
+ * A quadratic curve from `p0` through the control point `c` to `p1` as a
+ * closed shape whose width goes from `w0` to `w1`, with round ends. It draws a
+ * line that tapers like a traced one, which a stroke can't do.
+ */
+export function taperedCurve(p0: Pt, c: Pt, p1: Pt, w0: number, w1: number) {
+  const chord = sub(p1, p0);
+  const left: Pt[] = [];
+  const right: Pt[] = [];
+  for (let i = 0; i <= TAPER_STEPS; i++) {
+    const u = i / TAPER_STEPS;
+    const p = {
+      x: (1 - u) ** 2 * p0.x + 2 * (1 - u) * u * c.x + u ** 2 * p1.x,
+      y: (1 - u) ** 2 * p0.y + 2 * (1 - u) * u * c.y + u ** 2 * p1.y,
+    };
+    // The tangent has no length at an end that the control point sits on,
+    // so the chord stands in for it.
+    const tangent = unit(
+      {
+        x: (1 - u) * (c.x - p0.x) + u * (p1.x - c.x),
+        y: (1 - u) * (c.y - p0.y) + u * (p1.y - c.y),
+      },
+      chord,
+    );
+    const h = Math.max(0, lerp(w0, w1, u)) / 2;
+    left.push({ x: p.x - tangent.y * h, y: p.y + tangent.x * h });
+    right.push({ x: p.x + tangent.y * h, y: p.y - tangent.x * h });
+  }
+  const pt = (p: Pt) => `${fmt(p.x)} ${fmt(p.y)}`;
+  const arc = (r: number, to: Pt) => `A${fmt(r)} ${fmt(r)} 0 0 0 ${pt(to)}`;
+  const r0 = Math.max(0, w0) / 2;
+  const r1 = Math.max(0, w1) / 2;
+  return [
+    `M${pt(left[0]!)}`,
+    ...left.slice(1).map((p) => `L${pt(p)}`),
+    arc(r1, right[TAPER_STEPS]!),
+    ...right
+      .slice(0, -1)
+      .reverse()
+      .map((p) => `L${pt(p)}`),
+    arc(r0, left[0]!),
+    'Z',
+  ].join('');
 }

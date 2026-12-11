@@ -165,6 +165,10 @@ export interface CutoutRig extends RigBase {
     line: string;
     /** The eyebrows, `line` if not set. */
     brow?: string;
+    /** The white of a drawn eye. */
+    eye?: string;
+    /** The pupil of a drawn eye. */
+    pupil?: string;
     lid: string;
     mouth: string;
     tongue: string;
@@ -228,6 +232,36 @@ export interface StaffHold {
   scale: number;
 }
 
+/**
+ * An eye that the renderer draws whole, in head pixels: the white, the pupil
+ * and the lines of the eye. A head with a drawn eye has no eye in its SVG.
+ */
+export interface DrawnEye {
+  /** The whole eye as a closed path, in the `eye` color. The pupil is clipped to it. */
+  shape: string;
+  /** The pupil, or the iris with the pupil, as a closed path at rest. */
+  pupil: string;
+  /** The middle of the pupil at rest. It grows around this point. */
+  pupilAt: Pt;
+  /**
+   * The lines of the eye, such as its outline, as round-capped strokes in the
+   * `line` color. The lids cover them.
+   */
+  lines: { d: string; width: number }[];
+  /**
+   * How much the eye grows at `eyeOpen` 1, along x and along y, against its
+   * size. 0.1 along x and 0.3 along y if not set.
+   */
+  grow?: Partial<Pt>;
+  /** How much the pupil grows at `pupilSize` 1, against its size. 0.4 if not set. */
+  pupilGrow?: number;
+  /**
+   * How far the pupil moves at `lookX` and `lookY` 1, in head pixels. If not
+   * set, a part of the size of the `eye` box.
+   */
+  reach?: Partial<Pt>;
+}
+
 /** An eye with lids drawn in code, in head pixels. */
 export interface EyeFace {
   /**
@@ -243,6 +277,12 @@ export interface EyeFace {
   eyeClip?: string;
   /** Where the lids meet when the eye is closed. */
   shutY: number;
+  /**
+   * The eye that the renderer draws, if the head has none of its own. On a
+   * cutout or a rabbit, it also means that the head has no mouth of its own,
+   * so the renderer always draws the mouth. See `drawnFace`.
+   */
+  eyeDrawing?: DrawnEye;
   /**
    * The eyebrow, which the renderer draws above the eye. A field that is not
    * set gets a default from the size of the eye.
@@ -303,6 +343,14 @@ export interface ExpressionShape {
   open: number;
   /** Makes the mouth wider, or narrower if negative. */
   width: number;
+  /** Opens a drawn eye wider, or narrows it if negative. */
+  eyeOpen: number;
+  /** Makes the pupil of a drawn eye larger, or smaller if negative. */
+  pupilSize: number;
+  /** Moves the pupil of a drawn eye to the front, or to the back if negative. */
+  lookX: number;
+  /** Moves the pupil of a drawn eye down, or up if negative. */
+  lookY: number;
 }
 
 /** The parts of the face that are drawn in code, in head pixels. */
@@ -319,6 +367,12 @@ export interface CutoutFace extends EyeFace {
      * quarter of the width of the mouth if not set.
      */
     smile?: number;
+    /**
+     * The width of the lip line at the back corner and at the front corner,
+     * so that the line can taper like a traced one. 5 at both ends if not
+     * set.
+     */
+    lineWidth?: { back: number; front: number };
     /** The dimple at the back corner, as SVG path data. */
     corner: string;
     tongue: {
@@ -388,6 +442,10 @@ export interface BirdRig extends RigBase {
     line: string;
     /** The eyebrows, `line` if not set. */
     brow?: string;
+    /** The white of a drawn eye. */
+    eye?: string;
+    /** The pupil of a drawn eye. */
+    pupil?: string;
     beak: string;
     mouth: string;
   };
@@ -483,6 +541,10 @@ export interface RabbitRig extends RigBase {
     line: string;
     /** The eyebrows, `line` if not set. */
     brow?: string;
+    /** The white of a drawn eye. */
+    eye?: string;
+    /** The pupil of a drawn eye. */
+    pupil?: string;
     mouth: string;
     tongue: string;
     teeth: string;
