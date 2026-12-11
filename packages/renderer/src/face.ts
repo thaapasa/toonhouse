@@ -2,7 +2,6 @@
 // the mouth. Blinking and talking are functions of the time alone.
 import type {
   CutoutFace,
-  DrawnEye,
   ExpressionShape,
   EyeFace,
   Matrix,
@@ -11,7 +10,12 @@ import type {
 
 import type { DrawNode } from './draw.ts';
 import { fmt } from './drawKit.ts';
-import { browOf, drawnEyeOf, type FullDrawnEye } from './expression.ts';
+import {
+  browOf,
+  drawnEyeOf,
+  drawnFace,
+  type FullDrawnEye,
+} from './expression.ts';
 import {
   add,
   clamp,
@@ -284,17 +288,6 @@ export function brow(
   };
 }
 
-/**
- * Whether the renderer draws the whole eye of the face, and the whole mouth
- * of a cutout or a rabbit. Such a head has no eye and no mouth in its SVG.
- * The heads that still have them are traced faces.
- */
-export function drawnFace(
-  face: EyeFace,
-): face is EyeFace & { eyeDrawing: DrawnEye } {
-  return face.eyeDrawing !== undefined;
-}
-
 /** How far the lower lid of a drawn eye reaches under the upper one. */
 const LID_OVERLAP = 0.5;
 
@@ -341,7 +334,7 @@ export function eyeNodes(
   shape: ExpressionShape,
   colors: { lid: string; line: string; eye?: string; pupil?: string },
 ): DrawNode[] {
-  const eye = drawnEyeOf(face);
+  const eye = drawnFace(face) ? drawnEyeOf(face) : undefined;
   // The lower lid of a drawn eye reaches a little under the upper one, so that
   // the white doesn't show through the seam of a shut eye.
   const lidNodes = eyeLids(

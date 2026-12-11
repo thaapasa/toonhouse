@@ -383,20 +383,22 @@ far a field goes at 1, such as how far the brow moves up, so the same expression
 works on every face. The renderer draws the brows in code on every character. A
 blink closes the lids from where the expression has them.
 
-A head has a drawn face if its rig has `face.eyeDrawing`, and `drawnFace` is the
-only place that checks it. The SVG of such a head has no eye and no mouth. The
-renderer draws the whole eye from `eyeDrawing`, and on a cutout or a rabbit it
-always draws the mouth in code, so each character keeps its own look in its rig
-data. A bird with a drawn face gets only the eye in code, and its beak stays
-traced. `eyeNodes` draws the eye in this order: the white in the `eye` color,
-the pupil in the `pupil` color clipped to the white, the lines of the eye, and
-the lids. The lids cover the lines, so a shut eye shows only skin and the lash
-line. The whole eye scales around the middle of the `eye` box by `eyeOpen`, and
-the lids are in the same pixels, so a blink shuts the eye at any size. The pupil
-moves by `lookX` and `lookY` up to the reach of the eye, and grows around
-`pupilAt` by `pupilSize`. The mouth at rest is the code mouth with the corners
-and the bend of the traced line, and `mouth.lineWidth` tapers its line like a
-traced one, so the mouth doesn't change when the character starts to talk.
+A head has a drawn face if its rig has `face.eyeDrawing`. The renderer and the
+studio check it only with `drawnFace` in `packages/renderer`, so a search for
+`drawnFace` finds every branch for drawn and traced faces. The SVG of such a
+head has no eye and no mouth. The renderer draws the whole eye from
+`eyeDrawing`, and on a cutout or a rabbit it always draws the mouth in code, so
+each character keeps its own look in its rig data. A bird with a drawn face gets
+only the eye in code, and its beak stays traced. `eyeNodes` draws the eye in
+this order: the white in the `eye` color, the pupil in the `pupil` color clipped
+to the white, the lines of the eye, and the lids. The lids cover the lines, so a
+shut eye shows only skin and the lash line. The whole eye scales around the
+middle of the `eye` box by `eyeOpen`, and the lids are in the same pixels, so a
+blink shuts the eye at any size. The pupil moves by `lookX` and `lookY` up to
+the reach of the eye, and grows around `pupilAt` by `pupilSize`. The mouth at
+rest is the code mouth with the corners and the bend of the traced line, and
+`mouth.lineWidth` tapers its line like a traced one, so the mouth doesn't change
+when the character starts to talk.
 
 The heads that the renderer doesn't draw the face of yet are traced faces. Their
 SVG has the eye and the mouth, and the renderer draws only the lids over the

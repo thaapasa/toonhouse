@@ -79,6 +79,7 @@ export {
   browOf,
   DEFAULT_EXPRESSIONS,
   drawnEyeOf,
+  drawnFace,
   expressionShape,
   NO_CHANGE,
 } from './expression.ts';
