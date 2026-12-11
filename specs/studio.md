@@ -53,6 +53,9 @@ asset files in the repo. See [Characters](characters.md).
       the eyebrow, how far the mouth smiles, and how each expression looks on
       the face. Each value shows the default of the renderer until the developer
       sets it.
+- [x] Developer can tune a drawn eye and mouth: how far the eye opens, the pupil
+      size and how far it moves, and the corners, the bend and the line width of
+      the mouth.
 - [x] Developer can try the color presets of a character or a prop while a clip
       plays. The studio shows the character in them, but doesn't save the choice
       to the rig.

@@ -6,7 +6,7 @@ import type { Rig } from '@toonhouse/model';
 import { HIP_HEIGHT } from '@toonhouse/renderer';
 
 export type TuneGroup =
-  'sizes' | 'limbs' | 'motion' | 'brow' | 'mouth' | 'expression';
+  'sizes' | 'limbs' | 'motion' | 'brow' | 'eye' | 'mouth' | 'expression';
 
 export interface TuneField {
   /** Unique within the rig, and the text key of its label. */

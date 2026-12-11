@@ -14,7 +14,7 @@ interface Props {
 
 /**
  * Previews each expression on the character, with and without talking, and
- * tunes the brow, the mouth and how the picked expression looks.
+ * tunes the brow, a drawn eye, the mouth and how the picked expression looks.
  */
 export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
   const { tr } = useI18n();
@@ -104,6 +104,14 @@ export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
         {fields.filter((f) => f.group === 'brow').map(row)}
         <div className="hint">{tr('faceBrowHint')}</div>
       </section>
+
+      {fields.some((f) => f.group === 'eye') && (
+        <section className="inspector-section">
+          <div className="section-title">{tr('faceEye')}</div>
+          {fields.filter((f) => f.group === 'eye').map(row)}
+          <div className="hint">{tr('faceEyeHint')}</div>
+        </section>
+      )}
 
       {fields.some((f) => f.group === 'mouth') && (
         <section className="inspector-section">
