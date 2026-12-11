@@ -199,10 +199,10 @@ the blinks in `BLINKS`, at uneven gaps.
 
 In the app rig, the ellipse is `face.eye`. The lids move in it and are clipped
 to it, so make it cover every line of the eye, with the round ends of the
-strokes. If an ellipse that covers the eye also covers a line around it, such as
-an eyeliner wing next to the lid crease, set `face.eyeClip` to a path around the
-eye. The lids are then clipped to the path, and `face.eye` only sets how far
-they move.
+strokes. A library test fails if a drawn eye reaches outside it. If an ellipse
+that covers the eye also covers a line around it, such as an eyeliner wing next
+to the lid crease, set `face.eyeClip` to a path around the eye. The lids are
+then clipped to the path, and `face.eye` only sets how far they move.
 
 **Drawn eye and mouth.** The head SVG has no eye and no mouth. The renderer
 draws them from the face data of the rig, so that both can move:
