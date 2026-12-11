@@ -31,6 +31,9 @@ import {
   lids,
   lidState,
   lipPoints,
+  lowerLip,
+  MOUTH_OPENS,
+  mouthDrop,
   REST_MOUTH,
   taperedCurve,
 } from './face.ts';
@@ -288,6 +291,24 @@ describe('drawn faces', () => {
     expect(JSON.stringify(node).length).toBeGreaterThan(
       JSON.stringify(drawRig(rabbit, frame, { facing: 1 }).node).length,
     );
+  });
+
+  it('opens the mouth smoothly from the lip line', () => {
+    // Just after the mouth opens, the middle of the lower lip is within half
+    // a pixel of the upper one, well inside the lip line. A quadratic curve
+    // reaches halfway to its control point.
+    const state = { ...REST_MOUTH, open: MOUTH_OPENS + 1e-4 };
+    const lower = /Q([\d.]+) ([\d.]+)/.exec(lowerLip(face, state))!;
+    const upper = lipPoints(face.mouth, state).control;
+    expect((Number(lower[2]) - upper.y) / 2).toBeLessThan(0.5);
+    // And it moves down a little at a time as the mouth opens.
+    const depth = face.mouth.openDepth;
+    for (let open = 0; open < 1; open += 0.001) {
+      const step =
+        mouthDrop(6, open + 0.001, depth) - mouthDrop(6, open, depth);
+      expect(step).toBeGreaterThanOrEqual(0);
+      expect(step).toBeLessThan(0.2);
+    }
   });
 
   it('keeps a tapered line finite when the control point is on an end', () => {

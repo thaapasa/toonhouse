@@ -111,10 +111,23 @@ export function upperLip(face: CutoutFace, state: MouthState = REST_MOUTH) {
   return `M${fmt(back.x)} ${fmt(back.y)}Q${fmt(control.x)} ${fmt(control.y)} ${fmt(front.x)} ${fmt(front.y)}`;
 }
 
+/** A mouth opens once its opening is over this, and is the lip line alone below it. */
+export const MOUTH_OPENS = 0.02;
+
+/**
+ * How far the lower lip of an open mouth is below the upper one, at the
+ * middle. The lips have a gap of `gap` apart from the opening, so that a
+ * small opening still shows, and the gap grows in from where the mouth
+ * opens, so that the mouth doesn't jump open in one frame.
+ */
+export function mouthDrop(gap: number, open: number, depth: number) {
+  return gap * smoothstep(MOUTH_OPENS, 0.15, open) + open * depth;
+}
+
 /** The curve of the lower lip of an open mouth, from the front corner to the back one. */
 function lowerCurve(face: CutoutFace, state: MouthState) {
   const { back, control } = lipPoints(face.mouth, state);
-  const drop = 6 + state.open * face.mouth.openDepth;
+  const drop = mouthDrop(6, state.open, face.mouth.openDepth);
   return `Q${fmt(control.x - state.open * 4)} ${fmt(control.y + drop)} ${fmt(back.x)} ${fmt(back.y)}`;
 }
 

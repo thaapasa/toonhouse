@@ -21,7 +21,7 @@ import {
   rigOutline,
 } from './drawKit.ts';
 import { blendShape, drawnFace } from './expression.ts';
-import { brow, eyeNodes, lipPoints } from './face.ts';
+import { brow, eyeNodes, lipPoints, MOUTH_OPENS, mouthDrop } from './face.ts';
 import { RESTING_FACE } from './faces.ts';
 import {
   add,
@@ -242,7 +242,7 @@ function headNodes(
     (patched &&
       (Math.abs(state.smile) >= MOUTH_EPSILON ||
         Math.abs(state.width) >= MOUTH_EPSILON));
-  const open = state.open > 0.02;
+  const open = state.open > MOUTH_OPENS;
   if (!open && !moved) return nodes;
   const { back, front, control } = lipPoints(f.mouth, state);
   const upper = curve(back, control, front);
@@ -257,7 +257,7 @@ function headNodes(
     nodes.push({ type: 'path', d: upper, ...stroke });
     return nodes;
   }
-  const drop = 4 + state.open * f.mouth.openDepth;
+  const drop = mouthDrop(4, state.open, f.mouth.openDepth);
   const shapeD = `${upper}Q${fmt(control.x + 4)} ${fmt(control.y + drop)} ${fmt(back.x)} ${fmt(back.y)}Z`;
   nodes.push(
     { type: 'path', d: shapeD, fill: colors.mouth },
