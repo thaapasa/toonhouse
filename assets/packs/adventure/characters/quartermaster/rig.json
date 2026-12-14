@@ -130,7 +130,8 @@
       "length": 68,
       "angle": 4,
       "arch": 8,
-      "width": 12
+      "width": 12,
+      "raise": 7
     }
   },
   "motion": { "hipHeight": 214, "groundOffset": 29 },
