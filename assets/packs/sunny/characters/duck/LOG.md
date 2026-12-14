@@ -143,3 +143,15 @@ without the shadow and finding the lowest opaque row, with
 The traced brow line was removed from `head.svg`, and the brow is drawn in code
 at the same place (`face.brow`). The face data is a first round, to be tuned in
 the Face tab of the studio.
+
+## Drawn eye
+
+The white, the pupil and the outline of the eye were removed from `head.svg`,
+and a head path after the main one closes the hole that they left. The beak
+stays traced. A script fitted `face.eyeDrawing` to the traced eye: the white is
+a smooth closed curve inside the old outline, the pupil is an ellipse of the
+same size and slant as the traced one, and the lines are a full outline as wide
+as the traced one. The box of the eye, `face.eye`, was fitted around the new
+eye, and the brow fields that came from the old box are written out in
+`face.brow`, so that the brow stays where it was. The lids are clipped to the
+outer edge of the eye with `face.eyeClip`.
