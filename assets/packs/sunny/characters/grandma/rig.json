@@ -109,7 +109,8 @@
       "length": 22,
       "angle": -25,
       "arch": 1.5,
-      "width": 4.5
+      "width": 4.5,
+      "raise": 11
     }
   },
   "drawOrder": [

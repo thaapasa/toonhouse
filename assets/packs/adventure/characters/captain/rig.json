@@ -191,7 +191,8 @@
       "length": 68,
       "angle": 4,
       "arch": 7,
-      "width": 9
+      "width": 9,
+      "raise": 5.5
     }
   },
   "motion": {
