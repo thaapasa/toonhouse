@@ -99,8 +99,13 @@ mouth looks the same at rest as when it moves.
 
 The check was a contact sheet of every expression at full strength, at rest,
 talking and half blinked, before and after, with two eye outlines: the traced
-front arc only, and a full outline around the eye. The front arc keeps the old
-look.
+front arc only, and a full outline around the eye. The user picked the full
+outline, so the eye has a second, 2.5 px line around the bottom and the back,
+and every drawn eye gets a full outline.
+
+The surprised and scared eyes grew about 24 % in height at first, which looked
+too big. The renderer defaults of `eyeOpen` went down to 0.5 for surprised and
+0.4 for scared, so the eyes grow about 15 % and 12 %, on every character.
 
 ### Redrawn fringe
 
