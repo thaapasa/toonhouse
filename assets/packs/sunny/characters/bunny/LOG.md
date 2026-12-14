@@ -163,7 +163,7 @@ round, to be tuned in the Face tab of the studio.
 ## Drawn eye and mouth
 
 The white, the pupil with its brown ring, the lines of the eye and the smile
-line were removed from `head.svg`. Two skin paths after the main fur path close
+line were removed from `head.svg`. Two fur paths after the main fur path close
 the holes that the eye left in the fur. The mouth patch was deleted, and the
 renderer now draws the whole smile.
 
