@@ -176,3 +176,8 @@ of the eye, `face.eye`, was fitted around the new eye, and the lids are clipped
 to its outer edge with `face.eyeClip`. The new `eyes` setting colors the pupil,
 and its first preset, `black`, has the traced color. The mouth was fitted to the
 traced line under the moustache.
+
+The traced brow is still in the head SVG, under the skin path that covers it.
+Its edge showed past that path as a thin dark line, so the path got a stroke in
+the skin color that makes it a little larger. The clean fix is to delete the
+traced brow from the head in Affinity, and then the covering path.
