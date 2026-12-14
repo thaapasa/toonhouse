@@ -177,3 +177,8 @@ color. The mouth was fitted to the traced line.
 The lips stay in `head-front.svg`, because the skin presets color them and the
 renderer has no lips of its own. The code mouth draws over them, so a frown
 crosses the lips, which don't move.
+
+The traced brow is still in the head SVG, under the skin path that covers it.
+Its edge showed past that path as a thin dark line, so the path got a stroke in
+the skin color that makes it a little larger. The clean fix is to delete the
+traced brow from the head in Affinity, and then the covering path.
