@@ -288,9 +288,15 @@ describe('drawn faces', () => {
     const frame = clipOf('rabbit', 'idle').frameAt(0);
     const node = drawRig(drawn, frame, { facing: 1 }).node;
     expect(parts(node)).not.toContain('mouthPatch');
-    expect(JSON.stringify(node).length).toBeGreaterThan(
-      JSON.stringify(drawRig(rabbit, frame, { facing: 1 }).node).length,
-    );
+    // The same rabbit with a traced face draws no smile at rest.
+    const traced = { ...drawn, face: { ...drawn.face } };
+    delete traced.face.eyeDrawing;
+    const { back, control, front } = lipPoints(drawn.face.mouth, REST_MOUTH);
+    const lip = `M${back.x} ${back.y}Q${control.x} ${control.y} ${front.x} ${front.y}`;
+    expect(JSON.stringify(node)).toContain(lip);
+    expect(
+      JSON.stringify(drawRig(traced, frame, { facing: 1 }).node),
+    ).not.toContain(lip);
   });
 
   it('opens the mouth smoothly from the lip line', () => {

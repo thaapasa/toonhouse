@@ -159,3 +159,21 @@ The bunny got a mouth patch, `mouth-patch.svg` in the color of the belly, so
 that the drawn mouth can smile and frown. The control point of the mouth moved
 down to follow the deep curve of the traced smile. The face data is a first
 round, to be tuned in the Face tab of the studio.
+
+## Drawn eye and mouth
+
+The white, the pupil with its brown ring, the lines of the eye and the smile
+line were removed from `head.svg`. Two skin paths after the main fur path close
+the holes that the eye left in the fur. The mouth patch was deleted, and the
+renderer now draws the whole smile.
+
+A script fitted `face.eyeDrawing` to the traced eye: the white is a smooth
+closed curve inside the old outline, the lines are a full outline, and the pupil
+is an ellipse of the size of the traced pupil with its ring. The brown ring
+isn't drawn, because a pupil has one color. The highlight is a hole in the
+pupil, so it moves with the pupil and shows the white. The box of the eye,
+`face.eye`, was fitted around the new eye, and the brow fields that came from
+the old box are written out in `face.brow`, so that the brow stays where it was.
+The lids are clipped to the outer edge of the eye with `face.eyeClip`. The smile
+was fitted to the traced line, with its front corner at the end of the line, and
+the front teeth stay as they were.
