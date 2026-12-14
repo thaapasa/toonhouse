@@ -51,7 +51,7 @@ describe('attachmentMover', () => {
 
 describe('withPivot', () => {
   it('moves the mouth patch with the head', () => {
-    const rig = rigs.emo!;
+    const rig = wizard as unknown as Rig;
     const parts = rig.parts as Record<
       string,
       { pivot: { x: number; y: number } }
