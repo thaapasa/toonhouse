@@ -217,11 +217,13 @@ draws them from the face data of the rig, so that both can move:
 3. Set `face.eyeDrawing` in the rig, in head pixels. `shape` is the whole eye as
    one closed path, in the `eye` color. `pupil` is the pupil, or the iris with
    the pupil, as a closed path, and `pupilAt` is its middle. The pupil is
-   clipped to the shape. `lines` are the lines of the eye, such as its outline,
-   as strokes along the middle of each traced line, in the `line` color. Write
-   the paths by hand with a few curves and whole or half numbers. Draw the
-   traced eye and the new one side by side and over each other, with a grid, and
-   run `pnpm render-svg` on it until they match.
+   clipped to the shape. `lines` are the lines of the eye as strokes along the
+   middle of each traced line, in the `line` color. Every drawn eye has a full
+   outline: keep the traced lines, such as a thick arc over the top, and add a
+   thinner line around the rest of the shape, so that the white never meets the
+   skin without a line. Write the paths by hand with a few curves and whole or
+   half numbers. Draw the traced eye and the new one side by side and over each
+   other, with a grid, and run `pnpm render-svg` on it until they match.
 4. Set `colors.eye` and `colors.pupil` in the rig to the colors of the traced
    white and pupil. The `eyes` color setting colors the role `pupil`.
 5. Fit the mouth to the traced mouth line, as the next paragraph describes.
