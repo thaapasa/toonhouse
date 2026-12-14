@@ -199,10 +199,13 @@ the blinks in `BLINKS`, at uneven gaps.
 
 In the app rig, the ellipse is `face.eye`. The lids move in it and are clipped
 to it, so make it cover every line of the eye, with the round ends of the
-strokes. A library test fails if a drawn eye reaches outside it. If an ellipse
-that covers the eye also covers a line around it, such as an eyeliner wing next
-to the lid crease, set `face.eyeClip` to a path around the eye. The lids are
-then clipped to the path, and `face.eye` only sets how far they move.
+strokes. A library test fails if a drawn eye reaches outside it. If the ellipse
+also covers something next to the eye, such as a blush, set `face.eyeClip` to a
+path just outside the outer edge of the eye. The lids then cover the eye and
+nothing else. If an ellipse that covers the eye also covers a line around it,
+such as an eyeliner wing next to the lid crease, set `face.eyeClip` to a path
+around the eye. The lids are then clipped to the path, and `face.eye` only sets
+how far they move.
 
 **Drawn eye and mouth.** The head SVG has no eye and no mouth. The renderer
 draws them from the face data of the rig, so that both can move:
@@ -210,10 +213,15 @@ draws them from the face data of the rig, so that both can move:
 1. Read the paths of the eye and the mouth from the head SVG: the white, the
    pupil, the lines around the eye, and the mouth line. Copy the head SVG to
    `assets/work/` first, so that you can still compare with the traced face.
-2. Remove those paths from the head SVG. If the skin has holes where they were,
-   add a skin path right after the main skin path that closes the holes, with
-   the class `c-skin`, so that it stays under the hair and the lines. Check the
-   head with `pnpm render-svg … --background '#ff00ff'`, which shows any hole.
+2. Remove those paths from the head SVG. If the eye or the mouth is a part of
+   another path, such as a mouth line that joins the outline of the jaw, split
+   that path in a vector editor first, so that the rest stays. An export from
+   Affinity drops the `c-<role>` classes and writes the fills as `style`, so put
+   the classes and the `fill` attributes back. If the skin has holes where they
+   were, add a skin path right after the main skin path that closes the holes,
+   with the class `c-skin`, so that it stays under the hair and the lines. Check
+   the head with `pnpm render-svg … --background '#ff00ff'`, which shows any
+   hole.
 3. Set `face.eyeDrawing` in the rig, in head pixels. `shape` is the whole eye as
    one closed path, in the `eye` color. `pupil` is the pupil, or the iris with
    the pupil, as a closed path, and `pupilAt` is its middle. The pupil is
