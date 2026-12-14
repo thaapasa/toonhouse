@@ -249,16 +249,23 @@ describe.each(drawnFaces)('drawn face of %s', (_, rig, eye) => {
       clip
         ? insidePolygon(p, clip)
         : ((p.x - box.cx) / box.rx) ** 2 + ((p.y - box.cy) / box.ry) ** 2 < 1;
+    // Each point needs a margin of 1 px inside the clip, since the edge of the
+    // clip is smoothed and lets a line right at it show through.
+    const margin = 1;
+    const around = (p: Pt, r: number) =>
+      Array.from({ length: 16 }, (_, k) => {
+        const a = (k * Math.PI) / 8;
+        return { x: p.x + r * Math.cos(a), y: p.y + r * Math.sin(a) };
+      });
     for (const p of pathPoints(eye.shape)) {
-      expect(covered(p), `white at ${p.x} ${p.y}`).toBe(true);
+      for (const q of around(p, margin)) {
+        expect(covered(q), `white at ${q.x} ${q.y}`).toBe(true);
+      }
     }
     // A line reaches half its width past its middle, in every direction.
     for (const line of eye.lines) {
-      const r = line.width / 2;
       for (const p of pathPoints(line.d)) {
-        for (let k = 0; k < 8; k++) {
-          const a = (k * Math.PI) / 4;
-          const q = { x: p.x + r * Math.cos(a), y: p.y + r * Math.sin(a) };
+        for (const q of around(p, line.width / 2 + margin)) {
           expect(covered(q), `line at ${q.x} ${q.y}`).toBe(true);
         }
       }
