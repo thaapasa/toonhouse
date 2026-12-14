@@ -172,3 +172,17 @@ wave, and the talk with a blink at 3×.
 The traced brow was a gap in the skin, so a skin-colored path in `head.svg` now
 covers it, and the brow is drawn in code at the same place (`face.brow`). The
 face data is a first round, to be tuned in the Face tab of the studio.
+
+## Drawn eye and mouth
+
+The white, the lash line over the eye and the mouth line were removed from
+`head.svg`. The pupil was a hole in the skin, so a skin path after the main skin
+path closes the hole. The mouth patch was deleted.
+
+A script fitted `face.eyeDrawing` to the traced eye: the white is a smooth
+closed curve inside the old outline, the pupil is an ellipse of the same size
+and slant as the traced one, and the lines are a full outline. The box of the
+eye, `face.eye`, was fitted around the new eye, and the lids are clipped to the
+outer edge of the eye with `face.eyeClip`. The new `eyes` setting colors the
+pupil, and its first preset, `black`, has the traced color. The mouth was fitted
+to the traced line.
