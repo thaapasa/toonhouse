@@ -27,6 +27,7 @@ import {
 import { type DrawNode, drawRig } from './draw.ts';
 import { drawnEyeOf, expressionShape } from './expression.ts';
 import {
+  brow,
   eyeNodes,
   lids,
   lidState,
@@ -194,6 +195,27 @@ describe('faces', () => {
     expect(drawn({ neutral: 1 })).not.toContain('mouthPatch');
     expect(drawn({ happy: 1 })).toContain('mouthPatch');
     expect(drawn({ sleepy: 1 })).not.toContain('mouthPatch');
+  });
+
+  it('draws no brow on a head with brows of its own', () => {
+    for (const [, r] of [
+      ['boy', drawnBoy],
+      ['bird', bird],
+      ['rabbit', rabbit],
+    ] as const) {
+      const own = { ...r, face: { ...r.face, brow: false } } as Rig;
+      const frame = restClip(r.kind).frameAt(0);
+      for (const kind of EXPRESSION_KINDS) {
+        const face = { ...RESTING_FACE, expression: { [kind]: 1 } };
+        const shape = expressionShape(r.face, kind);
+        const d = (brow(r.face, shape, 'red')[0] as { d: string }).d;
+        const drawn = (rig: Rig) =>
+          JSON.stringify(drawRig(rig, frame, { facing: 1, face }));
+        expect(drawn(r)).toContain(JSON.stringify(d));
+        expect(brow({ ...r.face, brow: false }, shape, 'red')).toEqual([]);
+        expect(drawn(own)).not.toContain(JSON.stringify(d));
+      }
+    }
   });
 
   it('opens the beak of the hen for a surprise and keeps the squawk', () => {

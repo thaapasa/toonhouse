@@ -274,14 +274,16 @@ export function eyeLids(
 }
 
 /**
- * The eyebrow for an expression, as a curved stroke. `browRaise` moves it up
- * and `browTilt` turns its front end down.
+ * The eyebrow for an expression, as a curved stroke, or nothing if the head
+ * has brows of its own. `browRaise` moves it up and `browTilt` turns its front
+ * end down.
  */
 export function brow(
   face: EyeFace,
   shape: { browRaise: number; browTilt: number },
   color: string,
-): DrawNode {
+): DrawNode[] {
+  if (face.brow === false) return [];
   const b = browOf(face);
   const angle = deg(b.angle + b.tilt * shape.browTilt);
   const mid = { x: b.at.x, y: b.at.y - b.raise * shape.browRaise };
@@ -292,13 +294,15 @@ export function brow(
   // only halfway to it.
   const up = rotate({ x: 0, y: -2 * b.arch }, angle);
   const c = add(mid, up);
-  return {
-    type: 'path',
-    d: `M${fmt(start.x)} ${fmt(start.y)}Q${fmt(c.x)} ${fmt(c.y)} ${fmt(end.x)} ${fmt(end.y)}`,
-    stroke: color,
-    strokeWidth: b.width,
-    lineCap: 'round',
-  };
+  return [
+    {
+      type: 'path',
+      d: `M${fmt(start.x)} ${fmt(start.y)}Q${fmt(c.x)} ${fmt(c.y)} ${fmt(end.x)} ${fmt(end.y)}`,
+      stroke: color,
+      strokeWidth: b.width,
+      lineCap: 'round',
+    },
+  ];
 }
 
 /** How far the lower lid of a drawn eye reaches under the upper one. */

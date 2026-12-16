@@ -112,7 +112,7 @@ export function blendShape(
  */
 export function browOf(face: EyeFace): BrowFace {
   const { eye } = face;
-  const { at, ...rest } = face.brow ?? {};
+  const { at, ...rest } = face.brow || {};
   return {
     length: eye.rx * 2.4,
     angle: 0,

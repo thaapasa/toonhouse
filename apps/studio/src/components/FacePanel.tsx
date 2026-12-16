@@ -99,11 +99,13 @@ export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
         <div className="hint">{tr('faceExpressionHint')}</div>
       </section>
 
-      <section className="inspector-section">
-        <div className="section-title">{tr('faceBrow')}</div>
-        {fields.filter((f) => f.group === 'brow').map(row)}
-        <div className="hint">{tr('faceBrowHint')}</div>
-      </section>
+      {fields.some((f) => f.group === 'brow') && (
+        <section className="inspector-section">
+          <div className="section-title">{tr('faceBrow')}</div>
+          {fields.filter((f) => f.group === 'brow').map(row)}
+          <div className="hint">{tr('faceBrowHint')}</div>
+        </section>
+      )}
 
       {fields.some((f) => f.group === 'eye') && (
         <section className="inspector-section">
