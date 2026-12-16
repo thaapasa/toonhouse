@@ -228,16 +228,14 @@ function insidePolygon(p: Pt, poly: Pt[]) {
   return inside;
 }
 
-/** The characters whose eye and mouth the renderer draws whole. */
-const drawnFaces = CHARACTERS.flatMap(({ id, rig }) => {
-  if (rig.kind === 'prop') return [];
-  const eye = drawnEyeOf(rig.face);
-  return eye ? [[id, rig, eye] as const] : [];
-});
+/** The characters with the eye that the renderer draws for them. */
+const drawnFaces = CHARACTERS.flatMap(({ id, rig }) =>
+  rig.kind === 'prop' ? [] : [[id, rig, drawnEyeOf(rig.face)] as const],
+);
 
 describe.each(drawnFaces)('drawn face of %s', (_, rig, eye) => {
-  it('has the colors of its eye and no mouth patch', () => {
-    if (rig.kind !== 'bird') expect(rig.parts.mouthPatch).toBeUndefined();
+  // The rig files are JSON, so the types don't check them.
+  it('has the colors of its eye', () => {
     expect(rig.colors.eye).toBeDefined();
     expect(rig.colors.pupil).toBeDefined();
   });
@@ -265,7 +263,7 @@ describe.each(drawnFaces)('drawn face of %s', (_, rig, eye) => {
     // A line reaches half its width past its middle, in every direction.
     for (const line of eye.lines) {
       for (const p of pathPoints(line.d)) {
-        for (const q of around(p, line.width / 2 + margin)) {
+        for (const q of around(p, (line.width * eye.lineScale) / 2 + margin)) {
           expect(covered(q), `line at ${q.x} ${q.y}`).toBe(true);
         }
       }
@@ -280,8 +278,9 @@ describe.each(drawnFaces)('drawn face of %s', (_, rig, eye) => {
       [0, 1],
       [0, -1],
     ] as const) {
-      const x = eye.pupilAt.x + dx * eye.reach.x;
-      const y = eye.pupilAt.y + dy * eye.reach.y;
+      // In the pixels of the eye data, where the box of the eye is too.
+      const x = eye.pupilAt.x + eye.pupilOffset.x + dx * eye.reach.x;
+      const y = eye.pupilAt.y + eye.pupilOffset.y + dy * eye.reach.y;
       expect(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2).toBeLessThan(1);
     }
   });

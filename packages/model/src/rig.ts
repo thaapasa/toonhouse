@@ -102,7 +102,7 @@ export interface RolePattern {
 export type PatternKind = 'stars' | 'flowers';
 
 export type RigPartId =
-  'head' | 'mouthPatch' | 'torso' | 'hand' | 'handOpen' | 'foot' | 'staff';
+  'head' | 'torso' | 'hand' | 'handOpen' | 'foot' | 'staff';
 
 /**
  * A cutout character: traced pieces for the head, the torso, the hands and the
@@ -112,9 +112,7 @@ export type RigPartId =
  */
 export interface CutoutRig extends RigBase {
   kind: 'cutout';
-  parts: Record<Exclude<RigPartId, 'mouthPatch' | 'staff'>, RigPart> & {
-    /** Covers the mouth that the head was traced with. Drawn in head pixels. */
-    mouthPatch?: RigPart;
+  parts: Record<Exclude<RigPartId, 'staff'>, RigPart> & {
     /**
      * A staff held in the near hand. The pivot is the point on the staff
      * that sits in the fist.
@@ -165,10 +163,10 @@ export interface CutoutRig extends RigBase {
     line: string;
     /** The eyebrows, `line` if not set. */
     brow?: string;
-    /** The white of a drawn eye. */
-    eye?: string;
-    /** The pupil of a drawn eye. */
-    pupil?: string;
+    /** The white of the eye. */
+    eye: string;
+    /** The pupil of the eye. */
+    pupil: string;
     lid: string;
     mouth: string;
     tongue: string;
@@ -234,7 +232,7 @@ export interface StaffHold {
 
 /**
  * An eye that the renderer draws whole, in head pixels: the white, the pupil
- * and the lines of the eye. A head with a drawn eye has no eye in its SVG.
+ * and the lines of the eye. The head SVG has no eye of its own.
  */
 export interface DrawnEye {
   /** The whole eye as a closed path, in the `eye` color. The pupil is clipped to it. */
@@ -260,6 +258,25 @@ export interface DrawnEye {
    * set, a part of the size of the `eye` box.
    */
   reach?: Partial<Pt>;
+  /**
+   * Moves the whole eye on the face, in head pixels, with the box of the eye,
+   * `shutY` and `eyeClip`. No move if not set.
+   */
+  offset?: Partial<Pt>;
+  /**
+   * The size of the whole eye along x and along y, around the middle of the
+   * box of the eye, with the box, `shutY` and `eyeClip`. 1 if not set.
+   */
+  scale?: Partial<Pt>;
+  /** The size of the pupil around `pupilAt`. 1 if not set. */
+  pupilScale?: number;
+  /** A factor for the width of every line of the eye. 1 if not set. */
+  lineScale?: number;
+  /**
+   * Moves the pupil inside the eye at rest, in head pixels. The pupil stays
+   * clipped to the eye. No move if not set.
+   */
+  pupilOffset?: Partial<Pt>;
 }
 
 /** An eye with lids drawn in code, in head pixels. */
@@ -278,11 +295,10 @@ export interface EyeFace {
   /** Where the lids meet when the eye is closed. */
   shutY: number;
   /**
-   * The eye that the renderer draws, if the head has none of its own. On a
-   * cutout or a rabbit, it also means that the head has no mouth of its own,
-   * so the renderer always draws the mouth. See `drawnFace`.
+   * The eye that the renderer draws. The heads have no eyes of their own, and
+   * the heads of cutouts and rabbits have no mouths either.
    */
-  eyeDrawing?: DrawnEye;
+  eyeDrawing: DrawnEye;
   /**
    * The eyebrow, which the renderer draws above the eye. A field that is not
    * set gets a default from the size of the eye. `false` if the brows are a
@@ -375,8 +391,6 @@ export interface CutoutFace extends EyeFace {
      * set.
      */
     lineWidth?: { back?: number; front?: number };
-    /** The dimple at the back corner, as SVG path data. */
-    corner: string;
     tongue: {
       cx: number;
       cy: number;
@@ -444,10 +458,10 @@ export interface BirdRig extends RigBase {
     line: string;
     /** The eyebrows, `line` if not set. */
     brow?: string;
-    /** The white of a drawn eye. */
-    eye?: string;
-    /** The pupil of a drawn eye. */
-    pupil?: string;
+    /** The white of the eye. */
+    eye: string;
+    /** The pupil of the eye. */
+    pupil: string;
     beak: string;
     mouth: string;
   };
@@ -478,8 +492,7 @@ export interface BirdHead extends EyeFace {
   };
 }
 
-export type RabbitPartId =
-  'head' | 'mouthPatch' | 'ear' | 'body' | 'paw' | 'foot';
+export type RabbitPartId = 'head' | 'ear' | 'body' | 'paw' | 'foot';
 
 /**
  * A rabbit: traced pieces for the head, an ear, the body with the haunch and
@@ -492,14 +505,7 @@ export type RabbitPartId =
  */
 export interface RabbitRig extends RigBase {
   kind: 'rabbit';
-  parts: Record<Exclude<RabbitPartId, 'mouthPatch'>, RigPart> & {
-    /**
-     * Covers the smile that the head was traced with, so that the mouth drawn
-     * in code can smile and frown. Drawn in head pixels. Without it, the
-     * traced smile stays.
-     */
-    mouthPatch?: RigPart;
-  };
+  parts: Record<RabbitPartId, RigPart>;
   /**
    * Joints on the body, in body pixels. The body pivot is the hip, in the
    * middle of the haunch.
@@ -543,10 +549,10 @@ export interface RabbitRig extends RigBase {
     line: string;
     /** The eyebrows, `line` if not set. */
     brow?: string;
-    /** The white of a drawn eye. */
-    eye?: string;
-    /** The pupil of a drawn eye. */
-    pupil?: string;
+    /** The white of the eye. */
+    eye: string;
+    /** The pupil of the eye. */
+    pupil: string;
     mouth: string;
     tongue: string;
     teeth: string;
@@ -560,8 +566,8 @@ export interface RabbitRig extends RigBase {
 /** The parts of a rabbit's face that are drawn in code, in head pixels. */
 export interface RabbitHead extends EyeFace {
   /**
-   * The traced smile is the upper lip. An open mouth is the same curve closed
-   * by a lower curve that drops by up to `openDepth`.
+   * The upper lip is a smile line. An open mouth is the same curve closed by a
+   * lower curve that drops by up to `openDepth`.
    */
   mouth: {
     back: Pt;
@@ -569,8 +575,8 @@ export interface RabbitHead extends EyeFace {
     control: Pt;
     openDepth: number;
     /**
-     * How far the back corner moves up at `smile` 1, and down at -1, with a
-     * mouth patch. A quarter of the width of the mouth if not set.
+     * How far the back corner moves up at `smile` 1, and down at -1. A
+     * quarter of the width of the mouth if not set.
      */
     smile?: number;
     /** The two front teeth, as SVG path data, under the upper lip. */

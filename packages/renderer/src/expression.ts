@@ -7,6 +7,7 @@ import type {
   ExpressionShape,
   ExpressionWeights,
   EyeFace,
+  Matrix,
   Pt,
 } from '@toonhouse/model';
 import { EXPRESSION_KINDS } from '@toonhouse/model';
@@ -111,7 +112,7 @@ export function blendShape(
  * from the size of the eye.
  */
 export function browOf(face: EyeFace): BrowFace {
-  const { eye } = face;
+  const eye = eyeBoxOf(face);
   const { at, ...rest } = face.brow || {};
   return {
     length: eye.rx * 2.4,
@@ -125,30 +126,22 @@ export function browOf(face: EyeFace): BrowFace {
   };
 }
 
-/**
- * Whether the renderer draws the whole eye of the face, and the whole mouth
- * of a cutout or a rabbit. Such a head has no eye and no mouth in its SVG.
- * The heads that still have them are traced faces.
- */
-export function drawnFace(
-  face: EyeFace,
-): face is EyeFace & { eyeDrawing: DrawnEye } {
-  return face.eyeDrawing !== undefined;
-}
-
 /** A drawn eye with the defaults for the fields that the rig doesn't set. */
-export type FullDrawnEye = Required<Omit<DrawnEye, 'grow' | 'reach'>> & {
+export type FullDrawnEye = Required<
+  Omit<DrawnEye, 'grow' | 'reach' | 'offset' | 'scale' | 'pupilOffset'>
+> & {
   grow: Pt;
   reach: Pt;
+  offset: Pt;
+  scale: Pt;
+  pupilOffset: Pt;
 };
 
 /**
  * The drawn eye of a face, with defaults for the fields that the rig doesn't
- * set, or `undefined` if the head has an eye of its own. The pupil reaches a
- * third of the eye box by default.
+ * set. The pupil reaches a third of the eye box by default.
  */
-export function drawnEyeOf(face: EyeFace): FullDrawnEye | undefined {
-  if (!drawnFace(face)) return undefined;
+export function drawnEyeOf(face: EyeFace): FullDrawnEye {
   const d = face.eyeDrawing;
   const { eye } = face;
   return {
@@ -156,5 +149,28 @@ export function drawnEyeOf(face: EyeFace): FullDrawnEye | undefined {
     grow: { x: 0.1, y: 0.3, ...d.grow },
     pupilGrow: d.pupilGrow ?? 0.4,
     reach: { x: eye.rx / 3, y: eye.ry / 3, ...d.reach },
+    offset: { x: 0, y: 0, ...d.offset },
+    scale: { x: 1, y: 1, ...d.scale },
+    pupilScale: d.pupilScale ?? 1,
+    lineScale: d.lineScale ?? 1,
+    pupilOffset: { x: 0, y: 0, ...d.pupilOffset },
   };
+}
+
+/**
+ * Where the eye is on the face: the base move and size of the drawn eye, as a
+ * transform from the pixels of the eye data to head pixels. The eye, its lids
+ * and their clip all go through it, so they stay together.
+ */
+export function eyeBase(face: EyeFace): Matrix {
+  const { offset: o, scale: s } = drawnEyeOf(face);
+  const { cx, cy } = face.eye;
+  return [s.x, 0, 0, s.y, cx * (1 - s.x) + o.x, cy * (1 - s.y) + o.y];
+}
+
+/** The box of the eye in head pixels, after the base move and size of the eye. */
+export function eyeBoxOf(face: EyeFace): EyeFace['eye'] {
+  const { offset: o, scale: s } = drawnEyeOf(face);
+  const { cx, cy, rx, ry } = face.eye;
+  return { cx: cx + o.x, cy: cy + o.y, rx: rx * s.x, ry: ry * s.y };
 }

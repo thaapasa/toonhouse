@@ -13,7 +13,7 @@ import { fmt } from './drawKit.ts';
 import {
   browOf,
   drawnEyeOf,
-  drawnFace,
+  eyeBase,
   type FullDrawnEye,
 } from './expression.ts';
 import {
@@ -23,6 +23,7 @@ import {
   deg,
   hash,
   lerp,
+  multiply,
   rotate,
   smoothstep,
   sub,
@@ -113,6 +114,29 @@ export function upperLip(face: CutoutFace, state: MouthState = REST_MOUTH) {
 
 /** A mouth opens once its opening is over this, and is the lip line alone below it. */
 export const MOUTH_OPENS = 0.02;
+
+/**
+ * How far an expression can open the mouth, against a mouth that is fully
+ * open when talking. Past 1 it opens wider, such as for a scream.
+ */
+export const MAX_MOUTH_OPEN = 2;
+
+/**
+ * How much talking still opens a mouth that the expression has opened wide,
+ * so that the words show also in a scream.
+ */
+const WIDE_TALK = 0.35;
+
+/**
+ * How open the mouth is, from the opening of the expression and of the
+ * talking. The talking opens the mouth the rest of the way to fully open, and
+ * at least by `WIDE_TALK` more, so a wide mouth opens even wider with the
+ * words.
+ */
+export function mouthOpen(expression: number, talking: number) {
+  const e = clamp(expression, 0, MAX_MOUTH_OPEN);
+  return e + talking * Math.max(WIDE_TALK, 1 - e);
+}
 
 /**
  * How far the lower lip of an open mouth is below the upper one, at the
@@ -213,14 +237,19 @@ export function lashLine(
 }
 
 /**
+ * How far the lower lid reaches under the upper one, so that the white doesn't
+ * show through the seam of a shut eye.
+ */
+const LID_OVERLAP = 0.5;
+
+/**
  * Lids over the eye for a lid state, with the lash line along the upper lid.
- * An open eye has none. The lower lid reaches `overlap` above its edge.
+ * An open eye has none.
  */
 export function eyeLids(
   face: EyeFace,
   state: LidState,
   colors: { lid: string; line: string },
-  overlap = 0,
 ): DrawNode[] {
   if (state.upper <= 0.02 && state.lower <= 0.02 && Math.abs(state.tilt) < 0.02)
     return [];
@@ -243,9 +272,9 @@ export function eyeLids(
     {
       type: 'rect',
       x: left,
-      y: lower - overlap,
+      y: lower - LID_OVERLAP,
       width: right - left,
-      height: bottom - lower + overlap,
+      height: bottom - lower + LID_OVERLAP,
       fill: colors.lid,
     },
   ];
@@ -305,16 +334,18 @@ export function brow(
   ];
 }
 
-/** How far the lower lid of a drawn eye reaches under the upper one. */
-const LID_OVERLAP = 0.5;
-
 /** The smallest size of a drawn eye and of its pupil, against their size at rest. */
-const MIN_EYE_SCALE = 0.5;
-const MIN_PUPIL_SCALE = 0.3;
+const MIN_EYE_SCALE = 0.25;
+const MIN_PUPIL_SCALE = 0.15;
+/**
+ * How far the eye fields of an expression go each way. Past 1 they go further
+ * than the rig is tuned for, such as for bulging eyes.
+ */
+export const EYE_LIMIT = 2;
 
 /** How much a drawn eye grows along x and y for an expression. */
 export function eyeScale(eye: FullDrawnEye, shape: { eyeOpen: number }): Pt {
-  const open = clamp(shape.eyeOpen, -1, 1);
+  const open = clamp(shape.eyeOpen, -EYE_LIMIT, EYE_LIMIT);
   return {
     x: Math.max(MIN_EYE_SCALE, 1 + eye.grow.x * open),
     y: Math.max(MIN_EYE_SCALE, 1 + eye.grow.y * open),
@@ -329,53 +360,49 @@ export function pupilTransform(
   eye: FullDrawnEye,
   shape: { pupilSize: number; lookX: number; lookY: number },
 ): Matrix {
-  const s = Math.max(
-    MIN_PUPIL_SCALE,
-    1 + eye.pupilGrow * clamp(shape.pupilSize, -1, 1),
-  );
-  const dx = eye.reach.x * clamp(shape.lookX, -1, 1);
-  const dy = eye.reach.y * clamp(shape.lookY, -1, 1);
+  const s =
+    eye.pupilScale *
+    Math.max(
+      MIN_PUPIL_SCALE,
+      1 + eye.pupilGrow * clamp(shape.pupilSize, -EYE_LIMIT, EYE_LIMIT),
+    );
+  const dx =
+    eye.pupilOffset.x + eye.reach.x * clamp(shape.lookX, -EYE_LIMIT, EYE_LIMIT);
+  const dy =
+    eye.pupilOffset.y + eye.reach.y * clamp(shape.lookY, -EYE_LIMIT, EYE_LIMIT);
   const { x, y } = eye.pupilAt;
   return [s, 0, 0, s, x * (1 - s) + dx, y * (1 - s) + dy];
 }
 
 /**
- * The eye of a face for a blink and an expression. A traced eye gets only the
- * lids. A drawn eye is the white, the pupil clipped to the white, the lines
- * and then the lids, all scaled around the middle of the eye box. The lids
- * shut at `shutY` in the same pixels, so a blink closes the eye at any scale.
+ * The eye of a face for a blink and an expression: the white, the pupil
+ * clipped to the white, the lines and then the lids, all scaled around the
+ * middle of the eye box. The lids shut at `shutY` in the same pixels, so a
+ * blink closes the eye at any scale.
  */
 export function eyeNodes(
   face: EyeFace,
   blink: number,
   shape: ExpressionShape,
-  colors: { lid: string; line: string; eye?: string; pupil?: string },
+  colors: { lid: string; line: string; eye: string; pupil: string },
 ): DrawNode[] {
-  const eye = drawnFace(face) ? drawnEyeOf(face) : undefined;
-  // The lower lid of a drawn eye reaches a little under the upper one, so that
-  // the white doesn't show through the seam of a shut eye.
-  const lidNodes = eyeLids(
-    face,
-    lidState(blink, shape),
-    colors,
-    eye ? LID_OVERLAP : 0,
-  );
-  if (!eye) return lidNodes;
+  const eye = drawnEyeOf(face);
+  const lidNodes = eyeLids(face, lidState(blink, shape), colors);
   const scale = eyeScale(eye, shape);
   const { cx, cy } = face.eye;
   return [
     {
       type: 'group',
-      transform: [
+      transform: multiply(eyeBase(face), [
         scale.x,
         0,
         0,
         scale.y,
         cx * (1 - scale.x),
         cy * (1 - scale.y),
-      ],
+      ]),
       children: [
-        { type: 'path', d: eye.shape, fill: colors.eye ?? '#ffffff' },
+        { type: 'path', d: eye.shape, fill: colors.eye },
         {
           type: 'group',
           clip: { type: 'path', d: eye.shape },
@@ -387,7 +414,7 @@ export function eyeNodes(
                 {
                   type: 'path',
                   d: eye.pupil,
-                  fill: colors.pupil ?? colors.line,
+                  fill: colors.pupil,
                 },
               ],
             },
@@ -397,7 +424,7 @@ export function eyeNodes(
           type: 'path',
           d: l.d,
           stroke: colors.line,
-          strokeWidth: l.width,
+          strokeWidth: l.width * eye.lineScale,
           lineCap: 'round',
           lineJoin: 'round',
         })),

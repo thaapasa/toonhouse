@@ -56,6 +56,9 @@ asset files in the repo. See [Characters](characters.md).
 - [x] Developer can tune a drawn eye and mouth: how far the eye opens, the pupil
       size and how far it moves, and the corners, the bend and the line width of
       the mouth.
+- [x] Developer can move and size the eye of a character on its neutral face,
+      and size and move its pupil, with sliders on the Face tab. The lids move
+      with the eye.
 - [x] Developer can try the color presets of a character or a prop while a clip
       plays. The studio shows the character in them, but doesn't save the choice
       to the rig.

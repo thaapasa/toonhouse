@@ -20,13 +20,14 @@ import {
   placed,
   rigOutline,
 } from './drawKit.ts';
-import { blendShape, drawnFace } from './expression.ts';
+import { blendShape } from './expression.ts';
 import {
   brow,
   eyeNodes,
   lipPoints,
   lowerLip,
   MOUTH_OPENS,
+  mouthOpen,
   mouthShape,
   type MouthState,
   taperedCurve,
@@ -36,8 +37,6 @@ import {
 import { RESTING_FACE } from './faces.ts';
 import {
   add,
-  clamp,
-  clamp01,
   curveMiddle,
   deg,
   hoseControl,
@@ -294,21 +293,10 @@ export function drawCutout(
   };
 }
 
-/** A mouth that differs less than this from its rest shape counts as at rest. */
-const MOUTH_EPSILON = 0.01;
-
 /** The width of the lines of the mouth, if the rig doesn't set it. */
 const MOUTH_LINE = 5;
-/** The width of the dimple against the width of the lip line at the back corner. */
-const DIMPLE_LINE = 0.8;
 
-/**
- * The head and the face drawn on it, in head pixels: the eye, the brow and
- * the mouth. A drawn face always gets the mouth drawn in code. A traced face
- * shows the mouth of its head when it doesn't talk and the mouth is at rest,
- * and otherwise a mouth drawn in code over the patch that covers the traced
- * one.
- */
+/** The head and the face drawn on it, in head pixels: the eye, the brow and the mouth. */
 function headNodes(
   rig: CutoutRig,
   blink: number,
@@ -324,22 +312,11 @@ function headNodes(
     ...brow(f, shape, colors.brow ?? colors.line),
   ];
 
-  const exprOpen = clamp01(shape.open);
   const mouth: MouthState = {
-    open: exprOpen + face.open * (1 - exprOpen),
+    open: mouthOpen(shape.open, face.open),
     smile: shape.smile,
     width: shape.width,
   };
-  const atRest =
-    !face.talking &&
-    mouth.open < MOUTH_EPSILON &&
-    Math.abs(mouth.smile) < MOUTH_EPSILON &&
-    Math.abs(mouth.width) < MOUTH_EPSILON;
-  const drawn = drawnFace(f);
-  if (!drawn) {
-    if (atRest || !rig.parts.mouthPatch) return nodes;
-    nodes.push(part('mouthPatch', [1, 0, 0, 1, 0, 0]));
-  }
   nodes.push(...mouthNodes(f, mouth, colors));
   return nodes;
 }
@@ -402,26 +379,6 @@ function mouthNodes(
     }
   } else {
     nodes.push({ type: 'path', d: shapeD, ...line, strokeWidth: MOUTH_LINE });
-  }
-  // The dimple follows the back corner. It deepens with the smile, so that
-  // the mouth at rest has none, and turns over in a frown.
-  const { shift } = lipPoints(f.mouth, mouth);
-  const flip = clamp(mouth.smile, -1, 1);
-  const pivotY = f.mouth.back.y;
-  // A flat dimple would show as a hairline, since the scale thins the stroke.
-  if (Math.abs(flip) > 0.1) {
-    nodes.push({
-      type: 'group',
-      transform: [1, 0, 0, flip, shift.x, pivotY * (1 - flip) + shift.y],
-      children: [
-        {
-          type: 'path',
-          d: f.mouth.corner,
-          ...line,
-          strokeWidth: DIMPLE_LINE * (f.mouth.lineWidth?.back ?? MOUTH_LINE),
-        },
-      ],
-    });
   }
   return nodes;
 }

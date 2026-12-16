@@ -56,7 +56,7 @@
   },
   "colors": {
     "eye": "#fffffe",
-    "pupil": "#452332",
+    "pupil": "#000000",
     "outline": "#452332",
     "skin": "#f8bd93",
     "line": "#452332",
@@ -115,7 +115,6 @@
         "y": 280
       },
       "openDepth": 26,
-      "corner": "M247 284Q244 285 243 288",
       "tongue": {
         "cx": 256,
         "cy": 288,
@@ -207,8 +206,8 @@
     {
       "id": "eyes",
       "presets": [
+        { "id": "black", "colors": { "pupil": "#000000" } },
         { "id": "plum", "colors": { "pupil": "#452332" } },
-        { "id": "black", "colors": { "pupil": "#0a0704" } },
         { "id": "brown", "colors": { "pupil": "#5a3418" } },
         { "id": "blue", "colors": { "pupil": "#2a6fd0" } },
         { "id": "green", "colors": { "pupil": "#2f8a3a" } },

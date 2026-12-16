@@ -260,6 +260,9 @@ export const fi: Texts = {
   faceBrow: 'Kulmakarva',
   faceBrowHint:
     'Kulmakarva, jonka piirtäjä piirtää silmän yläpuolelle, pään pikseleinä. Nosto ja kallistus kertovat, kuinka paljon se liikkuu arvolla 1.',
+  faceEyeBase: 'Silmän perusasento',
+  faceEyeBaseHint:
+    'Missä silmä on kasvoilla ja kuinka suuri se on, luomineen. Pupillin koko ja siirto ovat neutraaleille kasvoille, ja ilmeet muuttavat niitä siitä.',
   faceEye: 'Silmä',
   faceEyeHint:
     'Kuinka paljon silmä ja pupilli kasvavat arvolla 1 kokoonsa nähden, kuinka kauas pupilli liikkuu arvolla 1 ja pupillin keskikohta pään pikseleinä.',
@@ -303,6 +306,14 @@ export const fi: Texts = {
   'mouth.control.x': 'Kaari, x',
   'mouth.control.y': 'Kaari, y',
   'mouth.openDepth': 'Alahuulen lasku',
+  'eyeBase.offset.x': 'Siirto, x',
+  'eyeBase.offset.y': 'Siirto, y',
+  'eyeBase.scale.x': 'Leveys',
+  'eyeBase.scale.y': 'Korkeus',
+  'eyeBase.pupilScale': 'Pupillin koko',
+  'eyeBase.lineScale': 'Ääriviivan leveys',
+  'eyeBase.pupilOffset.x': 'Pupillin siirto, x',
+  'eyeBase.pupilOffset.y': 'Pupillin siirto, y',
   'eye.grow.x': 'Leveyden kasvu',
   'eye.grow.y': 'Korkeuden kasvu',
   'eye.pupilGrow': 'Pupillin kasvu',

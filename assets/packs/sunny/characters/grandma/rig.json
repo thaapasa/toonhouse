@@ -53,7 +53,7 @@
   },
   "colors": {
     "eye": "#f3f3f3",
-    "pupil": "#533121",
+    "pupil": "#000000",
     "outline": "#533121",
     "skin": "#fbc08c",
     "line": "#533121",
@@ -91,7 +91,6 @@
       "control": { "x": 266, "y": 263.5 },
       "lineWidth": { "back": 5.5, "front": 4.5 },
       "openDepth": 36,
-      "corner": "M259.5 254.5Q256.5 253.5 255.5 250.5",
       "tongue": {
         "cx": 269,
         "cy": 265.5,
@@ -160,8 +159,8 @@
     {
       "id": "eyes",
       "presets": [
+        { "id": "black", "colors": { "pupil": "#000000" } },
         { "id": "dark-brown", "colors": { "pupil": "#533121" } },
-        { "id": "black", "colors": { "pupil": "#0a0704" } },
         { "id": "brown", "colors": { "pupil": "#5a3418" } },
         { "id": "blue", "colors": { "pupil": "#2a6fd0" } },
         { "id": "green", "colors": { "pupil": "#2f8a3a" } },

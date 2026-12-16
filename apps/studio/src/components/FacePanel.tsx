@@ -1,4 +1,8 @@
-import { EXPRESSION_KINDS, type Rig } from '@toonhouse/model';
+import {
+  EXPRESSION_KINDS,
+  MAX_EXPRESSION_STRENGTH,
+  type Rig,
+} from '@toonhouse/model';
 
 import { expressionFields, faceFields } from '../faceTuning.ts';
 import { useI18n } from '../i18n/index.tsx';
@@ -50,7 +54,7 @@ export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
             type="range"
             aria-label={tr('faceStrength')}
             min={0}
-            max={100}
+            max={MAX_EXPRESSION_STRENGTH * 100}
             step={5}
             value={preview.strength}
             disabled={preview.kind === 'neutral'}
@@ -63,7 +67,7 @@ export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
             className="tune-number"
             type="number"
             min={0}
-            max={100}
+            max={MAX_EXPRESSION_STRENGTH * 100}
             step={5}
             value={preview.strength}
             disabled={preview.kind === 'neutral'}
@@ -72,7 +76,10 @@ export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
               if (e.target.value !== '' && Number.isFinite(v)) {
                 onPreview({
                   ...preview,
-                  strength: Math.min(100, Math.max(0, v)),
+                  strength: Math.min(
+                    MAX_EXPRESSION_STRENGTH * 100,
+                    Math.max(0, v),
+                  ),
                 });
               }
             }}
@@ -106,6 +113,12 @@ export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
           <div className="hint">{tr('faceBrowHint')}</div>
         </section>
       )}
+
+      <section className="inspector-section">
+        <div className="section-title">{tr('faceEyeBase')}</div>
+        {fields.filter((f) => f.group === 'eyeBase').map(row)}
+        <div className="hint">{tr('faceEyeBaseHint')}</div>
+      </section>
 
       {fields.some((f) => f.group === 'eye') && (
         <section className="inspector-section">

@@ -151,9 +151,15 @@ export interface Expression {
   /** When the face starts to change, in seconds from the start of the scene. */
   t: number;
   kind: ExpressionKind;
-  /** How strong the expression is, from 0 to 1, 1 if not set. */
+  /**
+   * How strong the expression is, from 0 to `MAX_EXPRESSION_STRENGTH`, 1 if
+   * not set. Past 1 the face goes further than the character is tuned for.
+   */
   strength?: number;
 }
+
+/** The largest strength of an expression: 2, which the UI shows as 200 %. */
+export const MAX_EXPRESSION_STRENGTH = 2;
 
 /**
  * A time when an actor talks, apart from its actions. The mouth moves as if

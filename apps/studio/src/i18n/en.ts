@@ -259,6 +259,9 @@ export const en = {
   faceBrow: 'Eyebrow',
   faceBrowHint:
     'The brow that the renderer draws above the eye, in head pixels. The raise and the tilt are how far it moves at 1.',
+  faceEyeBase: 'Eye base',
+  faceEyeBaseHint:
+    'Where the eye sits on the face and how large it is, with its lids. The pupil size and move are for the neutral face, and the expressions change them from there.',
   faceEye: 'Eye',
   faceEyeHint:
     'How much the eye and the pupil grow at 1, against their size, how far the pupil moves at 1, and the middle of the pupil, in head pixels.',
@@ -302,6 +305,14 @@ export const en = {
   'mouth.control.x': 'Bend, x',
   'mouth.control.y': 'Bend, y',
   'mouth.openDepth': 'Lower lip drop',
+  'eyeBase.offset.x': 'Move, x',
+  'eyeBase.offset.y': 'Move, y',
+  'eyeBase.scale.x': 'Width',
+  'eyeBase.scale.y': 'Height',
+  'eyeBase.pupilScale': 'Pupil size',
+  'eyeBase.lineScale': 'Outline width',
+  'eyeBase.pupilOffset.x': 'Pupil move, x',
+  'eyeBase.pupilOffset.y': 'Pupil move, y',
   'eye.grow.x': 'Width growth',
   'eye.grow.y': 'Height growth',
   'eye.pupilGrow': 'Pupil growth',
