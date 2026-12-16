@@ -269,6 +269,18 @@ export function BubbleSection(props: Props) {
           edit((b) => setOptional(b, 'pop', on ? undefined : false))
         }
       />
+      {bubble.actorId !== undefined && (
+        <>
+          <Toggle
+            label="bubble.talk"
+            on={bubble.talk !== false}
+            onChange={(on) =>
+              edit((b) => setOptional(b, 'talk', on ? undefined : false))
+            }
+          />
+          <p className="muted small">{tr('bubble.talkHint')}</p>
+        </>
+      )}
 
       <h4>{tr('bubble.textTitle')}</h4>
       <div className="pane-row">

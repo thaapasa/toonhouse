@@ -1,6 +1,6 @@
 // The standing pose of a bird and the pieces of motion that its clips share.
 // All values are in sheet pixels, for the proportions of the hen.
-import type { BirdFace, BirdPose, Pt } from '@toonhouse/model';
+import type { BirdPose, Pt } from '@toonhouse/model';
 
 import { deg, smoothstep } from '../../math.ts';
 
@@ -35,10 +35,9 @@ export function standing(lift = 0): BirdPose {
     footFar: { ...STAND_FAR },
     footNearAngle: 0,
     footFarAngle: 0,
+    beakOpen: 0,
   };
 }
-
-export const quietFace = (blink: number): BirdFace => ({ open: 0, blink });
 
 export interface HeadKey {
   /** When the head starts moving to this pose. */

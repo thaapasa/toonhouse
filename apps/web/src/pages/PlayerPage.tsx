@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 
-import { ApiError, cartoonQuery, contentQuery } from '../api.ts';
+import { ApiError, cartoonQuery, contentQuery, isBroken } from '../api.ts';
 import { MessagePage } from '../components/MessagePage.tsx';
 import { cartoonFiles } from '../library/index.ts';
 import { useSources } from '../library/sources.ts';
@@ -26,6 +26,8 @@ export function PlayerPage() {
     (q) => q.error instanceof ApiError && q.error.status === 404,
   );
   if (notFound) return <NotFoundPage />;
+  if (cartoon.data?.broken || isBroken(content.error))
+    return <MessagePage text="cartoonBroken" />;
   if (cartoon.isError || content.isError)
     return <MessagePage text="loadError" />;
   if (cartoon.isPending || content.isPending || !loaded)

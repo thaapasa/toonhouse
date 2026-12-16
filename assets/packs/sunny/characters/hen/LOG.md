@@ -102,3 +102,22 @@ The pivots come from the alpha masks, read row by row:
 I rendered frames of each clip to SVG and checked them in Chromium: the walk
 every 0.05 s, the peck at its lowest point, the flap in the air and the beak at
 3×. Then I played each clip in the studio.
+
+## Face
+
+The hen had no brow. The brow drawn in code sits between the eye ring and the
+edge of the head. Her beak can't smile, so her brow and her lids show the
+expressions. The face data is a first round, to be tuned in the Face tab of the
+studio.
+
+## Drawn eye
+
+The white, the pupil and the outline of the eye were removed from `head.svg`,
+and a head path after the main one closes the hole that they left. The beak
+stays traced. A script fitted `face.eyeDrawing` to the traced eye: the white is
+a smooth closed curve inside the old outline, the pupil is an ellipse of the
+same size and slant as the traced one, and the lines are a full outline as wide
+as the traced one. The box of the eye, `face.eye`, was fitted around the new
+eye, and the brow fields that came from the old box are written out in
+`face.brow`, so that the brow stays where it was. The lids are clipped to the
+outer edge of the eye with `face.eyeClip`.

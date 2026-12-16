@@ -1,6 +1,7 @@
 import { serve } from '@hono/node-server';
 
 import { app } from './app.ts';
+import { upgradeCartoons } from './cartoons/upgrade.ts';
 import { port } from './config.ts';
 import { sql } from './db.ts';
 import { migrate } from './migrate.ts';
@@ -9,6 +10,7 @@ import { migrate } from './migrate.ts';
 const stopTimeoutMs = 5000;
 
 await migrate();
+await upgradeCartoons();
 
 const server = serve({ fetch: app.fetch, port }, (info) => {
   console.log(`Listening on http://localhost:${info.port}`);

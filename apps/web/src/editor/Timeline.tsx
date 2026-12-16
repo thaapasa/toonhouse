@@ -1,8 +1,8 @@
 // The timeline of a scene: a row for the camera, one for the time of day, one
 // for the weather and one for each actor, with the actions as blocks from
-// their start until the next action. An actor with speech bubbles has a bubble
-// lane under its row, and the free bubbles have a row of their own at the
-// end. Tap or drag the ruler to move the playhead, and tap a row to move it
+// their start until the next action. An actor with talk spans or expressions
+// has a face lane under its row, and an actor with speech bubbles a bubble
+// lane under that. The free bubbles have a row of their own at the end. Tap or drag the ruler to move the playhead, and tap a row to move it
 // there. Tap an action to select it, and drag it to move it. The time marks on
 // each row move the playhead and change where actions start and the scene
 // ends.
@@ -33,6 +33,7 @@ import {
   ChevronDownIcon,
   CloudIcon,
   DeleteIcon,
+  ExpressionIcon,
   PauseIcon,
   PlayIcon,
   PlusIcon,
@@ -51,6 +52,8 @@ import { BUBBLE_LINE, BubbleLane, bubbleLines } from './BubbleLane.tsx';
 import type { CameraDrag } from './cameraEdit.ts';
 import { CameraLane } from './CameraLane.tsx';
 import { ChangeLane } from './ChangeLane.tsx';
+import type { FaceSelection } from './faceEdit.ts';
+import { FACE_LINE, FaceLane, faceLines } from './FaceLane.tsx';
 import type { EditRun } from './history.ts';
 import { useNames } from './names.ts';
 import { changesOf, type SkyRow } from './skyEdit.ts';
@@ -117,6 +120,18 @@ interface Props {
   /** Moves a bubble to start at `t`, and keeps its length. */
   onMoveBubble(id: string, t: number, run: EditRun): void;
   onBubbleLength(id: string, length: number, run: EditRun): void;
+  /** The selected talk span or expression, if any. */
+  face: FaceSelection | null;
+  /** Selects a talk span or an expression, and moves the playhead to `t`. */
+  onSelectFace(selection: FaceSelection, t: number): void;
+  onTalkDrag(
+    actorId: string,
+    id: string,
+    part: BlockDrag,
+    t: number,
+    run: EditRun,
+  ): void;
+  onExpressionDrag(actorId: string, id: string, t: number, run: EditRun): void;
   /** Takes away the step of a drag that a pinch cancelled. */
   onRevert(run: EditRun): void;
   cameraSelected: boolean;
@@ -257,6 +272,48 @@ export function Timeline(props: Props) {
         ? b.actorId === undefined || !actorIds.has(b.actorId)
         : b.actorId === actorId,
     );
+  /** The face lane of an actor, if it has talk spans or expressions. */
+  const faceTrack = (actor: CastScene['actors'][number]) => {
+    const talks = actor.talks ?? [];
+    const expressions = actor.expressions ?? [];
+    const lines = faceLines(talks, expressions);
+    if (lines === 0) return null;
+    return (
+      <div key={`face-${actor.id}`} className="track bubble-track">
+        <div className="track-label">
+          <ExpressionIcon kind="happy" size={16} />
+        </div>
+        <div
+          className="lane bubble-lane"
+          style={{ width, height: lines * FACE_LINE }}
+          onClick={(e) => props.onSeek(timeAt(e, e.currentTarget))}
+        >
+          <FaceLane
+            actorId={actor.id}
+            talks={talks}
+            expressions={expressions}
+            pps={pps}
+            fps={props.fps}
+            selected={props.face}
+            onSelect={props.onSelectFace}
+            onSeek={props.onSeek}
+            onTalkDrag={(id, part, at, run) => {
+              dragMove(run);
+              props.onTalkDrag(actor.id, id, part, at, run);
+            }}
+            onExpressionDrag={(id, at, run) => {
+              dragMove(run);
+              props.onExpressionDrag(actor.id, id, at, run);
+            }}
+            onDragDone={unfreeze}
+            pinches={pinches}
+            onCancel={revert}
+          />
+        </div>
+      </div>
+    );
+  };
+
   /** The lane of the bubbles of an actor, or of the free bubbles. */
   const bubbleTrack = (
     list: readonly Bubble[],
@@ -568,6 +625,7 @@ export function Timeline(props: Props) {
                   />
                 </div>
               </div>,
+              faceTrack(scene.actors.find((a) => a.id === row.actorId)!),
               bubbleTrack(
                 bubblesOf(row.actorId),
                 `bubbles-${row.actorId}`,

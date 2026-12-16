@@ -33,6 +33,8 @@ const rig: CutoutRig = {
     skin: '#fbc688',
     line: '#44260c',
     lid: '#fbc688',
+    eye: '#ffffff',
+    pupil: '#0a0704',
     mouth: '#5a1414',
     tongue: '#e74f5a',
   },
@@ -88,5 +90,11 @@ describe('color presets', () => {
     expect(colorRig(trousers, { trousers: '#333' }).limbs.legColor).toBe(
       '#333',
     );
+  });
+
+  it('colors the white and the pupil of the eye from their roles', () => {
+    const colored = colorRig(rig, { eye: '#f7f7f5', pupil: '#2a6fd0' });
+    expect(colored.colors.eye).toBe('#f7f7f5');
+    expect(colored.colors.pupil).toBe('#2a6fd0');
   });
 });

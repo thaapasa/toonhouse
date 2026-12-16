@@ -73,6 +73,30 @@ export type {
   VerticalGradient,
 } from './draw.ts';
 export { drawRig, partBounds } from './draw.ts';
+export type { FullDrawnEye } from './expression.ts';
+export {
+  blendShape,
+  browOf,
+  DEFAULT_EXPRESSIONS,
+  drawnEyeOf,
+  expressionShape,
+  eyeBase,
+  eyeBoxOf,
+  NO_CHANGE,
+} from './expression.ts';
+export { MAX_MOUTH_OPEN } from './face.ts';
+export type { Interval } from './faces.ts';
+export {
+  EXPRESSION_BLEND,
+  expressionAt,
+  faceAt,
+  RESTING_FACE,
+  sortedExpressions,
+  strengthOf,
+  talkAt,
+  talkIntervals,
+  talkPhase,
+} from './faces.ts';
 export type { Library, PlacedActor, SceneFrame } from './frame.ts';
 export { actorKind, sceneFrame } from './frame.ts';
 export { clamp } from './math.ts';

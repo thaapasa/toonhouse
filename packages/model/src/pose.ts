@@ -1,3 +1,4 @@
+import type { ExpressionKind } from './cartoon.ts';
 import type { Pt } from './geometry.ts';
 
 /**
@@ -32,18 +33,27 @@ export interface Pose {
   footFarFollow: number;
 }
 
-/** The expression at one moment. */
+/**
+ * How much of each expression a face shows, from 0 to 1. The weights add up
+ * to 1, and a face at rest is `{ neutral: 1 }`. While one expression changes
+ * into the next, the face shows some of both.
+ */
+export type ExpressionWeights = Partial<Record<ExpressionKind, number>>;
+
+/**
+ * The face of a character at one moment, apart from the blinks, which come
+ * from the clip. The renderer builds it from the talk spans, the attached
+ * bubbles and the expressions of the actor.
+ */
 export interface Face {
   /**
-   * Draw the mouth that moves, over the mouth patch, for the time that the
-   * character speaks, also when the mouth is closed between words. Otherwise
-   * the face shows the mouth that the head was traced with.
+   * Whether the character talks. It is true for the whole time of the
+   * talking, also while the mouth is closed between words.
    */
   talking: boolean;
-  /** While talking, 0 is a closed smile and 1 a wide open mouth. */
+  /** 0 is a closed mouth and 1 a wide open one, from the talking. */
   open: number;
-  /** 0 is an open eye, 1 a closed one. */
-  blink: number;
+  expression: ExpressionWeights;
 }
 
 /**
@@ -73,14 +83,11 @@ export interface BirdPose {
   footFar: Pt;
   footNearAngle: number;
   footFarAngle: number;
-}
-
-/** The expression of a bird at one moment. */
-export interface BirdFace {
-  /** 0 is a closed beak, 1 a wide open one. */
-  open: number;
-  /** 0 is an open eye, 1 a closed one. */
-  blink: number;
+  /**
+   * How far the clip opens the beak, from 0 for closed to 1 for wide open,
+   * such as for a squawk. The talking can open it more.
+   */
+  beakOpen: number;
 }
 
 /**
@@ -106,14 +113,6 @@ export interface RabbitPose {
   footFarAngle: number;
 }
 
-/** The expression of a rabbit at one moment. */
-export interface RabbitFace {
-  /** 0 is a closed smile, 1 a wide open mouth. */
-  open: number;
-  /** 0 is an open eye, 1 a closed one. */
-  blink: number;
-}
-
 interface FrameBase {
   /**
    * How far the character has moved forward since the start of the clip, in
@@ -122,25 +121,28 @@ interface FrameBase {
   travel: number;
 }
 
+/** A frame of a character. The talking and the expression come from the scene. */
+interface CharacterFrameBase extends FrameBase {
+  /** 0 is an open eye, 1 a closed one. */
+  blink: number;
+}
+
 /** What a clip of a cutout character gives for one moment. */
-export interface CutoutFrame extends FrameBase {
+export interface CutoutFrame extends CharacterFrameBase {
   kind: 'cutout';
   pose: Pose;
-  face: Face;
 }
 
 /** What a clip of a bird gives for one moment. */
-export interface BirdFrame extends FrameBase {
+export interface BirdFrame extends CharacterFrameBase {
   kind: 'bird';
   pose: BirdPose;
-  face: BirdFace;
 }
 
 /** What a clip of a rabbit gives for one moment. */
-export interface RabbitFrame extends FrameBase {
+export interface RabbitFrame extends CharacterFrameBase {
   kind: 'rabbit';
   pose: RabbitPose;
-  face: RabbitFace;
 }
 
 /**
@@ -172,7 +174,6 @@ export const CLIP_IDS = [
   'idle',
   'walk',
   'wave',
-  'talk',
   'peck',
   'flap',
   'hop',

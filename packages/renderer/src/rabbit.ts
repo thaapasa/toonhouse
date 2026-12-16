@@ -1,5 +1,6 @@
 // Turns a rabbit rig and a clip frame into a list of things to draw.
 import type {
+  Face,
   Matrix,
   Pt,
   RabbitFrame,
@@ -19,7 +20,16 @@ import {
   placed,
   rigOutline,
 } from './drawKit.ts';
-import { eyeLids } from './face.ts';
+import { blendShape } from './expression.ts';
+import {
+  brow,
+  eyeNodes,
+  lipPoints,
+  MOUTH_OPENS,
+  mouthDrop,
+  mouthOpen,
+} from './face.ts';
+import { RESTING_FACE } from './faces.ts';
 import {
   add,
   curveMiddle,
@@ -50,15 +60,15 @@ export function clearOfGround(rig: RabbitRig, pose: RabbitPose): RabbitPose {
 export function drawRabbit(
   rig: RabbitRig,
   frame: RabbitFrame,
-  { facing }: DrawOptions,
+  { facing, face = RESTING_FACE }: DrawOptions,
 ): RigDrawing {
   const pose = clearOfGround(rig, frame.pose);
   const { parts, colors, legs, scales } = rig;
   const ow = rig.outlineWidth;
   const part = (id: RabbitPartId, transform: Matrix, layer?: string) =>
-    partNode(id, parts[id], transform, layer);
+    partNode(id, parts[id]!, transform, layer);
   const piece = (id: RabbitPartId, transform: Matrix) =>
-    partSlot(id, parts[id], transform);
+    partSlot(id, parts[id]!, transform);
   /** A thick line with an outline, in the color of the fur. */
   const tube = (d: string, width: number) =>
     outlinedStroke(
@@ -157,7 +167,7 @@ export function drawRabbit(
         transform: headTransform,
         children:
           layer === undefined
-            ? headNodes(rig, frame.face, part)
+            ? headNodes(rig, frame.blink, face, part)
             : [part('head', [1, 0, 0, 1, 0, 0], layer)],
       },
     ]),
@@ -201,56 +211,68 @@ export function drawRabbit(
 }
 
 /**
- * The head with the face drawn on it, in head pixels: lids for blinking, and
- * an open mouth with the front teeth under the traced smile.
+ * The head with the face drawn on it, in head pixels: the eye, the brow, and
+ * the smile, which opens into a mouth with the front teeth under the upper
+ * lip.
  */
 function headNodes(
   rig: RabbitRig,
-  face: RabbitFrame['face'],
+  blink: number,
+  face: Face,
   part: (id: RabbitPartId, transform: Matrix) => DrawNode,
 ): DrawNode[] {
   const f = rig.face;
   const { colors } = rig;
+  const shape = blendShape(f, face.expression);
   const nodes: DrawNode[] = [
     part('head', [1, 0, 0, 1, 0, 0]),
-    ...eyeLids(f, face.blink, { lid: colors.fur, line: colors.line }),
+    ...eyeNodes(f, blink, shape, { ...colors, lid: colors.fur }),
+    ...brow(f, shape, colors.brow ?? colors.line),
   ];
-  if (face.open > 0.02) {
-    const { back, front, control, openDepth, teeth } = f.mouth;
-    const drop = 4 + face.open * openDepth;
-    const upper = curve(back, control, front);
-    const shape = `${upper}Q${fmt(control.x + 4)} ${fmt(control.y + drop)} ${fmt(back.x)} ${fmt(back.y)}Z`;
-    const stroke = {
-      stroke: colors.line,
-      strokeWidth: rig.outlineWidth,
-      lineCap: 'round',
-      lineJoin: 'round',
-    } as const;
-    nodes.push(
-      { type: 'path', d: shape, fill: colors.mouth },
-      {
-        type: 'group',
-        clip: { type: 'path', d: shape },
-        children: [
-          {
-            type: 'ellipse',
-            cx: control.x + 2,
-            cy: control.y + drop * 0.55,
-            rx: 16,
-            ry: 4 + drop * 0.3,
-            fill: colors.tongue,
-          },
-          {
-            type: 'path',
-            d: teeth,
-            fill: colors.teeth,
-            ...stroke,
-            strokeWidth: 2.5,
-          },
-        ],
-      },
-      { type: 'path', d: shape, ...stroke },
-    );
+  const state = {
+    open: mouthOpen(shape.open, face.open),
+    smile: shape.smile,
+    width: shape.width,
+  };
+  const open = state.open > MOUTH_OPENS;
+  const { back, front, control } = lipPoints(f.mouth, state);
+  const upper = curve(back, control, front);
+  const stroke = {
+    stroke: colors.line,
+    strokeWidth: rig.outlineWidth,
+    lineCap: 'round',
+    lineJoin: 'round',
+  } as const;
+  if (!open) {
+    nodes.push({ type: 'path', d: upper, ...stroke });
+    return nodes;
   }
+  const drop = mouthDrop(4, state.open, f.mouth.openDepth);
+  const shapeD = `${upper}Q${fmt(control.x + 4)} ${fmt(control.y + drop)} ${fmt(back.x)} ${fmt(back.y)}Z`;
+  nodes.push(
+    { type: 'path', d: shapeD, fill: colors.mouth },
+    {
+      type: 'group',
+      clip: { type: 'path', d: shapeD },
+      children: [
+        {
+          type: 'ellipse',
+          cx: control.x + 2,
+          cy: control.y + drop * 0.55,
+          rx: 16,
+          ry: 4 + drop * 0.3,
+          fill: colors.tongue,
+        },
+        {
+          type: 'path',
+          d: f.mouth.teeth,
+          fill: colors.teeth,
+          ...stroke,
+          strokeWidth: 2.5,
+        },
+      ],
+    },
+    { type: 'path', d: shapeD, ...stroke },
+  );
   return nodes;
 }

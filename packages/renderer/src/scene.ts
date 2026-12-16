@@ -12,6 +12,7 @@ import type {
   Pt,
   Scene,
 } from '@toonhouse/model';
+import { MIN_SCENE_LENGTH, SCENE_TAIL } from '@toonhouse/model';
 
 import { actorScaleAt, minScaleY } from './background.ts';
 import { bubbleEnd } from './bubbles/bubble.ts';
@@ -22,10 +23,6 @@ import { changeEnd } from './sky.ts';
 
 /** The frames a second that the editor, the player and export step by. */
 export const FPS = 30;
-/** A scene is at least this long, in seconds. */
-export const MIN_SCENE_LENGTH = 10;
-/** The time after the last action of a scene, in seconds. */
-const SCENE_TAIL = 4;
 
 /** Whether an action with the clip walks along a path. */
 export const isMoving = (kind: ClipKind, id: ClipId) =>
@@ -345,7 +342,11 @@ export function actorEnd(
  */
 export function minSceneLength(scene: Scene): number {
   const starts = [
-    ...scene.actors.flatMap((a) => a.actions),
+    ...scene.actors.flatMap((a) => [
+      ...a.actions,
+      ...(a.talks ?? []),
+      ...(a.expressions ?? []),
+    ]),
     ...(scene.bubbles ?? []),
     ...(scene.camera?.entries ?? []),
     ...(scene.sky?.changes ?? []),
@@ -356,9 +357,14 @@ export function minSceneLength(scene: Scene): number {
 
 /**
  * The length of a scene in seconds. It is the length that the user has set,
- * or else a few seconds after the last action or bubble ends, in whole
- * seconds, and at
- * least `MIN_SCENE_LENGTH`. `kindOf` gives the rig kind of an actor.
+ * or else a few seconds after the last action, bubble or expression starts
+ * or ends, in whole seconds, and at least `MIN_SCENE_LENGTH`. `kindOf` gives
+ * the rig kind of an actor.
+ *
+ * The scene also lasts until the last talk span ends, but without the extra
+ * seconds after it. A `talk` action of version 1 talked until the scene
+ * ended, and its talk span ends where that scene ended. With extra seconds
+ * after the span, the upgraded scene would get longer.
  */
 export function sceneLength(
   scene: CastScene,
@@ -380,5 +386,15 @@ export function sceneLength(
       if (kind) end = Math.max(end, actorEnd(actor, kind, bg));
     }
   }
-  return Math.max(MIN_SCENE_LENGTH, Math.ceil(end + SCENE_TAIL));
+  for (const actor of scene.actors) {
+    for (const e of actor.expressions ?? []) end = Math.max(end, e.t);
+  }
+  const talkEnd = Math.max(
+    0,
+    ...scene.actors.flatMap((a) => (a.talks ?? []).map((s) => s.t + s.length)),
+  );
+  return Math.max(
+    MIN_SCENE_LENGTH,
+    Math.ceil(Math.max(end + SCENE_TAIL, talkEnd)),
+  );
 }

@@ -84,13 +84,11 @@ export const flap: Clip<BirdFrame> = {
     const squawk =
       smoothstep(TAKE_OFF, TAKE_OFF + 0.1, t) *
       (1 - smoothstep(LAND - 0.1, LAND, t));
+    pose.beakOpen = clamp01(squawk * (0.55 + 0.45 * talking(t)));
     return {
       kind: 'bird',
       pose,
-      face: {
-        open: clamp01(squawk * (0.55 + 0.45 * talking(t))),
-        blink: blinkAt(t, BLINKS),
-      },
+      blink: blinkAt(t, BLINKS),
       travel: 0,
     };
   },

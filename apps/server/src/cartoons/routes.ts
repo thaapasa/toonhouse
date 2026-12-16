@@ -32,6 +32,10 @@ const IdParam = z.object({ id: z.uuid() });
 // can't watch, so that the user doesn't learn that it exists.
 const notFound = (c: Context) => c.json({ error: 'Not found' }, 404);
 
+// The server couldn't upgrade the content to the latest format at startup.
+const broken = (c: Context) =>
+  c.json({ error: 'The cartoon is broken', reason: 'broken' }, 409);
+
 /**
  * Tells why an owner-only change to a cartoon matched nothing: the cartoon is
  * not there for the user, or the user can watch it but is not the owner.
@@ -125,6 +129,7 @@ export const cartoonRoutes = new Hono<AuthEnv>()
         c.req.valid('param').id,
         c.var.user?.id ?? null,
       );
+      if (content === 'broken') return broken(c);
       return content ? c.json(content) : notFound(c);
     },
   )
@@ -156,6 +161,7 @@ export const cartoonRoutes = new Hono<AuthEnv>()
         content: content.data,
       });
       if (revision === null) return refuse(c, id, userId);
+      if (revision === 'broken') return broken(c);
       if (revision === 'conflict') {
         return c.json(
           { error: 'The content has a newer revision', reason: 'revision' },

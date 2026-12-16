@@ -1,18 +1,26 @@
 // The toolbar of the selected actor: a button for each of its clips, which
 // starts the clip at the current time, and the tools for the actor.
-import type { Clip, ClipId } from '@toonhouse/model';
+import {
+  type Clip,
+  type ClipId,
+  EXPRESSION_KINDS,
+  type ExpressionKind,
+} from '@toonhouse/model';
 
 import { IconButton } from '../components/IconButton.tsx';
 import {
   BiggerIcon,
   CameraJumpIcon,
   CameraMoveIcon,
+  CloseIcon,
   DeleteIcon,
   DoneIcon,
   EditIcon,
+  ExpressionIcon,
   PlusIcon,
   RemoveActionIcon,
   SmallerIcon,
+  TalkIcon,
   TurnIcon,
 } from '../components/icons.tsx';
 import { type TextKey, useI18n } from '../i18n/index.tsx';
@@ -31,6 +39,12 @@ interface Props {
   /** The clip that plays at the current time. */
   current: ClipId;
   onClip(clip: ClipId): void;
+  /**
+   * The face tools of a character. A prop has none. `onTalk` adds a talk
+   * span at the current time, if one fits there.
+   */
+  face?:
+    { onTalk?: (() => void) | undefined; onExpression(): void } | undefined;
   /** Removes the action selected on the timeline. */
   onRemoveAction?: (() => void) | undefined;
   actor?: ActorTools | undefined;
@@ -62,6 +76,25 @@ export function ActionBar(props: Props) {
           </button>
         );
       })}
+      {props.face && (
+        <>
+          <div className="divider" />
+          <IconButton
+            className="bar-button"
+            label="face.addTalk"
+            onClick={props.face.onTalk}
+          >
+            <TalkIcon />
+          </IconButton>
+          <IconButton
+            className="bar-button"
+            label="face.setExpression"
+            onClick={props.face.onExpression}
+          >
+            <ExpressionIcon kind="happy" />
+          </IconButton>
+        </>
+      )}
       {(props.actor || props.onRemoveAction) && <div className="divider" />}
       {props.onRemoveAction && (
         <IconButton
@@ -204,6 +237,62 @@ export function ChangeBar(props: {
         onClick={props.onRemove}
       >
         <DeleteIcon />
+      </IconButton>
+    </div>
+  );
+}
+
+/** The toolbar of the selected talk span or expression. */
+export function FaceBar(props: {
+  kind: 'talk' | 'expression';
+  onRemove(): void;
+}) {
+  const { tr } = useI18n();
+  return (
+    <div className="action-bar" role="toolbar" aria-label={tr('face.title')}>
+      <IconButton
+        className="bar-button"
+        label={
+          props.kind === 'talk' ? 'face.removeTalk' : 'face.removeExpression'
+        }
+        onClick={props.onRemove}
+      >
+        <DeleteIcon />
+      </IconButton>
+    </div>
+  );
+}
+
+/**
+ * Shown on the stage while the user picks an expression. Each button sets
+ * the expression at the playhead.
+ */
+export function ExpressionBar(props: {
+  onPick(kind: ExpressionKind): void;
+  onClose(): void;
+}) {
+  const { tr } = useI18n();
+  return (
+    <div
+      className="action-bar"
+      role="toolbar"
+      aria-label={tr('face.setExpression')}
+    >
+      {EXPRESSION_KINDS.map((kind) => (
+        <button
+          key={kind}
+          type="button"
+          className="bar-button"
+          aria-label={tr(`expression.${kind}`)}
+          title={tr(`expression.${kind}`)}
+          onClick={() => props.onPick(kind)}
+        >
+          <ExpressionIcon kind={kind} size={26} />
+        </button>
+      ))}
+      <div className="divider" />
+      <IconButton className="bar-button" label="close" onClick={props.onClose}>
+        <CloseIcon />
       </IconButton>
     </div>
   );

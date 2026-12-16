@@ -1,9 +1,10 @@
 # Making a cutout toon
 
-This guide describes how to make a 2D character that walks, waves, talks and
-blinks, in the same way as the boy in the 2D motion prototype. Follow it to make
-a new character in the style of an asset pack. Read [CLAUDE.md](CLAUDE.md)
-first: it covers generating images, writing prompts and redrawing.
+This guide describes how to make a 2D character that walks, waves, talks, blinks
+and shows expressions, in the same way as the boy in the 2D motion prototype.
+Follow it to make a new character in the style of an asset pack. Read
+[CLAUDE.md](CLAUDE.md) first: it covers generating images, writing prompts and
+redrawing.
 
 The boy is the worked example. His files are in `prototypes/`:
 
@@ -24,9 +25,10 @@ The character is a few traced pieces with the arms and legs drawn in code:
 - The arms and legs are thick curves with an outline, from the shoulder or the
   hip to the wrist or the ankle. The curve keeps about the same length, so the
   limb bends when the hand or the foot comes closer, like a rubber hose.
-- The face is drawn over the traced head: lids for blinking, and a mouth that
-  can close, smile or open to any size. A patch drawn by hand covers the mouth
-  that the image came with.
+- The head has no eye and no mouth of its own. The renderer draws the whole eye
+  with lids for blinking, the brows, and a mouth that can close, smile, frown or
+  open to any size. The face data in the rig keeps the look of the eye and the
+  mouth that the image came with.
 - All motion is written by hand as functions of the time `t`. There are no
   keyframes and no clock: the picture at `t` depends only on `t`.
 
@@ -70,9 +72,10 @@ laces, side view, pointing right, with no leg. <style prompt> No text, no
 labels, no numbers, no ground shadow.
 ```
 
-The boy's head came with an open grin, and step 5 covers it with a patch. Asking
-for a closed mouth instead might make the patch unnecessary, but this has not
-been tried. The drawn mouth would then have to line up with the traced one.
+The boy's head came with an open grin, and its redraw has a closed smile line.
+Step 5 removes the eye and the mouth from the head anyway and draws them in
+code, because a traced mouth can't talk or change its shape. A head with a
+closed, neutral mouth is the easiest to match.
 
 Generate three seeds at 1280×1024. Each takes about two minutes:
 
@@ -194,35 +197,82 @@ node scripts/inspect-piece.ts ../assets/work/<name>/pieces/head.png 180 200 347 
 and `SHUT_Y` to where the lids meet, a little below the middle. Set the times of
 the blinks in `BLINKS`, at uneven gaps.
 
-In the app rig, the ellipse is `face.eye`. If an ellipse that covers the eye
-also covers a line around it, such as an eyeliner wing next to the lid crease,
-set `face.eyeClip` to a path around the eye. The lids are then clipped to the
-path, and `face.eye` only sets how far they move.
+In the app rig, the ellipse is `face.eye`. The lids move in it and are clipped
+to it, so make it cover every line of the eye, with the round ends of the
+strokes. A library test fails if a drawn eye reaches outside it. If the ellipse
+also covers something next to the eye, such as a blush, set `face.eyeClip` to a
+path just outside the outer edge of the eye. The lids then cover the eye and
+nothing else. If an ellipse that covers the eye also covers a line around it,
+such as an eyeliner wing next to the lid crease, set `face.eyeClip` to a path
+around the eye. The lids are then clipped to the path, and `face.eye` only sets
+how far they move.
 
-**Mouth patch.** If the head came with an open mouth, cover it with a patch:
+**Drawn eye and mouth.** The head SVG has no eye and no mouth. The renderer
+draws them from the face data of the rig, so that both can move:
 
-1. Read the character map around the mouth. Find where the mouth ends at the
-   back, where the upper lip meets the profile, and where the profile line
-   continues below the mouth.
-2. Write `public/2d/mouth-patch.svg` with the same `viewBox` as the head. It has
-   two paths: a skin-colored shape over the whole mouth, and an outline stroke
-   along a new profile line from under the nose to the chin. Use the skin and
-   outline colors from the head SVG, and the outline width of the head.
-3. Render the patch over the head at 4× zoom and look at the joins. Move the
-   points until no old outline shows past the new line. To do this, put the
-   paths of the head SVG and the patch into one SVG with a `viewBox` around the
-   mouth and run `pnpm render-svg` on it.
+1. Read the paths of the eye and the mouth from the head SVG: the white, the
+   pupil, the lines around the eye, and the mouth line. Copy the head SVG to
+   `assets/work/` first, so that you can still compare with the traced face.
+2. Remove those paths from the head SVG. If the eye or the mouth is a part of
+   another path, such as a mouth line that joins the outline of the jaw, split
+   that path in a vector editor first, so that the rest stays. An export from
+   Affinity drops the `c-<role>` classes and writes the fills as `style`, so put
+   the classes and the `fill` attributes back. If the skin has holes where they
+   were, add a skin path right after the main skin path that closes the holes,
+   with the class `c-skin`, so that it stays under the hair and the lines. Check
+   the head with `pnpm render-svg … --background '#ff00ff'`, which shows any
+   hole.
+3. Set `face.eyeDrawing` in the rig, in head pixels. `shape` is the whole eye as
+   one closed path, in the `eye` color. `pupil` is the pupil, or the iris with
+   the pupil, as a closed path, and `pupilAt` is its middle. The pupil is
+   clipped to the shape. `lines` are the lines of the eye as strokes along the
+   middle of each traced line, in the `line` color. Every drawn eye has a full
+   outline: keep the traced lines, such as a thick arc over the top, and add a
+   thinner line around the rest of the shape, so that the white never meets the
+   skin without a line. Write the paths by hand with a few curves and whole or
+   half numbers. Draw the traced eye and the new one side by side and over each
+   other, with a grid, and run `pnpm render-svg` on it until they match.
+4. Set `colors.eye` and `colors.pupil` in the rig to the colors of the traced
+   white and pupil. The `eyes` color setting colors the role `pupil`.
+5. Fit the mouth to the traced mouth line, as the next paragraph describes.
 
-**Mouth.** Set `FRONT` and `BACK` to the front and back corners of the mouth,
-`CORNER` to the dimple at the back corner, and the numbers in `upperLip`,
-`mouthShape` and `tongue` to match. An open mouth is the smile line closed by a
-curve below it. The bottom of a quadratic curve reaches only halfway to its
-control point, so place the tongue in the upper half of the drop.
+**Mouth.** In the rig, `face.mouth` sets the drawn mouth: `back` and `front` are
+the corners, `control` bends the upper lip, `lineWidth` sets the width of the
+lip line at each corner, `openDepth` is how far the lower lip drops when the
+mouth is wide open, and `tongue` places the tongue. Put the corners and the
+control point on the middle of the traced mouth line, and set the widths to the
+traced line, so that the mouth at rest looks like the traced one. Draw the
+traced line under the new one, with a grid, and keep them within about 1 px. An
+open mouth is the lip line closed by a curve below it. The bottom of a quadratic
+curve reaches only halfway to its control point, so place the tongue in the
+upper half of the drop.
 
-`faceAt(t)` picks the expression over the scene: the drawn mouth closed, the
-drawn mouth talking, or the traced grin, with the patch hidden. `talking(t)`
-opens and closes the mouth from a hash of the frame number, so it looks random
-but stays a function of `t`.
+**Brows.** The renderer draws the brows in code, as a curved stroke above the
+eye. If the head was traced with brows, remove them from the head SVG. If the
+brows are a part of the art that the character needs, such as the bushy brows of
+the wizard, keep them and set `"brow": false` in `face`. The renderer then draws
+no brow, and the expressions show in the eyes and the mouth. Otherwise, set
+`face.brow` in the rig: the middle point, the length, the angle, the arch and
+the width of the stroke, and how far it moves at full strength, `raise` and
+`tilt`. The fields that you leave out get a default from the size of the eye.
+The brows have the color of the lines of the face, and `"brow": "hair"` in
+`colorRoles` makes them follow the hair.
+
+**Expressions.** Each expression changes the brows, the lids, the drawn eye and
+the mouth by the fields of `ExpressionShape`. The renderer has a default for
+each expression, and `face.expressions` changes the fields that don't suit the
+face. Tune them in the Face tab of the character studio: pick an expression, a
+strength and the talking, change the values while a clip plays, and save the
+rig. The tab also sets the brow, how much the eye and the pupil grow, how far
+the pupil moves, and the corners, the bend and the line width of the mouth.
+Check that a surprised or scared eye doesn't grow into the hair.
+
+**Eye base.** The Eye base section of the Face tab moves and sizes the whole eye
+on the neutral face, sizes and moves its pupil, and sets the width of its lines.
+It sets `offset`, `scale`, `pupilScale`, `pupilOffset` and `lineScale` in
+`face.eyeDrawing`, and the lids and their clip move with the eye, so you don't
+need to edit the paths to make an eye larger or to place it. The library tests
+check the eye against its lids after the move.
 
 ### 6. Animate
 
@@ -304,14 +354,22 @@ Check these frames:
 - the start and the stop: do the feet slide or jump?
 - the wave: does the hand clear the face, and does the open hand switch in
   cleanly?
-- the face at 3×: do the joins of the mouth patch show? Does the blink cover the
-  whole eye?
+- the face at 3×: does the drawn eye look like the traced one, and does the
+  blink cover the whole eye, with no line left at its edge?
+- each expression, at full strength and at half, with and without talking: does
+  the face read as that expression? Does the mouth at rest look the same as when
+  it starts to move? Does the blink still close the eye?
+
+The studio shows a face from its URL, such as
+`?character=sunny%2Fblond-boy&face=angry&strength=50&talk=1`, and
+`screenshot.ts` takes a full URL as its page, so that you can take a screenshot
+of each expression.
 
 ### 9. Commit
 
-Commit the SVGs, `rig.json`, the mouth patch, the `.prompt.json` of each
-generated image you used, the `redraw-image` configs in a `redraw/` folder, the
-code and the log. Don't commit the generated PNG files.
+Commit the SVGs, `rig.json`, the `.prompt.json` of each generated image you
+used, the `redraw-image` configs in a `redraw/` folder, the code and the log.
+Don't commit the generated PNG files.
 
 ## Known limits
 
@@ -358,8 +416,8 @@ his [log](packs/sunny/characters/wizard/LOG.md) describes how it was set up:
 ## Adding the character to the app
 
 1. Make a folder `assets/packs/<pack>/characters/<name>/` and copy the SVG
-   pieces, the mouth patch and the `.prompt.json` of the parts sheet there. See
-   "Asset packs" in [CLAUDE.md](CLAUDE.md) for how to pick the name.
+   pieces and the `.prompt.json` of the parts sheet there. See "Asset packs" in
+   [CLAUDE.md](CLAUDE.md) for how to pick the name.
 2. Write `rig.json` in the same shape as the boy's. The type `CutoutRig` in
    `packages/model` describes each field. Take the pivots from the rig that
    `build-rig-2d.ts` wrote, and the face coordinates from step 5.
@@ -368,6 +426,9 @@ his [log](packs/sunny/characters/wizard/LOG.md) describes how it was set up:
 4. Add the color settings of the character to `rig.json`, as "Color settings" in
    [CLAUDE.md](CLAUDE.md) describes, and try them in the Colors tab of the
    studio.
+5. Give the character its face data: the brow and the expressions, as step 5
+   describes. Check every expression in the Face tab of the studio, with and
+   without talking, before the character goes into the library.
 
 The studio finds the folder by itself. Start it with `pnpm studio` and play each
 clip on the new character.

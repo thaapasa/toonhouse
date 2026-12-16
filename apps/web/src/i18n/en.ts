@@ -3,6 +3,8 @@ export const en = {
   language: 'Language',
   loading: 'Loading…',
   loadError: 'Loading failed. Try again later.',
+  cartoonBroken:
+    'This cartoon can’t be opened right now. It needs a fix from the developer.',
   close: 'Close',
   cancel: 'Cancel',
   showPassword: 'Show password',
@@ -28,6 +30,7 @@ export const en = {
   'home.deleteTitle': 'Delete “{title}”?',
   'home.deleteInfo':
     'All its scenes and its cast are deleted with it. You can’t undo this.',
+  'home.broken': 'Can’t be opened',
   'home.deleteConfirm': 'Delete',
   'home.deleteError': 'Deleting the cartoon failed. Try again later.',
 
@@ -371,6 +374,9 @@ export const en = {
   'bubble.borderColor': 'Border color',
   'bubble.borderWidth': 'Border width',
   'bubble.pop': 'Pops in and out',
+  'bubble.talk': 'Makes the actor talk',
+  'bubble.talkHint':
+    'While the bubble shows, the mouth of its actor moves as if it says the words.',
   'bubble.textTitle': 'Text',
   'bubble.font': 'Font',
   'bubble.fontDefault': 'Default ({font})',
@@ -393,7 +399,6 @@ export const en = {
   'clip.idle': 'Stand',
   'clip.walk': 'Walk',
   'clip.wave': 'Wave',
-  'clip.talk': 'Talk',
   'clip.peck': 'Peck',
   'clip.flap': 'Flap',
   'clip.hop': 'Hop',
@@ -470,6 +475,29 @@ export const en = {
     'The app ran into an error. Load the page again, or go back to the home page.',
   'crash.reload': 'Reload',
   'crash.home': 'Back home',
+  'face.title': 'Face',
+  'face.talking': 'Talking',
+  'face.addTalk': 'Add talking',
+  'face.removeTalk': 'Remove the talking',
+  'face.removeExpression': 'Remove the expression',
+  'face.talkOnTimeline': 'Talking from {start} to {end}',
+  'face.talkStart': 'Start of the talking at {time}',
+  'face.talkEnd': 'End of the talking at {time}',
+  'face.talkLength': 'Talks for',
+  'face.talkHint': '{name} talks from the start to the end, without a bubble.',
+  'face.setExpression': 'Set the expression',
+  'face.expression': 'Expression',
+  'face.expressionHint':
+    'The face of {name} changes to this expression here, and it stays until the next expression.',
+  'face.expressionOnTimeline': 'Expression {name} at {time}',
+  'face.strength': 'Strength',
+  'expression.neutral': 'Neutral',
+  'expression.happy': 'Happy',
+  'expression.sad': 'Sad',
+  'expression.angry': 'Angry',
+  'expression.surprised': 'Surprised',
+  'expression.scared': 'Scared',
+  'expression.sleepy': 'Sleepy',
 };
 
 export type TextKey = keyof typeof en;

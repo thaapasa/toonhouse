@@ -145,17 +145,24 @@ function CartoonCard({ cartoon }: { cartoon: Cartoon }) {
   const [deleting, setDeleting] = useState(false);
   return (
     <article className="cartoon-card">
-      <Link
-        to="/cartoons/$cartoonId"
-        params={{ cartoonId: cartoon.id }}
-        aria-label={tr('home.watch', { title: cartoon.title })}
-        className="preview-image"
-      >
-        <PreviewImage cartoon={cartoon} />
-        <span className="play-badge">
-          <PlayIcon size={26} />
-        </span>
-      </Link>
+      {cartoon.broken ? (
+        <div className="preview-image" title={tr('cartoonBroken')}>
+          <PreviewImage cartoon={cartoon} />
+          <span className="broken-badge">{tr('home.broken')}</span>
+        </div>
+      ) : (
+        <Link
+          to="/cartoons/$cartoonId"
+          params={{ cartoonId: cartoon.id }}
+          aria-label={tr('home.watch', { title: cartoon.title })}
+          className="preview-image"
+        >
+          <PreviewImage cartoon={cartoon} />
+          <span className="play-badge">
+            <PlayIcon size={26} />
+          </span>
+        </Link>
+      )}
       <div className="card-row">
         <div className="card-info">
           <div className="card-title">{cartoon.title}</div>
@@ -165,7 +172,7 @@ function CartoonCard({ cartoon }: { cartoon: Cartoon }) {
               : tr('home.byOwner', { name: cartoon.owner.displayName })}
           </div>
         </div>
-        {cartoon.canEdit && (
+        {cartoon.canEdit && !cartoon.broken && (
           <Link
             to="/cartoons/$cartoonId/edit"
             params={{ cartoonId: cartoon.id }}

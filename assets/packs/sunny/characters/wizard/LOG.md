@@ -179,3 +179,29 @@ are drawn by the renderer, so they get the color of the robe but no stars.
 
 A staff preset colors the wood and the crystal, and is named after the crystal.
 The pupil is part of the outline paths, so the wizard has no eye setting.
+
+## Face
+
+The bushy brow is part of the hair, so the brow drawn in code lies on it, wide
+and in the color of the hair (`"brow": "hair"` in `colorRoles`). The face data
+is a first round, to be tuned in the Face tab of the studio.
+
+### Traced brows
+
+The bushy brows are a part of the drawing of the head, and the brow that the
+renderer drew over them looked wrong. The rig sets `face.brow` to `false`, so
+the renderer draws no brow and the traced brows stay still. The expressions show
+in the eyes, the lids and the mouth, as on any face without a brow. The
+`"brow": "hair"` entry of `colorRoles` went away with the drawn brow.
+
+### Drawn eye and mouth
+
+The user removed the eye white, the pupil and the spur of the brow underline
+from `head.svg` in Affinity. `face.eyeDrawing` was drawn by hand from the old
+traced eye, a little lower so that it stays clear of the brow underline: a round
+white, a full outline, a thicker upper lid line and a pupil at the front. The
+lids are clipped to the outer edge of the eye with `face.eyeClip`. The new
+`eyes` setting colors the pupil, and its first preset, `dark-brown`, has the
+traced color. The mouth patch was deleted. The head has no mouth of its own, so
+the mouth at rest keeps the corners that it had under the moustache, with a
+thinner line.

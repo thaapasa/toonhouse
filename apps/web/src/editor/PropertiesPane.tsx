@@ -1,8 +1,9 @@
 // The properties pane: all the data of the selection, which the user can read
 // and change. It shows the scene when nothing is selected, the actor when an
 // actor is selected, and also the action when an action is selected on the
-// timeline. A selected speech bubble, the selected camera and the selected row
-// of the time of day or the weather show their own sections.
+// timeline. A selected speech bubble, the selected camera, the selected row
+// of the time of day or the weather, and a selected talk span or expression
+// show their own sections.
 import type {
   Action,
   Actor,
@@ -45,6 +46,8 @@ import {
   overrideColor,
   overrideScale,
 } from './castEdit.ts';
+import type { FaceSelection } from './faceEdit.ts';
+import { FaceSection } from './FaceSection.tsx';
 import type { EditRun } from './history.ts';
 import { useNames } from './names.ts';
 import { NumberField } from './NumberField.tsx';
@@ -94,6 +97,8 @@ interface Props {
   fps: number;
   /** The selected row of the time of day or the weather, which the pane shows instead of the selection. */
   skyRow: SkyRow | null;
+  /** The selected talk span or expression, which the pane shows instead of the selection. */
+  face: FaceSelection | null;
   onEdit(fn: (scene: Scene) => Scene, run?: EditRun): void;
   onSeek(t: number): void;
   /** The clip of an action changed, so the stage may need to show its path. */
@@ -156,6 +161,17 @@ export function PropertiesPane(props: Props) {
         row={props.skyRow}
         t={props.t}
         fps={props.fps}
+        onEdit={props.onEdit}
+        onSeek={props.onSeek}
+      />
+    );
+  else if (props.face)
+    content = (
+      <FaceSection
+        key={props.face.id}
+        scene={scene}
+        cast={props.cast}
+        selection={props.face}
         onEdit={props.onEdit}
         onSeek={props.onSeek}
       />

@@ -16,8 +16,11 @@ import type {
   CartoonContent,
   CastMember,
   ClipId,
+  Expression,
+  ExpressionKind,
   Pt,
   Scene,
+  TalkSpan,
 } from '@toonhouse/model';
 import {
   actorStateAt,
@@ -63,6 +66,8 @@ import {
   BubbleBar,
   CameraBar,
   ChangeBar,
+  ExpressionBar,
+  FaceBar,
   WalkBar,
 } from './ActionBar.tsx';
 import { addBubble, newBubble, removeBubble, updateBubble } from './bubbles.ts';
@@ -86,6 +91,20 @@ import {
   removeCastMember,
 } from './castEdit.ts';
 import { EditorStage, type WalkEdit } from './EditorStage.tsx';
+import {
+  dragTalk,
+  expressionsOf,
+  type FaceSelection,
+  hasFaceItem,
+  moveExpression,
+  newTalk,
+  removeExpression,
+  removeTalk,
+  setExpression,
+  talksOf,
+  updateExpressions,
+  updateTalks,
+} from './faceEdit.ts';
 import type { EditRun } from './history.ts';
 import { clearKeptContent, keptContent } from './keptContent.ts';
 import { editorCommand, isTyping } from './keys.ts';
@@ -200,6 +219,10 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
   const [cameraSelected, setCameraSelected] = useState(false);
   // So does a selected row of the time of day or the weather.
   const [skyRow, setSkyRow] = useState<SkyRow | null>(null);
+  // And a selected talk span or expression in the face lane of an actor.
+  const [faceSel, setFaceSel] = useState<FaceSelection | null>(null);
+  // The actor whose expression the user picks in the expression bar.
+  const [picking, setPicking] = useState<string | null>(null);
   const [textFocus, setTextFocus] = useState(0);
   const [removing, setRemoving] = useState(false);
   // The cast member whose dialog is open, or the actor to make one from.
@@ -274,6 +297,8 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
   const selectedBubble =
     (bubbleId !== null && scene.bubbles?.find((b) => b.id === bubbleId)) ||
     null;
+  // An undo can take away the selected talk span or expression.
+  const face = faceSel && bg && hasFaceItem(scene, faceSel) ? faceSel : null;
   const walk =
     walking &&
     actionsOf(scene, walking.actorId).some((a) => a.id === walking.actionId)
@@ -286,28 +311,46 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     editScene((s) => updateBubble(s, id, fn), run);
   /** Selects an actor or an action, or nothing with null. */
   const select = (sel: TimelineSelection | null) => {
+    setPicking(null);
     setSelected(sel);
     setBubbleId(null);
     setCameraSelected(false);
     setSkyRow(null);
+    setFaceSel(null);
   };
   const selectBubble = (id: string) => {
+    setPicking(null);
     setBubbleId(id);
     setSelected(null);
     setWalking(null);
     setCameraSelected(false);
     setSkyRow(null);
+    setFaceSel(null);
   };
   const selectCamera = () => {
+    setPicking(null);
     setCameraSelected(true);
     setSkyRow(null);
     setSelected(null);
     setBubbleId(null);
+    setFaceSel(null);
     walkDone();
     setBubbleTool(false);
   };
   const selectSkyRow = (row: SkyRow) => {
+    setPicking(null);
     setSkyRow(row);
+    setCameraSelected(false);
+    setSelected(null);
+    setBubbleId(null);
+    setFaceSel(null);
+    walkDone();
+    setBubbleTool(false);
+  };
+  const selectFace = (sel: FaceSelection) => {
+    setPicking(null);
+    setFaceSel(sel);
+    setSkyRow(null);
     setCameraSelected(false);
     setSelected(null);
     setBubbleId(null);
@@ -408,6 +451,27 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     editScene((s) => updateActions(s, actorId, (a) => startAction(a, action)));
     setSelected({ actorId, actionId: action.id });
     setWalking(moves ? { actorId, actionId: action.id } : null);
+  };
+
+  /** Adds a talk span for the actor at the current time and selects it. */
+  const addTalk = (actorId: string) => {
+    const span = newTalk(talksOf(scene, actorId), newId(), now());
+    if (!span) return;
+    editScene((s) => updateTalks(s, actorId, (talks) => [...talks, span]));
+    selectFace({ actorId, kind: 'talk', id: span.id });
+  };
+
+  /** Sets the expression of the actor at the current time and selects it. */
+  const pickExpression = (actorId: string, kind: ExpressionKind) => {
+    const mark = {
+      id: newId(),
+      t: Math.min(now(), CONTENT_LIMITS.time),
+      kind,
+    };
+    editScene((s) =>
+      updateExpressions(s, actorId, (list) => setExpression(list, mark)),
+    );
+    selectFace({ actorId, kind: 'expression', id: mark.id });
   };
 
   const editWalk = (fn: (path: Pt[]) => Pt[], run?: EditRun) => {
@@ -570,6 +634,29 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
         }}
       />
     );
+  } else if (bg && picking && scene.actors.some((a) => a.id === picking)) {
+    const actorId = picking;
+    toolbar = (
+      <ExpressionBar
+        onPick={(kind) => pickExpression(actorId, kind)}
+        onClose={() => setPicking(null)}
+      />
+    );
+  } else if (bg && face) {
+    const { actorId, id } = face;
+    toolbar = (
+      <FaceBar
+        kind={face.kind}
+        onRemove={() => {
+          editScene((s) =>
+            face.kind === 'talk'
+              ? updateTalks(s, actorId, (l) => removeTalk(l, id))
+              : updateExpressions(s, actorId, (l) => removeExpression(l, id)),
+          );
+          setFaceSel(null);
+        }}
+      />
+    );
   } else if (bg && selection) {
     const { actorId, actionId } = selection;
     const onRemoveAction = actionId
@@ -600,6 +687,16 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
           clips={clipsFor(kind)}
           current={state.action?.clip ?? restClip(kind).id}
           onClip={startClip}
+          face={
+            kind === 'prop'
+              ? undefined
+              : {
+                  onTalk: newTalk(talksOf(scene, id), '', now())
+                    ? () => addTalk(id)
+                    : undefined,
+                  onExpression: () => setPicking(id),
+                }
+          }
           onRemoveAction={onRemoveAction}
           actor={{
             onTurn: () =>
@@ -640,6 +737,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       textFocus={textFocus}
       cameraSelected={cameraSelected}
       skyRow={skyRow}
+      face={face}
       t={t}
       onEditBubble={(fn, run) =>
         selectedBubble && editBubble(selectedBubble.id, fn, run)
@@ -773,7 +871,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
             <EditorStage
               scene={scene}
               bg={bg}
-              selectedActor={selection?.actorId ?? null}
+              selectedActor={selection?.actorId ?? face?.actorId ?? null}
               selectedBubble={selectedBubble?.id ?? null}
               bubbleTool={bubbleTool}
               frame={frame}
@@ -926,6 +1024,26 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
           editBubble(id, (b) => ({ ...b, length: savedTime(v) }), run)
         }
         onRevert={doc.revert}
+        face={face}
+        onSelectFace={(sel, at) => {
+          selectFace(sel);
+          playback.seek(at);
+        }}
+        onTalkDrag={(actorId, id, part, at, run) => {
+          const drag = (talks: TalkSpan[]) => dragTalk(talks, id, part, at);
+          editScene((s) => updateTalks(s, actorId, drag), run);
+          const moved = drag([...talksOf(scene, actorId)]).find(
+            (m) => m.id === id,
+          );
+          if (moved)
+            playback.seek(part === 'end' ? moved.t + moved.length : moved.t);
+        }}
+        onExpressionDrag={(actorId, id, at, run) => {
+          const move = (l: Expression[]) => moveExpression(l, id, at);
+          editScene((s) => updateExpressions(s, actorId, move), run);
+          const moved = move([...expressionsOf(scene, actorId)]);
+          playback.seek(moved.find((m) => m.id === id)?.t ?? at);
+        }}
         cameraSelected={cameraSelected}
         onSelectCamera={(at) => {
           selectCamera();

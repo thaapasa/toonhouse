@@ -1,19 +1,28 @@
-// The numbers that fit the shared clips to a character: the size of each part,
-// the length, the width and the outline of the limbs, and the motion settings
-// of a cutout rig.
+// The numbers of a rig that the studio tunes with sliders: the size of each
+// part, the length, the width and the outline of the limbs, the motion
+// settings of a cutout rig, and the face data. See `faceTuning.ts` for the
+// face.
 import type { Rig } from '@toonhouse/model';
 import { HIP_HEIGHT } from '@toonhouse/renderer';
 
-export type TuneGroup = 'sizes' | 'limbs' | 'motion';
+export type TuneGroup =
+  | 'sizes'
+  | 'limbs'
+  | 'motion'
+  | 'brow'
+  | 'eyeBase'
+  | 'eye'
+  | 'mouth'
+  | 'expression';
 
 export interface TuneField {
   /** Unique within the rig, and the text key of its label. */
   id: string;
   /**
-   * Where the value is in the rig: a key of the rig, or a key of an object
-   * in the rig, such as `['scales', 'head']`.
+   * Where the value is in the rig: the keys from the rig down to the value,
+   * such as `['scales', 'head']`.
    */
-  path: readonly [string] | readonly [string, string];
+  path: readonly string[];
   group: TuneGroup;
   min: number;
   max: number;
@@ -121,23 +130,24 @@ export const tuneFields = (rig: Rig): TuneField[] => [
 
 type Bag = Record<string, unknown>;
 
-/** The object that holds the value of the field, and its key there. */
-function holderOf(rig: Rig, f: TuneField): [Bag | undefined, string] {
-  if (f.path.length === 1) return [rig as unknown as Bag, f.path[0]];
-  const [outer, key] = f.path;
-  return [(rig as unknown as Bag)[outer] as Bag | undefined, key];
+/** The value at the path of the field, if the rig has one. */
+function valueAt(rig: Rig, f: TuneField): unknown {
+  let v: unknown = rig;
+  for (const key of f.path) {
+    if (typeof v !== 'object' || v === null) return undefined;
+    v = (v as Bag)[key];
+  }
+  return v;
 }
 
 /** Whether the rig sets the field itself, instead of using the fallback. */
 export function isTuned(rig: Rig, f: TuneField): boolean {
-  const [holder, key] = holderOf(rig, f);
-  return typeof holder?.[key] === 'number';
+  return typeof valueAt(rig, f) === 'number';
 }
 
 /** The value of a field, or its fallback if the rig doesn't set it. */
 export function tuneValue(rig: Rig, f: TuneField): number {
-  const [holder, key] = holderOf(rig, f);
-  const v = holder?.[key];
+  const v = valueAt(rig, f);
   return typeof v === 'number' ? v : (f.fallback ?? 0);
 }
 
@@ -168,17 +178,33 @@ const round2 = (v: number) => Math.round(v * 100) / 100;
 
 function setTune(rig: Rig, f: TuneField, value: number | undefined): Rig {
   if (value === undefined && f.fallback === undefined) return rig;
-  const next = { ...rig } as unknown as Bag;
-  if (f.path.length === 1) {
-    if (value === undefined) delete next[f.path[0]];
-    else next[f.path[0]] = value;
-    return next as unknown as Rig;
+  return setPath(rig as unknown as Bag, f.path, value) as unknown as Rig;
+}
+
+/**
+ * A copy of `bag` with the value at `path` set, or removed if it is
+ * `undefined`. An object that the removal leaves empty is removed too.
+ */
+function setPath(
+  bag: Bag,
+  path: readonly string[],
+  value: number | undefined,
+): Bag {
+  const [key, ...rest] = path;
+  if (key === undefined) return bag;
+  const next = { ...bag };
+  if (rest.length === 0) {
+    if (value === undefined) delete next[key];
+    else next[key] = value;
+    return next;
   }
-  const [outer, key] = f.path;
-  const inner = { ...(next[outer] as Bag | undefined) };
-  if (value === undefined) delete inner[key];
-  else inner[key] = value;
-  if (Object.keys(inner).length === 0) delete next[outer];
-  else next[outer] = inner;
-  return next as unknown as Rig;
+  const inner = next[key];
+  const child = setPath(
+    typeof inner === 'object' && inner !== null ? (inner as Bag) : {},
+    rest,
+    value,
+  );
+  if (Object.keys(child).length === 0) delete next[key];
+  else next[key] = child;
+  return next;
 }

@@ -33,7 +33,7 @@ describe('actions', () => {
     const actions = startAction([wave('a', 1), wave('b', 2)], {
       id: 'c',
       t: 2,
-      clip: 'talk',
+      clip: 'idle',
     });
     expect(actions.map((a) => a.id)).toEqual(['a', 'c']);
   });
@@ -166,7 +166,7 @@ describe('properties', () => {
   it('gives a path to an action whose new clip moves', () => {
     const wave: Action = { id: 'w', t: 0, clip: 'wave' };
     expect(setClip(wave, 'walk', true).path).toEqual([]);
-    expect(setClip(wave, 'talk', false).path).toBeUndefined();
+    expect(setClip(wave, 'idle', false).path).toBeUndefined();
     const walk = { ...action, path: [{ x: 1, y: 2 }] };
     expect(setClip(walk, 'walk', true).path).toEqual([{ x: 1, y: 2 }]);
   });

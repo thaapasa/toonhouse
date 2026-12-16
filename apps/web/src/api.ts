@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 import {
   Cartoon,
+  ContentConflict,
   Group,
   type LoginRequest,
   MeResponse,
@@ -116,6 +117,12 @@ export const deleteCartoon = (id: string) =>
 /** The scenes of a cartoon with their revision. */
 export const fetchContent = (id: string) =>
   request<SavedContent>(SavedContent, `/cartoons/${id}/content`);
+
+/** Tells whether a load of the content failed because the cartoon is broken. */
+export const isBroken = (e: unknown) =>
+  e instanceof ApiError &&
+  e.status === 409 &&
+  ContentConflict.safeParse(e.body).data?.reason === 'broken';
 
 export const contentQuery = (id: string) =>
   queryOptions({

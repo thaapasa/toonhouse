@@ -2,14 +2,7 @@ import type { Clip, RabbitFrame } from '@toonhouse/model';
 
 import { blinkAt } from '../../face.ts';
 import { add, deg, easeInOut, easeOutBack, rotate } from '../../math.ts';
-import {
-  breath,
-  earFlick,
-  quietFace,
-  settle,
-  SHOULDER,
-  sitting,
-} from './body.ts';
+import { breath, earFlick, settle, SHOULDER, sitting } from './body.ts';
 
 const DURATION = 4.2;
 const RISE = 0.5;
@@ -78,7 +71,7 @@ export const lookout: Clip<RabbitFrame> = {
     return {
       kind: 'rabbit',
       pose,
-      face: quietFace(blinkAt(t, BLINKS)),
+      blink: blinkAt(t, BLINKS),
       travel: 0,
     };
   },

@@ -77,9 +77,15 @@ describe('patchJson', () => {
     expect(out).toContain('"pivot": { "x": 1, "y": 345 }');
   });
 
-  it('gives null when a nested string changes', () => {
+  it('writes a member anew when more than its numbers change', () => {
     const next = parsed();
     (next.parts as { head: { svg: string } }).head.svg = 'other.svg';
-    expect(patchJson(text, next)).toBeNull();
+    const renamed = patchJson(text, next)!;
+    same(renamed, next);
+    expect(renamed).toContain('"list": [1, -2.5, 3e2]');
+
+    const face = parsed();
+    (face.parts as { head: { brow?: unknown } }).head.brow = { at: { x: 1 } };
+    same(patchJson(text, face), face);
   });
 });

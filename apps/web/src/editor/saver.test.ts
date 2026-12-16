@@ -1,5 +1,5 @@
 import type { SaveContentRequest, SavedContent } from '@toonhouse/api';
-import type { CartoonContent } from '@toonhouse/model';
+import { CARTOON_VERSION, type CartoonContent } from '@toonhouse/model';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ApiError } from '../api.ts';
@@ -14,7 +14,7 @@ import {
 import { newScene } from './sceneEdit.ts';
 
 const content = (n: number): CartoonContent => ({
-  version: 1,
+  version: CARTOON_VERSION,
   scenes: [{ ...newScene(), id: `s${n}`, seed: n }],
 });
 

@@ -34,6 +34,11 @@ export const Cartoon = z.object({
   updatedAt: z.iso.datetime(),
   /** When the preview image was set, or `null` if the cartoon has none. */
   previewUpdatedAt: z.iso.datetime().nullable(),
+  /**
+   * Whether the server couldn't upgrade the content to the latest format. The
+   * web app can't open a broken cartoon.
+   */
+  broken: z.boolean(),
 });
 export type Cartoon = z.infer<typeof Cartoon>;
 

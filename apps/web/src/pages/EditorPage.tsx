@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { getRouteApi } from '@tanstack/react-router';
 
-import { ApiError, cartoonQuery, contentQuery } from '../api.ts';
+import { ApiError, cartoonQuery, contentQuery, isBroken } from '../api.ts';
 import { MessagePage } from '../components/MessagePage.tsx';
 import { RequireUser } from '../components/RequireUser.tsx';
 import { Editor } from '../editor/Editor.tsx';
@@ -37,6 +37,8 @@ function EditorContent() {
     );
   }
   if (!cartoon.data.canEdit) return <MessagePage text="editor.notOwner" />;
+  if (cartoon.data.broken || isBroken(content.error))
+    return <MessagePage text="cartoonBroken" />;
   if (content.isError) return <MessagePage text="loadError" />;
   if (!content.isFetchedAfterMount || content.isPending)
     return <MessagePage text="loading" />;

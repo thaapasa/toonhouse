@@ -1,10 +1,6 @@
 // A saved cartoon of version 1 that uses every optional field and every value
-// of each list of choices. It is frozen, because saved cartoons of version 1
-// exist, so the next version gets a file of its own. The type check catches a
-// key that the model doesn't have, such as an old name of a renamed field,
-// which the schema would keep as unknown.
-import type { CartoonContent } from '@toonhouse/model';
-
+// of each list of choices. It is frozen as plain data, because saved cartoons
+// of version 1 exist. The tests check that it upgrades to the latest version.
 export const v1 = {
   version: 1,
   cast: [
@@ -470,4 +466,4 @@ export const v1 = {
       sky: { look: { kind: 'preset', id: 'lilac' }, changes: [] },
     },
   ],
-} satisfies CartoonContent;
+};
