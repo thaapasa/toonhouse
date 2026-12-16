@@ -115,16 +115,7 @@
         "grow": 4
       }
     },
-    "brow": {
-      "at": {
-        "x": 205,
-        "y": 247
-      },
-      "length": 70,
-      "angle": 5,
-      "arch": 3,
-      "width": 18
-    }
+    "brow": false
   },
   "drawOrder": [
     "armFar",
@@ -143,7 +134,6 @@
   ],
   "motion": { "groundOffset": 17 },
   "colorRoles": {
-    "brow": "hair",
     "lid": "skin",
     "line": "outline",
     "sleeve": "robe",

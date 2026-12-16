@@ -32,6 +32,9 @@ const DRAWN_EYE = new Set<keyof ExpressionShape>([
   'lookY',
 ]);
 
+/** The expression fields that only a brow drawn in code uses. */
+const BROW = new Set<keyof ExpressionShape>(['browRaise', 'browTilt']);
+
 /** Whether the mouth of the rig can smile and widen. */
 export function mouthMoves(rig: Rig): boolean {
   if (rig.kind === 'cutout') return true;
@@ -61,16 +64,20 @@ export function faceFields(rig: Rig): TuneField[] {
     ...range,
     ...(fallback === undefined ? {} : { fallback: round2(fallback) }),
   });
-  const fields = [
-    field('brow', ['at', 'x'], { ...X, step: 1 }, brow.at.x),
-    field('brow', ['at', 'y'], { ...Y, step: 1 }, brow.at.y),
-    field('brow', ['length'], { min: 0, max: 200, step: 1 }, brow.length),
-    field('brow', ['angle'], { min: -60, max: 60, step: 1 }, brow.angle),
-    field('brow', ['arch'], { min: -30, max: 30, step: 0.5 }, brow.arch),
-    field('brow', ['width'], { min: 1, max: 20, step: 0.5 }, brow.width),
-    field('brow', ['raise'], { min: 0, max: 80, step: 1 }, brow.raise),
-    field('brow', ['tilt'], { min: 0, max: 60, step: 1 }, brow.tilt),
-  ];
+  // A head with brows of its own has no brow drawn in code.
+  const fields: TuneField[] =
+    rig.face.brow === false
+      ? []
+      : [
+          field('brow', ['at', 'x'], { ...X, step: 1 }, brow.at.x),
+          field('brow', ['at', 'y'], { ...Y, step: 1 }, brow.at.y),
+          field('brow', ['length'], { min: 0, max: 200, step: 1 }, brow.length),
+          field('brow', ['angle'], { min: -60, max: 60, step: 1 }, brow.angle),
+          field('brow', ['arch'], { min: -30, max: 30, step: 0.5 }, brow.arch),
+          field('brow', ['width'], { min: 1, max: 20, step: 0.5 }, brow.width),
+          field('brow', ['raise'], { min: 0, max: 80, step: 1 }, brow.raise),
+          field('brow', ['tilt'], { min: 0, max: 60, step: 1 }, brow.tilt),
+        ];
   if (drawnFace(rig.face)) {
     const drawn = rig.face.eyeDrawing;
     const eye = drawnEyeOf({
@@ -131,7 +138,8 @@ export function expressionFields(rig: Rig, kind: ExpressionKind): TuneField[] {
   const keys = (Object.keys(NO_CHANGE) as (keyof ExpressionShape)[]).filter(
     (k) =>
       (mouthMoves(rig) || (k !== 'smile' && k !== 'width')) &&
-      (drawnEye || !DRAWN_EYE.has(k)),
+      (drawnEye || !DRAWN_EYE.has(k)) &&
+      (rig.face.brow !== false || !BROW.has(k)),
   );
   return keys.map((key) => ({
     id: `expression.${key}`,

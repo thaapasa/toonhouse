@@ -321,7 +321,7 @@ function headNodes(
   const nodes: DrawNode[] = [
     part('head', [1, 0, 0, 1, 0, 0]),
     ...eyeNodes(f, blink, shape, colors),
-    brow(f, shape, colors.brow ?? colors.line),
+    ...brow(f, shape, colors.brow ?? colors.line),
   ];
 
   const exprOpen = clamp01(shape.open);

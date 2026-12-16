@@ -380,8 +380,10 @@ on a drawn eye also the size of the eye and the pupil, and where the eye looks.
 The renderer has a default shape for each expression, and each rig can change
 the fields that don't suit its face in `face.expressions`. The rig also sets how
 far a field goes at 1, such as how far the brow moves up, so the same expression
-works on every face. The renderer draws the brows in code on every character. A
-blink closes the lids from where the expression has them.
+works on every face. The renderer draws the brows in code, apart from a head
+with brows of its own, such as the bushy brows of the wizard, whose rig sets
+`face.brow` to `false`. A blink closes the lids from where the expression has
+them.
 
 A head has a drawn face if its rig has `face.eyeDrawing`. The renderer and the
 studio check it only with `drawnFace` in `packages/renderer`, so a search for

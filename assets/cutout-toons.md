@@ -255,14 +255,15 @@ eye, and a mouth patch, a layer in the skin color, covers the traced mouth while
 the drawn mouth shows. A new character gets a drawn face instead.
 
 **Brows.** The renderer draws the brows in code, as a curved stroke above the
-eye. If the head was traced with brows, remove them from the head SVG, or set
-the brow at rest right on top of the traced one. Where the hair covers the
-forehead, the brow can sit on the edge of the fringe, so that it shows only when
-it moves, as on the boy. Set `face.brow` in the rig: the middle point, the
-length, the angle, the arch and the width of the stroke, and how far it moves at
-full strength, `raise` and `tilt`. The fields that you leave out get a default
-from the size of the eye. The brows have the color of the lines of the face, and
-`"brow": "hair"` in `colorRoles` makes them follow the hair.
+eye. If the head was traced with brows, remove them from the head SVG. If the
+brows are a part of the art that the character needs, such as the bushy brows of
+the wizard, keep them and set `"brow": false` in `face`. The renderer then draws
+no brow, and the expressions show in the eyes and the mouth. Otherwise, set
+`face.brow` in the rig: the middle point, the length, the angle, the arch and
+the width of the stroke, and how far it moves at full strength, `raise` and
+`tilt`. The fields that you leave out get a default from the size of the eye.
+The brows have the color of the lines of the face, and `"brow": "hair"` in
+`colorRoles` makes them follow the hair.
 
 **Expressions.** Each expression changes the brows, the lids, the drawn eye and
 the mouth by the fields of `ExpressionShape`. The renderer has a default for

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import testTree from '../../../assets/fixtures/props/test-tree/rig.json';
 import boy from '../../../assets/packs/sunny/characters/blond-boy/rig.json';
 import chicken from '../../../assets/packs/sunny/characters/hen/rig.json';
+import wizard from '../../../assets/packs/sunny/characters/wizard/rig.json';
 import { expressionFields, faceFields } from './faceTuning.ts';
 import { isTuned, tuneFields, tuneValue, withTune } from './tuning.ts';
 
@@ -196,5 +197,14 @@ describe('face tuning', () => {
     expect(faceFields(chicken as Rig).some((f) => f.group === 'mouth')).toBe(
       false,
     );
+  });
+
+  it('has no brow fields for a head with brows of its own', () => {
+    const own = wizard as Rig;
+    expect(faceFields(own).some((f) => f.group === 'brow')).toBe(false);
+    const ids = expressionFields(own, 'angry').map((f) => f.id);
+    expect(ids).not.toContain('expression.browRaise');
+    expect(ids).not.toContain('expression.browTilt');
+    expect(ids).toContain('expression.lidDroop');
   });
 });

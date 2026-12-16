@@ -185,3 +185,11 @@ The pupil is part of the outline paths, so the wizard has no eye setting.
 The bushy brow is part of the hair, so the brow drawn in code lies on it, wide
 and in the color of the hair (`"brow": "hair"` in `colorRoles`). The face data
 is a first round, to be tuned in the Face tab of the studio.
+
+### Traced brows
+
+The bushy brows are a part of the drawing of the head, and the brow that the
+renderer drew over them looked wrong. The rig sets `face.brow` to `false`, so
+the renderer draws no brow and the traced brows stay still. The expressions show
+in the eyes, the lids and the mouth, as on any face without a brow. The
+`"brow": "hair"` entry of `colorRoles` went away with the drawn brow.

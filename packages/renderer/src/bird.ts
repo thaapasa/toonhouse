@@ -206,7 +206,7 @@ function headNodes(
   const nodes: DrawNode[] = [
     part('head', [1, 0, 0, 1, 0, 0]),
     ...eyeNodes(f, blink, shape, { ...colors, lid: colors.feathers }),
-    brow(f, shape, colors.brow ?? colors.line),
+    ...brow(f, shape, colors.brow ?? colors.line),
   ];
   const shown = clamp01(shape.open) * BEAK_EXPRESSION;
   const open = Math.max(shown + face.open * (1 - shown), beakOpen);
