@@ -19,17 +19,9 @@ import {
   rigOutline,
 } from './drawKit.ts';
 import { blendShape } from './expression.ts';
-import { brow, eyeNodes } from './face.ts';
+import { brow, eyeNodes, MAX_MOUTH_OPEN, mouthOpen } from './face.ts';
 import { RESTING_FACE } from './faces.ts';
-import {
-  add,
-  clamp01,
-  deg,
-  pinned,
-  rotate,
-  sub,
-  twoBoneJoint,
-} from './math.ts';
+import { add, clamp, deg, pinned, rotate, sub, twoBoneJoint } from './math.ts';
 import { arrange, layered } from './order.ts';
 
 /**
@@ -208,8 +200,8 @@ function headNodes(
     ...eyeNodes(f, blink, shape, { ...colors, lid: colors.feathers }),
     ...brow(f, shape, colors.brow ?? colors.line),
   ];
-  const shown = clamp01(shape.open) * BEAK_EXPRESSION;
-  const open = Math.max(shown + face.open * (1 - shown), beakOpen);
+  const shown = clamp(shape.open, 0, MAX_MOUTH_OPEN) * BEAK_EXPRESSION;
+  const open = Math.max(mouthOpen(shown, face.open), beakOpen);
   if (open > 0.02) {
     const { hinge, control, end, lower, openAngle } = f.beak;
     const a = deg(openAngle) * open;

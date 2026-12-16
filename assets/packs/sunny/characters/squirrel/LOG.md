@@ -148,3 +148,27 @@ smile and frown. The traced mouth is part of the outline, so the patch also
 draws the line of the chin again. The control point of the mouth moved down to
 follow the traced smile. The face data is a first round, to be tuned in the Face
 tab of the studio.
+
+## Drawn eye and mouth
+
+The user removed the eye and the smile line from `head.svg` in Affinity and
+closed the fill of the muzzle. The mouth patch was deleted, and the renderer now
+draws the whole smile.
+
+A script fitted `face.eyeDrawing` to the traced eye: the white is a smooth
+closed curve inside the old outline, and the lines are a full outline. The pupil
+is an ellipse of the size of the traced one, and the highlight is a hole in it,
+so it moves with the pupil. The eye sits 3 px higher than the traced one, so
+that a shut eye doesn't cover the top of the muzzle. A surprised or scared eye
+grows down past it, so a blink in those expressions still covers a little of the
+muzzle. The box of the eye, `face.eye`, was fitted around the new eye, the brow
+fields that came from the old box are written out in `face.brow`, and the lids
+are clipped to the outer edge of the eye with `face.eyeClip`. The new `eyes`
+setting colors the pupil, and its first preset, `dark-brown`, has the traced
+color. The smile was fitted to the traced line, and the front teeth moved down
+under it.
+
+### No brows
+
+The user decided that the character has no brows, so the rig sets `face.brow` to
+`false`. The expressions show in the eyes, the lids and the mouth.

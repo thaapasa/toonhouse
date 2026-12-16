@@ -29,8 +29,10 @@ Props have no face.
       lasts until the next expression of the same actor.
 - [x] The expressions are neutral, happy, sad, angry, surprised, scared and
       sleepy. An actor is neutral until its first expression.
-- [x] Each expression has a strength from 0% to 100%, so that an actor can look
-      a little sad or very sad. The strength defaults to 100%.
+- [x] Each expression has a strength from 0% to 200%, so that an actor can look
+      a little sad or very sad. The strength defaults to 100%. Past 100% the
+      face goes further than the character is tuned for, such as eyes that bulge
+      when it is surprised.
 - [x] The face changes smoothly from one expression to the next in a short
       moment, instead of jumping.
 - [x] An expression shows with the mouth, the eyebrows and the eyelids. A
@@ -39,10 +41,10 @@ Props have no face.
 - [x] Every character in the library shows every expression. A new character
       gets its face data for the expressions when it is added.
 - [x] The eyes still blink during every expression.
-- [ ] A surprised or scared character opens its eyes wide, and a scared one's
+- [x] A surprised or scared character opens its eyes wide, and a scared one's
       pupils get small.
-- [ ] An expression can move where the eyes look, such as down when sad.
-- [ ] The mouth looks the same at rest as when it moves, so that it doesn't jump
+- [x] An expression can move where the eyes look, such as down when sad.
+- [x] The mouth looks the same at rest as when it moves, so that it doesn't jump
       when the character starts to talk or an expression starts.
 
 ## On the timeline
@@ -82,13 +84,6 @@ Props have no face.
   expression from the scene data at `t`, and builds the face from them.
 - The heads draw no eyes and no mouths. The renderer draws the whole eye and the
   whole mouth from the face data of each rig, so each character keeps its own
-  look. The eyebrows are drawn in code too. The steps go into
-  [assets/cutout-toons.md](../assets/cutout-toons.md).
-- The characters move to drawn faces one at a time, so for now the renderer also
-  draws the traced faces. When every character has `face.eyeDrawing`, make it
-  required and remove the support for traced faces: `mouthPatch` (the types, the
-  part ids, the `mouth-patch.svg` files, `rigEdit.ts`, `mouthMoves` and the
-  field filters in `faceTuning.ts`), the branches for a traced mouth and
-  `MOUTH_EPSILON`, the fallbacks for `colors.eye` and `colors.pupil`, the tests
-  of the mouth patch, and the mouth patch step in
+  look. The eyebrows are drawn in code too, unless the brows are a part of the
+  head, such as the bushy brows of the wizard. The steps go into
   [assets/cutout-toons.md](../assets/cutout-toons.md).

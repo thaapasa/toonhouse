@@ -235,7 +235,6 @@ draws them from the face data of the rig, so that both can move:
 4. Set `colors.eye` and `colors.pupil` in the rig to the colors of the traced
    white and pupil. The `eyes` color setting colors the role `pupil`.
 5. Fit the mouth to the traced mouth line, as the next paragraph describes.
-6. Delete the mouth patch of a character that has one.
 
 **Mouth.** In the rig, `face.mouth` sets the drawn mouth: `back` and `front` are
 the corners, `control` bends the upper lip, `lineWidth` sets the width of the
@@ -246,13 +245,7 @@ traced line, so that the mouth at rest looks like the traced one. Draw the
 traced line under the new one, with a grid, and keep them within about 1 px. An
 open mouth is the lip line closed by a curve below it. The bottom of a quadratic
 curve reaches only halfway to its control point, so place the tongue in the
-upper half of the drop. `corner` is the dimple at the back corner. It grows with
-the smile, so a mouth at rest has none.
-
-**Traced faces.** The characters that don't have `face.eyeDrawing` yet keep the
-eye and the mouth of their head SVG. The renderer draws only the lids over the
-eye, and a mouth patch, a layer in the skin color, covers the traced mouth while
-the drawn mouth shows. A new character gets a drawn face instead.
+upper half of the drop.
 
 **Brows.** The renderer draws the brows in code, as a curved stroke above the
 eye. If the head was traced with brows, remove them from the head SVG. If the
@@ -273,6 +266,13 @@ strength and the talking, change the values while a clip plays, and save the
 rig. The tab also sets the brow, how much the eye and the pupil grow, how far
 the pupil moves, and the corners, the bend and the line width of the mouth.
 Check that a surprised or scared eye doesn't grow into the hair.
+
+**Eye base.** The Eye base section of the Face tab moves and sizes the whole eye
+on the neutral face, sizes and moves its pupil, and sets the width of its lines.
+It sets `offset`, `scale`, `pupilScale`, `pupilOffset` and `lineScale` in
+`face.eyeDrawing`, and the lids and their clip move with the eye, so you don't
+need to edit the paths to make an eye larger or to place it. The library tests
+check the eye against its lids after the move.
 
 ### 6. Animate
 

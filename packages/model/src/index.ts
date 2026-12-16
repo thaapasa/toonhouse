@@ -29,6 +29,7 @@ export {
   CARTOON_VERSION,
   emptyContent,
   EXPRESSION_KINDS,
+  MAX_EXPRESSION_STRENGTH,
   MIN_SCENE_LENGTH,
   SCENE_TAIL,
 } from './cartoon.ts';

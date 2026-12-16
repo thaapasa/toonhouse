@@ -98,7 +98,7 @@
     "line": "#422517",
     "lid": "#fbc688",
     "eye": "#f7f7f5",
-    "pupil": "#0a0704",
+    "pupil": "#000000",
     "mouth": "#5a1414",
     "tongue": "#e74f5a"
   },
@@ -139,7 +139,6 @@
       "control": { "x": 274, "y": 303 },
       "lineWidth": { "back": 2.5, "front": 4.75 },
       "openDepth": 46,
-      "corner": "M245.5 292Q247.5 298 253.5 299",
       "tongue": {
         "cx": 263,
         "cy": 304,
@@ -211,7 +210,7 @@
     {
       "id": "eyes",
       "presets": [
-        { "id": "black", "colors": { "pupil": "#0a0704" } },
+        { "id": "black", "colors": { "pupil": "#000000" } },
         { "id": "brown", "colors": { "pupil": "#5a3418" } },
         { "id": "blue", "colors": { "pupil": "#2a6fd0" } },
         { "id": "green", "colors": { "pupil": "#2f8a3a" } },

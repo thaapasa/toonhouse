@@ -132,7 +132,7 @@ export function FaceLane(props: {
     const name = tr(`expression.${e.kind}`);
     const strength = Math.round(strengthOf(e) * 100);
     const label =
-      strength < 100 && e.kind !== 'neutral' ? `${name} ${strength} %` : name;
+      strength !== 100 && e.kind !== 'neutral' ? `${name} ${strength} %` : name;
     const at = frame(e.t);
     return (
       <div key={e.id} className="bubble-bar-wrap" style={{ top }}>

@@ -1,12 +1,13 @@
 // The edits of the faces of the actors: the talk spans and the expressions.
 // The talk spans are blocks that don't overlap, as the camera moves are.
 import { CONTENT_LIMITS } from '@toonhouse/api';
-import type {
-  Actor,
-  Expression,
-  ExpressionKind,
-  Scene,
-  TalkSpan,
+import {
+  type Actor,
+  type Expression,
+  type ExpressionKind,
+  MAX_EXPRESSION_STRENGTH,
+  type Scene,
+  type TalkSpan,
 } from '@toonhouse/model';
 import { clamp } from '@toonhouse/renderer';
 
@@ -154,13 +155,13 @@ export function moveExpression(
   return list.map((e) => (e.id === id ? { ...e, t: at } : e));
 }
 
-/** Sets the strength from 0 to 1, in whole percents. 1 is left out. */
+/** Sets the strength from 0 to `MAX_EXPRESSION_STRENGTH`, in whole percents. 1 is left out. */
 export function setStrength(
   list: readonly Expression[],
   id: string,
   strength: number,
 ): Expression[] {
-  const s = Math.round(clamp(strength, 0, 1) * 100) / 100;
+  const s = Math.round(clamp(strength, 0, MAX_EXPRESSION_STRENGTH) * 100) / 100;
   return list.map((e) => {
     if (e.id !== id) return e;
     const out = { ...e };

@@ -3,6 +3,7 @@ import {
   type CartoonContent as Content,
   CLIP_IDS,
   EXPRESSION_KINDS,
+  MAX_EXPRESSION_STRENGTH,
   SKY_PRESET_IDS,
 } from '@toonhouse/model';
 import { z } from 'zod';
@@ -153,7 +154,7 @@ const Expression = z.looseObject({
   id: Id,
   t: Time,
   kind: z.enum(EXPRESSION_KINDS),
-  strength: range({ min: 0, max: 1 }).exactOptional(),
+  strength: range({ min: 0, max: MAX_EXPRESSION_STRENGTH }).exactOptional(),
 });
 
 const Actor = z.looseObject({

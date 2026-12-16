@@ -63,6 +63,7 @@ describe('location', () => {
       talking: true,
     });
     expect(readLocation('?face=grumpy&strength=x', known).face).toEqual(rest);
-    expect(readLocation('?strength=400', known).face.strength).toBe(100);
+    expect(readLocation('?strength=150', known).face.strength).toBe(150);
+    expect(readLocation('?strength=400', known).face.strength).toBe(200);
   });
 });

@@ -92,7 +92,7 @@
   "outlineWidth": 4.5,
   "colors": {
     "eye": "#f6f5f4",
-    "pupil": "#101010",
+    "pupil": "#000000",
     "outline": "#392a20",
     "feathers": "#00ae47",
     "thigh": "#c9c9c4",

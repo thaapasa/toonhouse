@@ -92,7 +92,9 @@ export const sortedExpressions = (expressions: readonly Expression[]) =>
 function target(e: Expression): ExpressionWeights {
   if (e.kind === 'neutral') return { neutral: 1 };
   const s = strengthOf(e);
-  return { [e.kind]: s, neutral: 1 - s };
+  // Past full strength the expression grows on its own, without a negative
+  // share of neutral.
+  return { [e.kind]: s, neutral: Math.max(0, 1 - s) };
 }
 
 function mixWeights(

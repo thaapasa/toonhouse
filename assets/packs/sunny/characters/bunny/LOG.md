@@ -177,3 +177,8 @@ the old box are written out in `face.brow`, so that the brow stays where it was.
 The lids are clipped to the outer edge of the eye with `face.eyeClip`. The smile
 was fitted to the traced line, with its front corner at the end of the line, and
 the front teeth stay as they were.
+
+### No brows
+
+The user decided that the character has no brows, so the rig sets `face.brow` to
+`false`. The expressions show in the eyes, the lids and the mouth.

@@ -385,12 +385,9 @@ with brows of its own, such as the bushy brows of the wizard, whose rig sets
 `face.brow` to `false`. A blink closes the lids from where the expression has
 them.
 
-A head has a drawn face if its rig has `face.eyeDrawing`. The renderer and the
-studio check it only with `drawnFace` in `packages/renderer`, so a search for
-`drawnFace` finds every branch for drawn and traced faces. The SVG of such a
-head has no eye and no mouth. The renderer draws the whole eye from
-`eyeDrawing`, and on a cutout or a rabbit it always draws the mouth in code, so
-each character keeps its own look in its rig data. A bird with a drawn face gets
+The head SVGs have no eyes and no mouths. The renderer draws the whole eye from
+`face.eyeDrawing`, and on a cutout or a rabbit the whole mouth from
+`face.mouth`, so each character keeps its own look in its rig data. A bird gets
 only the eye in code, and its beak stays traced. `eyeNodes` draws the eye in
 this order: the white in the `eye` color, the pupil in the `pupil` color clipped
 to the white, the lines of the eye, and the lids. The lids cover the lines, so a
@@ -402,20 +399,13 @@ rest is the code mouth with the corners and the bend of the traced line, and
 `mouth.lineWidth` tapers its line like a traced one, so the mouth doesn't change
 when the character starts to talk.
 
-The heads that the renderer doesn't draw the face of yet are traced faces. Their
-SVG has the eye and the mouth, and the renderer draws only the lids over the
-eye. The head of a cutout was traced with its mouth closed. While the actor
-talks, or while the expression moves the mouth, the renderer covers that mouth
-with the mouth patch, a layer in the color of the skin, and draws a mouth in
-code over it. A neutral face that doesn't talk shows the traced mouth. While the
-actor talks, the mouth keeps the shape of the expression and opens further. The
-code for traced faces stays until every character has a drawn face.
+While the actor talks, the mouth keeps the shape of the expression and opens
+further.
 
 A bird opens its beak. The hen's beak can't smile, so her brows and lids show
 most of the expression. A clip can open the beak too as a part of its motion,
-such as the squawk of `flap`, with `beakOpen` in the pose. A rabbit with a
-traced face draws an open mouth under its traced smile, and a rabbit with a
-mouth patch or a drawn face draws the smile in code too, so that it can frown.
+such as the squawk of `flap`, with `beakOpen` in the pose. A rabbit's smile
+opens into a mouth with the front teeth under the upper lip.
 
 ### Speech bubbles
 

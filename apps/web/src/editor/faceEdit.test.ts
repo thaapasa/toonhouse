@@ -98,7 +98,8 @@ describe('expressions', () => {
     const list = [mark('a', 1)];
     expect(setStrength(list, 'a', 0.456)[0]!.strength).toBe(0.46);
     expect(setStrength(list, 'a', 1)[0]).not.toHaveProperty('strength');
-    expect(setStrength(list, 'a', 2)[0]).not.toHaveProperty('strength');
+    expect(setStrength(list, 'a', 2)[0]!.strength).toBe(2);
+    expect(setStrength(list, 'a', 3)[0]!.strength).toBe(2);
     expect(setStrength(list, 'a', -1)[0]!.strength).toBe(0);
   });
 

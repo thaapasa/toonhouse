@@ -137,6 +137,10 @@ describe('expressionAt', () => {
     close(expressionAt([mark(2, 'sad', 0.4)], 9), { sad: 0.4, neutral: 0.6 });
   });
 
+  it('doubles the expression at 200 %, with no neutral left', () => {
+    close(expressionAt([mark(1, 'surprised', 2)], 9), { surprised: 2 });
+  });
+
   it('shows a neutral face at strength 0', () => {
     close(expressionAt([mark(1, 'angry', 0)], 3), { neutral: 1 });
   });

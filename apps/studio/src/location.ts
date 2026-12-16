@@ -2,7 +2,11 @@
 // `?character=adventure%2Fcaptain`, so that a reload keeps it. The face that
 // the views preview is there too, so that a reload or a screenshot shows the
 // same expression.
-import { EXPRESSION_KINDS, type ExpressionKind } from '@toonhouse/model';
+import {
+  EXPRESSION_KINDS,
+  type ExpressionKind,
+  MAX_EXPRESSION_STRENGTH,
+} from '@toonhouse/model';
 
 /** The face that the views show. See `FacePreview`. */
 export interface FaceLocation {
@@ -54,7 +58,7 @@ function readFace(q: URLSearchParams): FaceLocation {
   return {
     kind: isKind(kind) ? kind : 'neutral',
     strength: Number.isFinite(strength)
-      ? Math.min(100, Math.max(0, strength))
+      ? Math.min(MAX_EXPRESSION_STRENGTH * 100, Math.max(0, strength))
       : 100,
     talking: q.get('talk') === '1',
   };

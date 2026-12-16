@@ -400,7 +400,7 @@ of that character. See [specs/characters.md](../specs/characters.md).
 - Treat the names as part of the asset, like the names of the parts. Saved
   cartoons will refer to them once the app has color presets.
 - Give a class to every path that the user can recolor, also in the parts that
-  you write by hand, such as a mouth patch in the color of the skin.
+  you write by hand, such as a skin path that closes a hole.
 
 The roles become color settings in the rig, as "Color settings" below describes.
 

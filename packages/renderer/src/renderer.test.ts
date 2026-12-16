@@ -25,20 +25,30 @@ import {
   WALK_SPEED,
 } from './clips/index.ts';
 import { type DrawNode, drawRig } from './draw.ts';
-import { drawnEyeOf, expressionShape } from './expression.ts';
+import {
+  browOf,
+  drawnEyeOf,
+  expressionShape,
+  eyeBase,
+  eyeBoxOf,
+} from './expression.ts';
 import {
   brow,
+  EYE_LIMIT,
   eyeNodes,
   lids,
   lidState,
   lipPoints,
   lowerLip,
+  MAX_MOUTH_OPEN,
   MOUTH_OPENS,
   mouthDrop,
+  mouthOpen,
+  pupilTransform,
   REST_MOUTH,
   taperedCurve,
 } from './face.ts';
-import { RESTING_FACE, talkAt } from './faces.ts';
+import { RESTING_FACE } from './faces.ts';
 import { rotate, sub, twoBoneJoint } from './math.ts';
 import { defaultDrawOrder, drawOrder } from './order.ts';
 import { clearOfGround } from './rabbit.ts';
@@ -80,13 +90,10 @@ function eyeDrawing(face: EyeFace): DrawnEye {
   };
 }
 
-/** A rig with a drawn face: a drawn eye, and no mouth patch. */
+/** A rig with a test eye that fills the eye box. */
 function drawnRig<R extends CutoutRig | BirdRig | RabbitRig>(r: R): R {
-  const parts = { ...r.parts } as Record<string, unknown>;
-  delete parts.mouthPatch;
   return {
     ...r,
-    parts,
     colors: { ...r.colors, eye: '#f7f7f5', pupil: '#0a0704' },
     face: { ...r.face, eyeDrawing: eyeDrawing(r.face) },
   } as R;
@@ -183,25 +190,11 @@ describe('faces', () => {
     }
   });
 
-  it('shows the traced mouth of a neutral face that does not talk', () => {
-    const frame = clipOf('cutout', 'idle').frameAt(0);
-    const drawn = (expression: Face['expression']) =>
-      parts(
-        drawRig(wizard, frame, {
-          facing: 1,
-          face: { ...RESTING_FACE, expression },
-        }).node,
-      );
-    expect(drawn({ neutral: 1 })).not.toContain('mouthPatch');
-    expect(drawn({ happy: 1 })).toContain('mouthPatch');
-    expect(drawn({ sleepy: 1 })).not.toContain('mouthPatch');
-  });
-
   it('draws no brow on a head with brows of its own', () => {
     for (const [, r] of [
       ['boy', drawnBoy],
       ['bird', bird],
-      ['rabbit', rabbit],
+      ['rabbit', { ...rabbit, face: { ...rabbit.face, brow: {} } }],
     ] as const) {
       const own = { ...r, face: { ...r.face, brow: false } } as Rig;
       const frame = restClip(r.kind).frameAt(0);
@@ -243,7 +236,7 @@ describe('drawn faces', () => {
 
   it('shuts the eye at a blink at any eye size', () => {
     for (const kind of EXPRESSION_KINDS) {
-      for (const eyeOpen of [-1, 1]) {
+      for (const eyeOpen of [-EYE_LIMIT, -1, 1, EYE_LIMIT]) {
         const shape = { ...expressionShape(face, kind), eyeOpen };
         const [outer] = eyeNodes(face, 1, shape, colors) as Group[];
         // The lids are the last child of the scaled eye, clipped to the box.
@@ -259,8 +252,8 @@ describe('drawn faces', () => {
     }
   });
 
-  it('clips the pupil to the eye and moves it at most by the reach', () => {
-    for (const look of [-2, -1, 0, 0.5, 1, 2]) {
+  it('clips the pupil to the eye and moves it at most by twice the reach', () => {
+    for (const look of [-3, -2, -1, 0, 0.5, 1, 2, 3]) {
       const shape = {
         ...expressionShape(face, 'neutral'),
         lookX: look,
@@ -278,13 +271,103 @@ describe('drawn faces', () => {
       // The middle of the pupil stays where it was, apart from the look.
       const dx = e + eye.pupilAt.x * s - eye.pupilAt.x;
       const dy = f + eye.pupilAt.y * s - eye.pupilAt.y;
-      expect(Math.abs(dx)).toBeLessThanOrEqual(eye.reach.x + 1e-9);
-      expect(Math.abs(dy)).toBeLessThanOrEqual(eye.reach.y + 1e-9);
+      expect(Math.abs(dx)).toBeLessThanOrEqual(EYE_LIMIT * eye.reach.x + 1e-9);
+      expect(Math.abs(dy)).toBeLessThanOrEqual(EYE_LIMIT * eye.reach.y + 1e-9);
       expect(s).toBeGreaterThan(0);
     }
   });
 
-  it('draws the mouth at rest and never the mouth patch', () => {
+  it('moves and sizes the whole eye with its lids from the base of the eye', () => {
+    const based = {
+      ...face,
+      brow: {},
+      eyeDrawing: {
+        ...face.eyeDrawing,
+        offset: { x: 4, y: -2 },
+        scale: { x: 1.5, y: 1.25 },
+      },
+    };
+    const { cx, cy, rx, ry } = face.eye;
+    expect(eyeBoxOf(based)).toEqual({
+      cx: cx + 4,
+      cy: cy - 2,
+      rx: rx * 1.5,
+      ry: ry * 1.25,
+    });
+    // The middle of the box moves by the offset, and a point on its edge
+    // moves out with the size.
+    const m = eyeBase(based);
+    const at = (x: number, y: number) => ({
+      x: m[0] * x + m[2] * y + m[4],
+      y: m[1] * x + m[3] * y + m[5],
+    });
+    expect(at(cx, cy)).toEqual({ x: cx + 4, y: cy - 2 });
+    expect(at(cx + rx, cy)).toEqual({ x: cx + 4 + rx * 1.5, y: cy - 2 });
+    // The eye and the lids are in one group with the base transform.
+    const shape = expressionShape(based, 'neutral');
+    const [group] = eyeNodes(based, 1, shape, colors);
+    expect((group as Group).transform).toEqual(m);
+    // The default brow follows the box.
+    expect(browOf(based).at).toEqual({
+      x: cx + 4,
+      y: cy - 2 - ry * 1.25 * 1.55,
+    });
+    // No base fields, or the defaults written out, change nothing.
+    const plain = { ...face, eyeDrawing: { ...face.eyeDrawing } };
+    const written = {
+      ...face,
+      eyeDrawing: {
+        ...face.eyeDrawing,
+        offset: { x: 0, y: 0 },
+        scale: { x: 1, y: 1 },
+        pupilScale: 1,
+        pupilOffset: { x: 0, y: 0 },
+      },
+    };
+    for (const kind of EXPRESSION_KINDS) {
+      const sh = expressionShape(face, kind);
+      expect(eyeNodes(written, 0.5, sh, colors)).toEqual(
+        eyeNodes(plain, 0.5, sh, colors),
+      );
+    }
+  });
+
+  it('widens the lines of the eye by the line scale', () => {
+    const shape = expressionShape(face, 'neutral');
+    const widths = (lineScale: number) =>
+      all(
+        eyeNodes(
+          { ...face, eyeDrawing: { ...face.eyeDrawing, lineScale } },
+          0,
+          shape,
+          colors,
+        ),
+      ).flatMap((n) =>
+        n.type === 'path' && n.stroke === colors.line && n.strokeWidth
+          ? [n.strokeWidth]
+          : [],
+      );
+    expect(widths(1)).toEqual(face.eyeDrawing.lines.map((l) => l.width));
+    expect(widths(2)).toEqual(face.eyeDrawing.lines.map((l) => l.width * 2));
+  });
+
+  it('sizes and moves the pupil from the base of the eye', () => {
+    const based = drawnEyeOf({
+      ...face,
+      eyeDrawing: {
+        ...face.eyeDrawing,
+        pupilScale: 1.5,
+        pupilOffset: { x: -3, y: 2 },
+      },
+    });
+    const m = pupilTransform(based, expressionShape(face, 'neutral'));
+    const { x, y } = based.pupilAt;
+    expect(m[0]).toBe(1.5);
+    expect(m[0] * x + m[4]).toBeCloseTo(x - 3, 9);
+    expect(m[3] * y + m[5]).toBeCloseTo(y + 2, 9);
+  });
+
+  it('draws the mouth at rest', () => {
     const frame = clipOf('cutout', 'idle').frameAt(0);
     const lip = lipPoints(face.mouth, REST_MOUTH);
     const line = taperedCurve(lip.back, lip.control, lip.front, 2, 5);
@@ -293,32 +376,16 @@ describe('drawn faces', () => {
         facing: 1,
         face: { ...RESTING_FACE, talking, open: talking ? 0.6 : 0 },
       }).node;
-      expect(parts(node)).not.toContain('mouthPatch');
       if (!talking) expect(JSON.stringify(node)).toContain(line);
-    }
-    for (const kind of EXPRESSION_KINDS) {
-      const node = drawRig(drawnBoy, frame, {
-        facing: 1,
-        face: { ...RESTING_FACE, expression: { [kind]: 1 } },
-      }).node;
-      expect(parts(node)).not.toContain('mouthPatch');
     }
   });
 
-  it('draws the whole smile of a drawn rabbit at rest', () => {
-    const drawn = drawnRig(rabbit);
+  it('draws the whole smile of a rabbit at rest', () => {
     const frame = clipOf('rabbit', 'idle').frameAt(0);
-    const node = drawRig(drawn, frame, { facing: 1 }).node;
-    expect(parts(node)).not.toContain('mouthPatch');
-    // The same rabbit with a traced face draws no smile at rest.
-    const traced = { ...drawn, face: { ...drawn.face } };
-    delete traced.face.eyeDrawing;
-    const { back, control, front } = lipPoints(drawn.face.mouth, REST_MOUTH);
+    const node = drawRig(rabbit, frame, { facing: 1 }).node;
+    const { back, control, front } = lipPoints(rabbit.face.mouth, REST_MOUTH);
     const lip = `M${back.x} ${back.y}Q${control.x} ${control.y} ${front.x} ${front.y}`;
     expect(JSON.stringify(node)).toContain(lip);
-    expect(
-      JSON.stringify(drawRig(traced, frame, { facing: 1 }).node),
-    ).not.toContain(lip);
   });
 
   it('opens the mouth smoothly from the lip line', () => {
@@ -353,23 +420,6 @@ describe('drawn faces', () => {
 });
 
 describe('drawRig', () => {
-  it('draws the mouth patch only while the character talks', () => {
-    const intervals = [{ start: 0.5, end: 2.5 }];
-    const drawn = (clip: 'idle' | 'walk' | 'wave', t: number) =>
-      parts(
-        drawRig(wizard, clipOf('cutout', clip).frameAt(t), {
-          facing: 1,
-          face: { ...RESTING_FACE, ...talkAt(intervals, t) },
-        }).node,
-      );
-    // Before the talking, during it and after it.
-    for (const clip of ['idle', 'walk', 'wave'] as const) {
-      expect(drawn(clip, 0)).not.toContain('mouthPatch');
-      expect(drawn(clip, 1)).toContain('mouthPatch');
-      expect(drawn(clip, 2.9)).not.toContain('mouthPatch');
-    }
-  });
-
   it('opens the hand for the wave', () => {
     const wave = clipOf('cutout', 'wave');
     expect(
@@ -813,5 +863,30 @@ describe('draw order', () => {
       drawRig({ ...rig, drawOrder: order }, idle, { facing: 1 }).node,
     );
     expect(drawn.lastIndexOf('foot')).toBeLessThan(drawn.indexOf('torso'));
+  });
+});
+
+describe('mouthOpen', () => {
+  it('lets an expression open the mouth past fully open, up to the limit', () => {
+    expect(mouthOpen(1.5, 0)).toBe(1.5);
+    expect(mouthOpen(5, 0)).toBe(MAX_MOUTH_OPEN);
+    expect(mouthOpen(-1, 0)).toBe(0);
+  });
+
+  it('opens the rest of the way when talking, and a wide mouth wider', () => {
+    expect(mouthOpen(0.5, 1)).toBe(1);
+    expect(mouthOpen(0.5, 0.5)).toBe(0.75);
+    expect(mouthOpen(1.5, 0)).toBe(1.5);
+    expect(mouthOpen(1.5, 1)).toBeCloseTo(1.85);
+    expect(mouthOpen(1.5, 0.5)).toBeGreaterThan(1.5);
+  });
+
+  it('opens without a jump as the expression opens the mouth', () => {
+    let last = mouthOpen(0, 0.8);
+    for (let e = 0.01; e <= 2; e += 0.01) {
+      const now = mouthOpen(e, 0.8);
+      expect(Math.abs(now - last)).toBeLessThan(0.02);
+      last = now;
+    }
   });
 });

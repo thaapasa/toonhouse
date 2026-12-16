@@ -79,10 +79,12 @@ export {
   browOf,
   DEFAULT_EXPRESSIONS,
   drawnEyeOf,
-  drawnFace,
   expressionShape,
+  eyeBase,
+  eyeBoxOf,
   NO_CHANGE,
 } from './expression.ts';
+export { MAX_MOUTH_OPEN } from './face.ts';
 export type { Interval } from './faces.ts';
 export {
   EXPRESSION_BLEND,

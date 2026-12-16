@@ -15,12 +15,10 @@ delete rig.motion;
 rig.scales = { ...rig.scales };
 delete rig.scales.torso;
 delete rig.scales.handOpen;
-// And without its face data, so that the face uses the defaults, and with a
-// traced eye.
+// And without its face data, so that the face uses the defaults.
 rig.face = { ...rig.face, mouth: { ...rig.face.mouth } };
 delete rig.face.brow;
 delete rig.face.expressions;
-delete rig.face.eyeDrawing;
 delete rig.face.mouth.lineWidth;
 const field = (r: Rig, id: string) => tuneFields(r).find((f) => f.id === id)!;
 
@@ -139,13 +137,8 @@ describe('face tuning', () => {
     expect(faceFields(testTree as Rig)).toEqual([]);
   });
 
-  it('tunes the eye only on a rig with a drawn eye', () => {
-    const traced = faceFields(rig);
-    expect(traced.some((f) => f.group === 'eye')).toBe(false);
+  it('tunes the eye with the defaults of the renderer as fallbacks', () => {
     const looks = ['expression.eyeOpen', 'expression.lookX'];
-    const tracedKeys = expressionFields(rig, 'scared').map((f) => f.id);
-    for (const id of looks) expect(tracedKeys).not.toContain(id);
-
     const drawn: CutoutRig = {
       ...rig,
       face: {
@@ -206,5 +199,24 @@ describe('face tuning', () => {
     expect(ids).not.toContain('expression.browRaise');
     expect(ids).not.toContain('expression.browTilt');
     expect(ids).toContain('expression.lidDroop');
+  });
+
+  it('moves and sizes the base of the eye, and goes back to the defaults', () => {
+    const base = faceFields(rig).filter((f) => f.group === 'eyeBase');
+    expect(base.map((f) => [f.id, f.fallback])).toEqual([
+      ['eyeBase.offset.x', 0],
+      ['eyeBase.offset.y', 0],
+      ['eyeBase.scale.x', 1],
+      ['eyeBase.scale.y', 1],
+      ['eyeBase.pupilScale', 1],
+      ['eyeBase.lineScale', 1],
+      ['eyeBase.pupilOffset.x', 0],
+      ['eyeBase.pupilOffset.y', 0],
+    ]);
+    const x = base[0]!;
+    const moved = withTune(rig, x, 6) as CutoutRig;
+    expect(moved.face.eyeDrawing.offset).toEqual({ x: 6 });
+    const back = withTune(moved, x, undefined) as CutoutRig;
+    expect(back.face.eyeDrawing).toEqual(rig.face.eyeDrawing);
   });
 });
