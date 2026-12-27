@@ -97,7 +97,7 @@ done
 MISE_ENV=art mise exec -- uv run --script assets/packs/sunny/characters/raincoat-girl/redraw/prep-torso.py \
   assets/work/raincoat/pieces/torso.png assets/work/raincoat/pieces/torso-prep.png
 for p in head torso hand hand-open foot; do
-  MISE_ENV=art mise run redraw-image -- assets/packs/sunny/characters/raincoat-girl/redraw/$p.json
+  MISE_ENV=art mise exec -- linocut redraw assets/packs/sunny/characters/raincoat-girl/redraw/$p.json
 done
 ```
 

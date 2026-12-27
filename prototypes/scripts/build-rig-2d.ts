@@ -4,7 +4,7 @@
 //
 // Usage: node scripts/build-rig-2d.ts <pieces-dir>
 // The pieces dir holds head, torso, hand, hand-open and foot, each as .png
-// (from split-sheet.ts) and .svg (from pnpm trace-image).
+// (from split-sheet.ts) and .svg (from linocut trace).
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 

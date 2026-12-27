@@ -1,6 +1,6 @@
 """Pads a background layer for the redraw.
 
-redraw-image keeps the fills a little inside the silhouette, and it takes the
+Linocut keeps the fills a little inside the silhouette, and it takes the
 edge of the frame for the edge of the silhouette. A layer that runs off the
 left, right and bottom edges would then get an outline along the frame. This
 script repeats the outermost column on each side, the bottom row and the two

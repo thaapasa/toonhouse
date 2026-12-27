@@ -38,7 +38,7 @@ To get the sources back and redraw the clumps:
 mkdir -p assets/work/flowering-bush/traced
 for p in clumpBig clumpMedium clumpSmall; do
   git show c2e0330:assets/props/flowering-bush/$p.svg > assets/work/flowering-bush/traced/$p.svg
-  MISE_ENV=art mise run redraw-image -- assets/packs/sunny/props/flowering-bush/redraw/$p.json
+  MISE_ENV=art mise exec -- linocut redraw assets/packs/sunny/props/flowering-bush/redraw/$p.json
 done
 ```
 

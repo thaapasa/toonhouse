@@ -18,8 +18,8 @@ them again.
 - `pnpm test`
 - `pnpm build`
 
-- `pnpm generate-image`, `pnpm render-svg`, `pnpm trace-image` and
-  `MISE_ENV=art mise run redraw-image`: make graphics. The last one needs
+- `pnpm generate-image`, `pnpm render-svg` and
+  `MISE_ENV=art mise exec -- linocut`: make graphics. The last one needs
   `MISE_ENV=art mise install` first. Read [assets/CLAUDE.md](assets/CLAUDE.md)
   before you use them. To make an animated character, follow
   [assets/cutout-toons.md](assets/cutout-toons.md).

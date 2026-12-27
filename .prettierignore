@@ -3,3 +3,6 @@ dist/
 coverage/
 .idea/
 design/project/
+# Installed by the skills command, which records a hash of the files.
+.claude/skills/linocut/
+skills-lock.json

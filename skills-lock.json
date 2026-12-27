@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "linocut": {
+      "commit": "e3d1bfe9564871cdc316a4b054999ae71d62c69e",
+      "computedHash": "5057c44d2a5285fc3d8fa63268bc1522b30e30ff8523e0bb292a04021949e6b8",
+      "skillPath": "skills/linocut/SKILL.md",
+      "source": "thaapasa/linocut",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

@@ -1,6 +1,6 @@
 """Finishes the redrawn torso and open hand of the wizard.
 
-redraw-image writes them to assets/work/wizard/redraw/ in the frames of the
+Linocut writes them to assets/work/wizard/redraw/ in the frames of the
 pieces of the parts sheet. The rig expects the frames of the traced parts:
 
 - the torso scaled to 0.9 (see "Splitting and tracing" in LOG.md)

@@ -72,7 +72,7 @@ mkdir -p assets/work/village/traced
 git show c4cb810:assets/backgrounds/village/trees.svg > assets/work/village/traced/trees.svg
 python3 assets/packs/sunny/backgrounds/village/redraw/prep-trees.py \
   assets/work/village/traced/trees.svg assets/work/village/traced/trees-prep.svg
-MISE_ENV=art mise run redraw-image -- assets/packs/sunny/backgrounds/village/redraw/trees.json
+MISE_ENV=art mise exec -- linocut redraw assets/packs/sunny/backgrounds/village/redraw/trees.json
 ```
 
 The houses and the ground need no prep script. Their configs read

@@ -71,7 +71,7 @@ python3 $R/prep-far.py $W/far.svg $W/far-prep.svg
 MISE_ENV=art mise exec -- uv run --script $R/prep-middle.py $W/middle.svg $W/middle-prep.svg
 python3 $R/prep-ground.py $W/ground.svg $W/ground-prep.svg
 for l in far middle ground; do
-  MISE_ENV=art mise run redraw-image -- $R/$l.json
+  MISE_ENV=art mise exec -- linocut redraw $R/$l.json
 done
 ```
 

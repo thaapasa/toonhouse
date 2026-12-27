@@ -47,7 +47,7 @@ tracing". Then redraw the parts:
 
 ```sh
 for p in head ear body paw foot; do
-  MISE_ENV=art mise run redraw-image -- assets/packs/sunny/characters/squirrel/redraw/$p.json
+  MISE_ENV=art mise exec -- linocut redraw assets/packs/sunny/characters/squirrel/redraw/$p.json
 done
 ```
 

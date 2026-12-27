@@ -1,6 +1,6 @@
 """Finishes the redrawn parts of the emo girl.
 
-redraw-image writes the head, the torso and the hands to assets/work/emo/redraw/.
+Linocut writes the head, the torso and the hands to assets/work/emo/redraw/.
 This script makes the parts in assets/packs/sunny/characters/emo-girl/ from them:
 
 - the head in three layers, each with a clip path (see "Hair layers" in LOG.md)

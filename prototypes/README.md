@@ -66,7 +66,7 @@ background and draws the arms and legs in code. All motion is written by hand in
 - One parts sheet from Draw Things (Qwen Image 2.1 Turbo, seed 12) with five
   pieces: the head with hair, the torso with the shorts, a relaxed hand, an open
   hand and a foot. `scripts/split-sheet.ts` cuts it into pieces by the islands
-  in the alpha channel, and `pnpm trace-image` traces each piece.
+  in the alpha channel, and VTracer traces each piece.
 - `scripts/build-rig-2d.ts` finds the neck, shoulder, hips, wrists and ankle
   from the shape of each piece and writes `public/2d/rig.json`.
 - One background from Draw Things (seed 21), traced the same way.

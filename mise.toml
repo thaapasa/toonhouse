@@ -4,7 +4,6 @@
 # CI checks that they match.
 node = "26.13.1"
 pnpm = "12.19.0"
-"github:visioncortex/vtracer" = "1.0.0-alpha.4"
 # For psql and pg_dump, which scripts/copy-prod-db.sh uses. pg_dump refuses to
 # dump a server with a newer major version, so keep this at the major version
 # of the production database.

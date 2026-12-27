@@ -6,7 +6,7 @@
 
 The hat and the beard share some blue-grey shades: the light streaks on the hat
 are almost the color of the beard, and the strands of the beard have the color
-of the hat shade. redraw-image picks the layer by color only, so this script
+of the hat shade. Linocut picks the layer by color only, so this script
 paints the grey pixels above the lower edge of the brim in the hat color and
 the grey pixels below it in the hair color.
 

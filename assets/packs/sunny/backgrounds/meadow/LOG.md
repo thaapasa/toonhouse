@@ -76,19 +76,19 @@ mkdir -p assets/work/bg-redraw/traced assets/work/bg-redraw/out
 git show 8ec6416:assets/backgrounds/meadow/hills.svg > assets/work/bg-redraw/traced/hills.svg
 python3 assets/packs/sunny/backgrounds/meadow/redraw/pad.py \
   assets/work/bg-redraw/traced/hills.svg assets/work/bg-redraw/traced/hills-pad.svg
-MISE_ENV=art mise run redraw-image -- assets/packs/sunny/backgrounds/meadow/redraw/hills.json
+MISE_ENV=art mise exec -- linocut redraw assets/packs/sunny/backgrounds/meadow/redraw/hills.json
 python3 assets/packs/sunny/backgrounds/meadow/redraw/finish.py \
   assets/work/bg-redraw/out/hills-pad.svg assets/packs/sunny/backgrounds/meadow/hills.svg
 ```
 
 ### Padding the frame
 
-`redraw-image` keeps the fills a little inside the silhouette, and it takes the
-edge of the frame for the edge of the silhouette. A layer that runs off the
-left, right or bottom edge then gets an outline along the frame. `pad.py`
-repeats the outermost pixels of the layer 24 px out from the frame before the
-redraw, and `finish.py` moves the redrawn paths back into the frame. The paths
-reach 24 px past the frame, and the `viewBox` hides that part.
+Linocut keeps the fills a little inside the silhouette, and it takes the edge of
+the frame for the edge of the silhouette. A layer that runs off the left, right
+or bottom edge then gets an outline along the frame. `pad.py` repeats the
+outermost pixels of the layer 24 px out from the frame before the redraw, and
+`finish.py` moves the redrawn paths back into the frame. The paths reach 24 px
+past the frame, and the `viewBox` hides that part.
 
 ### Colors and roles
 

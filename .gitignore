@@ -20,5 +20,5 @@ assets/work/
 # macOS folder metadata
 .DS_Store
 
-# Debug images of redraw-image
+# Debug images of Linocut
 *.labels.png

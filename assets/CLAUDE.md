@@ -174,7 +174,7 @@ up. These rules come from making the trees and the bushes.
 - For a bush, ask for clumps "with a flat bottom". Some seeds still draw a
   ground shadow or a darker band under a clump.
 - Dark green fills can trace with specks and thin lines along a jagged edge.
-  Redraw them with `redraw-image`, which removes both.
+  Redraw them with Linocut, which removes both.
 
 Give the prop its color settings, such as the leaves, the flowers and the bark,
 as "Color settings" below describes.
@@ -190,44 +190,37 @@ the ends of a wide clump off the ground.
 
 The graphics tools are in two places:
 
-- `pnpm generate-image`, `pnpm render-svg` and `pnpm trace-image` come with the
-  normal `mise install`.
-- `redraw-image` is a Python script, and its tools are in the mise environment
-  `art`. Run `MISE_ENV=art mise install` once to install Python and uv. The
-  first run of the script then installs its Python packages into the uv cache,
-  outside the project folder.
+- `pnpm generate-image` and `pnpm render-svg` come with the normal
+  `mise install`.
+- [Linocut](https://github.com/thaapasa/linocut) redraws and traces images. It
+  is in the mise environment `art`, together with the Python and uv that the
+  prep scripts and the finish scripts need. Run `MISE_ENV=art mise install` once
+  to install them, and run Linocut with `MISE_ENV=art mise exec -- linocut …`.
+  Don't install it globally, because `mise.art.toml` pins the version.
+
+The `linocut` skill in `.claude/skills/` explains how to use Linocut. Read it
+before you redraw or trace. This file adds only what is specific to Toonhouse.
+To update the skill, run `npx skills update linocut`.
+
+Linocut started as two scripts in this repo, `redraw-image` and `trace-image`.
+The `LOG.md` files use those names for the work that was done with them. The
+configs in the `redraw/` folders work in Linocut as they are.
 
 If `pnpm` or `node` isn't on the `PATH` in your shell, run it through mise:
 `mise exec -- pnpm render-svg …`.
 
 ## Redrawing
 
-`redraw-image` turns a generated image into an SVG that is easy to edit:
-
-- one path for the silhouette, in the outline color
-- one path for each fill color, on top of the silhouette
-- with `lines` in the config, one path for each line inside the outline, on top
-  of the fills.
-
-A line inside the outline is a mouth, a crease, the gap between two fingers or
-the border between two fills, such as around the ear. With `lines`, the fills
-close under each line, so that you can move or remove a line by editing one
-path. A line path keeps its exact shape, including where it gets thinner at the
-ends. Without `lines`, a line is a gap between the fills where the outline shows
-through.
-
-A fill also reaches a little under the fills above it, so that no seam shows
-between them. The script smooths the edges, removes specks and thin seams, fits
-curves with [Potrace](https://potrace.sourceforge.net/), and minifies the SVG
-with SVGO. The minifying keeps every path and its class.
-
-Use it for the pieces of characters and props, and for the layers of
-backgrounds.
+`linocut redraw` turns a generated image into an SVG with one path for the
+silhouette and one path for each fill color. Use it for the pieces of characters
+and props, and for the layers of backgrounds. For characters and props, add
+`"lines": {}` to the config, so that each line inside the outline, such as a
+mouth or a crease, is a path that you can edit or remove.
 
 ### Background layers
 
 For a background, make each layer both ways: redraw it, and trace it with
-`trace-image` as described in "Tracing" below. Compare the two and keep the
+`linocut trace` as described in "Tracing" below. Compare the two and keep the
 better one. Clean layers and color roles matter less for a background than for a
 character, because a background rarely needs color options, and one that does
 would be built by hand. So keep the trace when the redraw loses detail, grows a
@@ -289,12 +282,12 @@ For a character, use the colors of the rig for the layers it also draws:
 rig has no colors, so give every piece of a prop the same outline color, such as
 the outline of its trunk.
 
-Some parts need more than `redraw-image` writes, such as a clip path around a
-hair layer, a mirrored hand, or a pattern drawn by hand. Write a script that
-makes the final SVG from the redrawn one, and keep it in `redraw/` with the
-configs, as the emo character's `finish.py`. Set `"minify": false` in the
-configs whose output the finish script reads, and minify the final SVG with
-`MISE_ENV=art mise run redraw-image -- minify <svg>`.
+Some parts need more than Linocut writes, such as a clip path around a hair
+layer, a mirrored hand, or a pattern drawn by hand. Write a script that makes
+the final SVG from the redrawn one, and keep it in `redraw/` with the configs,
+as the emo character's `finish.py`. Set `"minify": false` in the configs whose
+output the finish script reads, and minify the final SVG with
+`MISE_ENV=art mise exec -- linocut minify <svg>`.
 
 A pattern drawn by a finish script, such as the emo character's plaid, is fixed
 when the SVG is made. Letting the app draw such patterns with the colors of a
@@ -310,8 +303,8 @@ of the SVG with their fills, and `--show`, which renders one of them in magenta
 at twice the size of the frame:
 
 ```sh
-MISE_ENV=art mise run redraw-image -- paths assets/work/fox/traced/head.svg
-MISE_ENV=art mise run redraw-image -- paths assets/work/fox/traced/head.svg --show 12 assets/work/fox/path-12.png
+MISE_ENV=art mise exec -- linocut paths assets/work/fox/traced/head.svg
+MISE_ENV=art mise exec -- linocut paths assets/work/fox/traced/head.svg --show 12 assets/work/fox/path-12.png
 ```
 
 Use `recolor` also when two roles have almost the same color, such as the eye
@@ -323,56 +316,29 @@ with prep scripts in `redraw/`.
 
 ### Steps
 
-Run the commands from the repo root.
+Follow the steps in the skill, with these additions:
 
-1. Write a starting config. `init` finds the main colors of the image, takes the
-   darkest one as the outline and lists the rest as fills, from the largest area
-   down:
+- Run the commands from the repo root, because the paths in a config are
+  relative to the current folder:
 
-   ```sh
-   MISE_ENV=art mise run redraw-image -- init assets/work/fox/head.png assets/work/fox/head.json
-   ```
+  ```sh
+  MISE_ENV=art mise exec -- linocut init assets/work/fox/head.png assets/work/fox/head.json
+  MISE_ENV=art mise exec -- linocut redraw assets/work/fox/head.json
+  MISE_ENV=art mise exec -- linocut compare assets/work/fox/head.png assets/work/fox/head.svg assets/work/fox/cmp.png
+  ```
 
-   The config writes its SVG next to itself, such as `assets/work/fox/head.svg`.
-   Change `out` if the SVG should go somewhere else.
+- The config writes its SVG next to itself. Change `out` if the SVG should go
+  somewhere else.
+- Name the layers as described in "Color roles" below.
+- Put the shades of a fill in the `also` list of its layer. The image model
+  often shades a fill even when the prompt asks for flat colors. A dark shade
+  along the edge of a shape is usually part of the outline.
+- Render the result on a colored background too, which shows holes and stray
+  edges:
 
-2. Edit the layers in the config. This is the step that decides how the result
-   looks:
-   - Keep one layer for each color that the part should have, such as the skin,
-     the hair, the eye white and the shirt. Give each a `name`, as described in
-     "Color roles" below.
-   - Put the shades and the leftovers of a color in the `also` list of the layer
-     they belong to. The image model often shades a fill even when the prompt
-     asks for flat colors.
-   - Put dark colors that draw lines in the outline layer. A dark shade along
-     the edge of a shape is usually part of the outline.
-   - Order the layers from the bottom up. An eye goes above the skin, and
-     stripes go above the shirt. If a layer should lie completely under a layer
-     above it, such as a shirt under its stripes, list that layer in its
-     `covers`.
-   - Set `out` to the SVG to write.
-   - Add `"lines": {}` to make each line its own path.
-
-3. Redraw the image, and render the result on a colored background:
-
-   ```sh
-   MISE_ENV=art mise run redraw-image -- assets/work/fox/head.json
-   pnpm render-svg assets/work/fox/head.svg assets/work/fox/head-check.png --background '#50a0dc'
-   ```
-
-4. Compare the result with the image. `compare` shows two images side by side,
-   each an SVG or a PNG, and `--crop` zooms in on a detail:
-
-   ```sh
-   MISE_ENV=art mise run redraw-image -- compare assets/work/fox/head.png assets/work/fox/head.svg assets/work/fox/cmp.png --width 1200 --crop 150,150,300,300
-   ```
-
-5. Change the config and run it again until the result matches. `--debug` writes
-   an image that shows the layer of every pixel, with the line paths in magenta.
-   It helps when a color goes to the wrong layer.
-
-Run `MISE_ENV=art mise run redraw-image -- --help` for the settings, such as how
-much to smooth the edges and how thin a seam is.
+  ```sh
+  pnpm render-svg assets/work/fox/head.svg assets/work/fox/head-check.png --background '#50a0dc'
+  ```
 
 ### Color roles
 
@@ -396,7 +362,7 @@ of that character. See [specs/characters.md](../specs/characters.md).
   for white flowers next to pink ones.
 - If two things in a part need different colors in some color preset, give them
   different colors in the image and separate layers, such as a shirt and the
-  logo on it. The script can't split one color into two roles.
+  logo on it. Linocut can't split one color into two roles.
 - Treat the names as part of the asset, like the names of the parts. Saved
   cartoons will refer to them once the app has color presets.
 - Give a class to every path that the user can recolor, also in the parts that
@@ -406,12 +372,11 @@ The roles become color settings in the rig, as "Color settings" below describes.
 
 ### Limits
 
-- The script can't fix a shape that is wrong in the source. A clean source gives
-  a clean result, so fix the prompt first.
-- A line that is thinner than `minLine` between two fills counts as a seam and
-  disappears. Lower `minLine` for a part with fine lines.
-- A patch smaller than `minArea` takes the color around it. This also removes
-  small details, such as the rim of a button. Lower `minArea` to keep them.
+The skill lists the settings that fix common problems. These need more than a
+setting:
+
+- A redraw can't fix a shape that is wrong in the source. A clean source gives a
+  clean result, so fix the prompt first.
 - A fill that is as dark as the outline, such as black hair, merges with the
   outline and gets no role of its own, so a color preset can't change it. Ask
   for a lighter color in the prompt, or accept it and write it in the `LOG.md`.
@@ -420,14 +385,13 @@ The roles become color settings in the rig, as "Color settings" below describes.
   finish script.
 - If a part is drawn at a small scale in the rig, its lines are thin in the
   pixels of the SVG. Raise `scale` and lower `minLine` and `smooth` for it.
-- A line wider than `lines.maxWidth` (8 px) stays part of the outline. Raise it
-  for thick lines, such as the leaf marks of the hedge.
+- A line wider than `lines.maxWidth` stays part of the outline. Raise it for
+  thick lines, such as the leaf marks of the hedge.
 - A line path is a filled shape, not a stroke. To make a line thicker, edit its
   outline.
-- Only a line that has fill around most of it becomes its own path. Where a line
-  runs into the outline along the edge, it is cut there, and the outline keeps
-  the rest. The wedges between the spikes of the boy's hair taper into the
-  outline, so they stay part of it.
+- Where a line runs into the outline along the edge, it is cut there, and the
+  outline keeps the rest. The wedges between the spikes of the boy's hair taper
+  into the outline, so they stay part of it.
 
 ## Color settings
 
@@ -537,18 +501,17 @@ of the same name, such as `skin`. Map the others in `colorRoles`, such as
 
 ## Tracing
 
-`trace-image` traces an image with VTracer. Use it to try each background layer
-both ways, as "Background layers" above describes. The harbor is traced, because
-its art is painted with texture and doesn't redraw well:
+`linocut trace` traces an image with VTracer and needs no config. Use it to try
+each background layer both ways, as "Background layers" above describes. The
+harbor is traced, because its art is painted with texture and doesn't redraw
+well:
 
 ```sh
-pnpm trace-image assets/work/fox.png assets/work/fox.svg
+MISE_ENV=art mise exec -- linocut trace assets/work/fox.png assets/work/fox.svg
 pnpm render-svg assets/work/fox.svg assets/work/fox-check.png --background '#50a0dc'
 ```
 
-`trace-image` traces the image with VTracer and minifies the SVG with SVGO.
-Check the result with `render-svg`. A colored background shows holes, stray
-edges and leftovers of the background.
+A colored background shows holes, stray edges and leftovers of the background.
 
 If two colors merge in the trace, run it again with a fixed palette. Pick the
 colors from the image, such as `--palette '#3a2410,#f8c48c,#e01010,#22b010'`.
@@ -556,14 +519,14 @@ colors from the image, such as `--palette '#3a2410,#f8c48c,#e01010,#22b010'`.
 ## Colors in the SVG files
 
 Write each color of an SVG as a hex color in a `fill` or `stroke` attribute,
-such as `fill="#3a2410"`. The redraw and the trace scripts already do this. The
-app tints the drawings at night, under dark clouds and on the far side of a
-character by changing these colors, so a color in a `style` attribute or a named
-color, such as `white`, doesn't get the tint. Gradients and patterns in the SVG
-don't get the tint either, so use flat colors.
+such as `fill="#3a2410"`. Linocut already does this. The app tints the drawings
+at night, under dark clouds and on the far side of a character by changing these
+colors, so a color in a `style` attribute or a named color, such as `white`,
+doesn't get the tint. Gradients and patterns in the SVG don't get the tint
+either, so use flat colors.
 
 ## What to commit
 
 Commit the final SVG, the `.prompt.json` of the image it came from and the
-`redraw-image` config. Don't commit the generated PNG files, because they are
-large and can be made again from the prompt.
+Linocut config. Don't commit the generated PNG files, because they are large and
+can be made again from the prompt.

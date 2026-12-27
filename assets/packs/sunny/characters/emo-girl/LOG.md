@@ -116,11 +116,11 @@ pieces of the parts sheet in `assets/work/emo/pieces/`. The configs are in
 `redraw/`. To make the pieces again, generate seed 11 with `parts.prompt.json`
 and split the sheet as described in "Splitting and tracing".
 
-redraw-image can't add a clip path or a transform, so `redraw/finish.py` makes
-the parts from the redrawn SVGs of the head, the torso and the hands:
+Linocut can't add a clip path or a transform, so `redraw/finish.py` makes the
+parts from the redrawn SVGs of the head, the torso and the hands:
 
 1. Run the configs:
-   `for p in head torso hand hand-open foot; do MISE_ENV=art mise run redraw-image -- assets/packs/sunny/characters/emo-girl/redraw/$p.json; done`.
+   `for p in head torso hand hand-open foot; do MISE_ENV=art mise exec -- linocut redraw assets/packs/sunny/characters/emo-girl/redraw/$p.json; done`.
    The foot goes straight to `foot.svg`, and the rest go to
    `assets/work/emo/redraw/`.
 2. Run `python3 assets/packs/sunny/characters/emo-girl/redraw/finish.py`. It

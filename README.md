@@ -55,8 +55,9 @@ as SVG. [assets/CLAUDE.md](assets/CLAUDE.md) describes how.
 ## Local development
 
 The project uses [mise](https://mise.jdx.dev) for its tools. `mise install`
-installs Node, pnpm, VTracer, dekit and the PostgreSQL client tools, and then
-the project dependencies. The tools for making graphics are in a separate mise
+installs Node, pnpm, dekit and the PostgreSQL client tools, and then the project
+dependencies. The tools for making graphics, such as
+[Linocut](https://github.com/thaapasa/linocut), are in a separate mise
 environment: `MISE_ENV=art mise install` installs them.
 
 The server needs PostgreSQL, which runs in Docker. `docker compose up -d` starts

@@ -101,7 +101,7 @@ tracing".
    `assets/work/wizard/redraw/head-prep.png`:
    `MISE_ENV=art mise exec -- uv run --script assets/packs/sunny/characters/wizard/redraw/prep-head.py assets/work/wizard/pieces/head.png assets/work/wizard/redraw/head-prep.png`.
 2. Run the configs:
-   `for p in head torso hand hand-open foot staff; do MISE_ENV=art mise run redraw-image -- assets/packs/sunny/characters/wizard/redraw/$p.json; done`.
+   `for p in head torso hand hand-open foot staff; do MISE_ENV=art mise exec -- linocut redraw assets/packs/sunny/characters/wizard/redraw/$p.json; done`.
    The torso and the open hand go to `assets/work/wizard/redraw/`, and the rest
    go straight to the parts.
 3. Run `python3 assets/packs/sunny/characters/wizard/redraw/finish.py`. It

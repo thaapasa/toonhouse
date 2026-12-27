@@ -37,7 +37,7 @@ To get the sources back and redraw the sections:
 mkdir -p assets/work/hedge/traced
 for p in sectionLong sectionMiddle sectionShort; do
   git show c2e0330:assets/props/hedge/$p.svg > assets/work/hedge/traced/$p.svg
-  MISE_ENV=art mise run redraw-image -- assets/packs/sunny/props/hedge/redraw/$p.json
+  MISE_ENV=art mise exec -- linocut redraw assets/packs/sunny/props/hedge/redraw/$p.json
 done
 ```
 

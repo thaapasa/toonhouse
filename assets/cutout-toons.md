@@ -120,8 +120,8 @@ while you work. When you add the character to the app, move the configs to
 `assets/packs/<pack>/characters/<name>/redraw/`:
 
 ```sh
-MISE_ENV=art mise run redraw-image -- init assets/work/<name>/pieces/head.png assets/work/<name>/pieces/head.json
-MISE_ENV=art mise run redraw-image -- assets/work/<name>/pieces/head.json
+MISE_ENV=art mise exec -- linocut init assets/work/<name>/pieces/head.png assets/work/<name>/pieces/head.json
+MISE_ENV=art mise exec -- linocut redraw assets/work/<name>/pieces/head.json
 pnpm render-svg assets/work/<name>/pieces/head.svg assets/work/<name>/check/head.png --background '#50a0dc'
 ```
 
@@ -310,8 +310,8 @@ Check these frames:
 ### 9. Commit
 
 Commit the SVGs, `rig.json`, the mouth patch, the `.prompt.json` of each
-generated image you used, the `redraw-image` configs in a `redraw/` folder, the
-code and the log. Don't commit the generated PNG files.
+generated image you used, the Linocut configs in a `redraw/` folder, the code
+and the log. Don't commit the generated PNG files.
 
 ## Known limits
 

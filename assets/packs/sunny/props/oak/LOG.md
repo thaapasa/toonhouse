@@ -50,7 +50,7 @@ To get the sources back and redraw the parts:
 mkdir -p assets/work/trees-redraw/oak/traced
 for p in trunk clumpBig clumpDark clumpLight clumpSmall; do
   git show c2e0330:assets/props/oak/$p.svg > assets/work/trees-redraw/oak/traced/$p.svg
-  MISE_ENV=art mise run redraw-image -- assets/packs/sunny/props/oak/redraw/$p.json
+  MISE_ENV=art mise exec -- linocut redraw assets/packs/sunny/props/oak/redraw/$p.json
 done
 ```
 
