@@ -105,9 +105,9 @@
       "pupilOffset": { "x": 0.5, "y": 1 }
     },
     "mouth": {
-      "back": { "x": 223, "y": 350 },
+      "back": { "x": 223, "y": 347 },
       "front": { "x": 248, "y": 351 },
-      "control": { "x": 236, "y": 345 },
+      "control": { "x": 236, "y": 347 },
       "lineWidth": { "back": 3.5, "front": 4 },
       "openDepth": 30,
       "tongue": {

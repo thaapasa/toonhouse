@@ -87,30 +87,23 @@
     "eyeDrawing": {
       "shape": "M172 131.5C180 124 195 120 216.5 120.5C218.5 127 218.5 135 215.5 141.5C205 147 186 143 172 131.5Z",
       "pupil": "M219 120C222 120 224 125 224 131C224 137 222 142 219 142C216 142 214 137 214 131C214 125 216 120 219 120Z",
-      "pupilAt": {
-        "x": 219,
-        "y": 131
-      },
+      "pupilAt": { "x": 219, "y": 131 },
       "lines": [
         {
           "d": "M172 131.5C180 124 195 120 216.5 120.5C218.5 127 218.5 135 215.5 141.5C205 147 186 143 172 131.5Z",
           "width": 2.5
         },
-        {
-          "d": "M172 131.5C180 124 195 120 216.5 120.5",
-          "width": 3.5
-        }
+        { "d": "M172 131.5C180 124 195 120 216.5 120.5", "width": 3.5 }
       ],
-      "reach": {
-        "x": 3,
-        "y": 3
-      }
+      "reach": { "x": 3, "y": 3 },
+      "pupilScale": 1.46,
+      "pupilOffset": { "x": -5.5 }
     },
     "mouth": {
       "back": { "x": 198.5, "y": 246 },
-      "front": { "x": 226, "y": 229 },
-      "control": { "x": 209, "y": 237.5 },
-      "lineWidth": { "back": 2.5, "front": 2.5 },
+      "front": { "x": 226, "y": 243 },
+      "control": { "x": 209, "y": 240 },
+      "lineWidth": { "back": 4.5, "front": 4.5 },
       "openDepth": 30,
       "tongue": {
         "cx": 209,
@@ -122,15 +115,26 @@
       }
     },
     "brow": {
-      "at": {
-        "x": 198,
-        "y": 108
-      },
+      "at": { "x": 198, "y": 108 },
       "length": 68,
       "angle": 4,
-      "arch": 8,
+      "arch": 2.5,
       "width": 12,
       "raise": 7
+    },
+    "expressions": {
+      "neutral": { "lookX": 0.05, "lookY": 0.75 },
+      "surprised": { "open": 0.55, "pupilSize": -0.05, "lookX": 0.6 },
+      "scared": { "pupilSize": 0 },
+      "sleepy": {
+        "browRaise": 0.1,
+        "browTilt": -0.35,
+        "lidTilt": -0.45,
+        "lidDroop": 0.7
+      },
+      "happy": { "eyeOpen": 0.3, "browRaise": 0.65 },
+      "sad": { "lookX": -0.15 },
+      "angry": { "browRaise": -0.45, "browTilt": 0.7 }
     }
   },
   "motion": { "hipHeight": 214, "groundOffset": 29 },
