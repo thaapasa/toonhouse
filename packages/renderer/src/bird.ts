@@ -3,6 +3,7 @@ import type {
   BirdFrame,
   BirdPartId,
   BirdRig,
+  Face,
   Matrix,
   Pt,
 } from '@toonhouse/model';
@@ -17,8 +18,10 @@ import {
   placed,
   rigOutline,
 } from './drawKit.ts';
-import { eyeLids } from './face.ts';
-import { add, deg, pinned, rotate, sub, twoBoneJoint } from './math.ts';
+import { blendShape } from './expression.ts';
+import { brow, eyeNodes, MAX_MOUTH_OPEN, mouthOpen } from './face.ts';
+import { RESTING_FACE } from './faces.ts';
+import { add, clamp, deg, pinned, rotate, sub, twoBoneJoint } from './math.ts';
 import { arrange, layered } from './order.ts';
 
 /**
@@ -33,7 +36,7 @@ export function legJoint(hip: Pt, ankle: Pt, thigh: number, shank: number) {
 export function drawBird(
   rig: BirdRig,
   frame: BirdFrame,
-  { facing }: DrawOptions,
+  { facing, face = RESTING_FACE }: DrawOptions,
 ): RigDrawing {
   const { pose } = frame;
   const { parts, colors, legs } = rig;
@@ -137,7 +140,7 @@ export function drawBird(
         transform: pinned(headAt, headAngle, rig.scales.head, parts.head.pivot),
         children:
           layer === undefined
-            ? headNodes(rig, frame.face, part)
+            ? headNodes(rig, frame.blink, face, pose.beakOpen, part)
             : [part('head', [1, 0, 0, 1, 0, 0], layer)],
       },
     ]),
@@ -173,24 +176,35 @@ export function drawBird(
   };
 }
 
+/** How far an expression opens a beak, against how far it opens a mouth. */
+const BEAK_EXPRESSION = 0.5;
+
 /**
- * The head with the face drawn on it, in head pixels: lids for blinking, and
- * the lower half of the beak turning down to open it.
+ * The head with the face drawn on it, in head pixels: lids for blinking and
+ * for the expression, the brow, and the lower half of the beak turning down
+ * to open it. A beak can't smile, so the brow and the lids show most of the
+ * expression. The clip can open the beak too, with `beakOpen`.
  */
 function headNodes(
   rig: BirdRig,
-  face: BirdFrame['face'],
+  blink: number,
+  face: Face,
+  beakOpen: number,
   part: (id: BirdPartId, transform: Matrix) => DrawNode,
 ): DrawNode[] {
   const f = rig.face;
   const { colors } = rig;
+  const shape = blendShape(f, face.expression);
   const nodes: DrawNode[] = [
     part('head', [1, 0, 0, 1, 0, 0]),
-    ...eyeLids(f, face.blink, { lid: colors.feathers, line: colors.line }),
+    ...eyeNodes(f, blink, shape, { ...colors, lid: colors.feathers }),
+    ...brow(f, shape, colors.brow ?? colors.line),
   ];
-  if (face.open > 0.02) {
+  const shown = clamp(shape.open, 0, MAX_MOUTH_OPEN) * BEAK_EXPRESSION;
+  const open = Math.max(mouthOpen(shown, face.open), beakOpen);
+  if (open > 0.02) {
     const { hinge, control, end, lower, openAngle } = f.beak;
-    const a = deg(openAngle) * face.open;
+    const a = deg(openAngle) * open;
     const turn = (p: Pt) => add(hinge, rotate(sub(p, hinge), a));
     const c2 = turn(control);
     const e2 = turn(end);

@@ -2,6 +2,8 @@ import {
   CARTOON_VERSION,
   type CartoonContent as Content,
   CLIP_IDS,
+  EXPRESSION_KINDS,
+  MAX_EXPRESSION_STRENGTH,
   SKY_PRESET_IDS,
 } from '@toonhouse/model';
 import { z } from 'zod';
@@ -43,6 +45,8 @@ export const CONTENT_LIMITS = {
    * it on the timeline.
    */
   bubbleLength: { min: 0.1, max: 86_400 },
+  /** As short as a bubble, for the same reason. */
+  talkLength: { min: 0.1, max: 86_400 },
   /** The sizes of a bubble, in frame pixels. */
   bubbleWidth: { min: 0, max: 200_000 },
   /**
@@ -81,6 +85,8 @@ export const CONTENT_LIMITS = {
   actions: 10_000,
   pathPoints: 10_000,
   bubbles: 10_000,
+  talks: 10_000,
+  expressions: 10_000,
   cameraEntries: 10_000,
   timeChanges: 10_000,
   weatherChanges: 10_000,
@@ -138,6 +144,19 @@ const CastMember = z.looseObject({
   settings: Settings,
 });
 
+const TalkSpan = z.looseObject({
+  id: Id,
+  t: Time,
+  length: range(L.talkLength),
+});
+
+const Expression = z.looseObject({
+  id: Id,
+  t: Time,
+  kind: z.enum(EXPRESSION_KINDS),
+  strength: range({ min: 0, max: MAX_EXPRESSION_STRENGTH }).exactOptional(),
+});
+
 const Actor = z.looseObject({
   id: Id,
   asset: Asset,
@@ -146,6 +165,8 @@ const Actor = z.looseObject({
   facing: z.union([z.literal(1), z.literal(-1)]),
   overrides: Settings.exactOptional(),
   actions: z.array(Action).max(L.actions),
+  talks: z.array(TalkSpan).max(L.talks).exactOptional(),
+  expressions: z.array(Expression).max(L.expressions).exactOptional(),
 });
 
 const Color = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -185,6 +206,7 @@ const Bubble = z.looseObject({
   borderColor: Color,
   borderWidth: range(L.borderWidth),
   pop: z.boolean().exactOptional(),
+  talk: z.boolean().exactOptional(),
 });
 
 const CameraView = z.looseObject({
@@ -343,11 +365,12 @@ export type SaveContentRequest = z.infer<typeof SaveContentRequest>;
 export const SaveContentResponse = z.object({ revision: Revision });
 
 /**
- * Why the server refused a save with 409: the web app knows an older version
- * of the format, or someone saved the content after the revision that the
- * save edited.
+ * Why the server refused a save or a load of the content with 409: the web
+ * app knows an older version of the format, someone saved the content after
+ * the revision that the save edited, or the server couldn't upgrade the
+ * cartoon to the latest format.
  */
 export const ContentConflict = z.object({
   error: z.string(),
-  reason: z.enum(['version', 'revision']),
+  reason: z.enum(['version', 'revision', 'broken']),
 });

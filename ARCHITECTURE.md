@@ -155,9 +155,11 @@ into a color for each role. Two places use those colors:
 - `PartSymbols` in `packages/stage` paints each path of a role in the color of
   the role, when it parses the SVG layers.
 - `colorRig` gives the colors to what the renderer draws itself, such as the
-  rubber-hose limbs, the sleeves and the eyelids. Each drawn color follows the
-  role of the same name, such as `skin` or `outline`, or the role that
-  `colorRoles` of the rig names for it, such as `lid: "skin"`.
+  rubber-hose limbs, the sleeves, the eyelids and a drawn eye. Each drawn color
+  follows the role of the same name, such as `skin` or `outline`, or the role
+  that `colorRoles` of the rig names for it, such as `lid: "skin"`. A drawn eye
+  has the roles `eye` for the white and `pupil` for the pupil, so the eye color
+  setting of a character works for a drawn eye as it did for a traced one.
 
 A preset can also draw a pattern over a role, such as stars on a robe, in
 `patterns`. `PartSymbols` draws the tiles of the pattern over each path of the
@@ -351,10 +353,59 @@ stage looks up the parts of a group under the prefix of its actor.
 ### Clips as code
 
 For now, the clips are TypeScript code in `packages/renderer`: each clip is a
-function from the time `t` to a pose and a face. This kept the motion of the
-prototype, where the walk ties the steps to the distance walked so that the feet
-don't slide. Clips with keyframes, stored as JSON and edited in the studio, may
-come later as a second kind of clip.
+function from the time `t` to a pose and the blinks of the eyes. This kept the
+motion of the prototype, where the walk ties the steps to the distance walked so
+that the feet don't slide. Clips with keyframes, stored as JSON and edited in
+the studio, may come later as a second kind of clip.
+
+### Faces
+
+The face of a character doesn't come from its clip. The renderer builds it in
+`faceAt` from the scene data at `t`: the actor talks during its talk spans and
+while its attached bubbles show, unless a bubble has `talk: false`. Times that
+overlap join into one, so that the mouth doesn't close between two bubbles. The
+mouth opens and closes at random, from a hash of the time and of the actor id,
+so that two actors don't talk in step. It opens and closes smoothly at the ends
+of each time. The face goes to `drawRig` in the options, apart from the frame of
+the clip. A scene without a set length lasts until its last talk span ends, but
+without the extra seconds that it gets after its last action. Format version 2
+turned each `talk` action into a talk span, and a last one talked until the
+scene ended, so the span ends there, and the scene keeps its old length.
+
+The expressions of the actor give the weight of each expression at `t`. The face
+is neutral until the first one, and it changes to each new expression over
+`EXPRESSION_BLEND` seconds, from where it was. An expression changes the face by
+the fields of `ExpressionShape`: it moves the brows, the lids and the mouth, and
+on a drawn eye also the size of the eye and the pupil, and where the eye looks.
+The renderer has a default shape for each expression, and each rig can change
+the fields that don't suit its face in `face.expressions`. The rig also sets how
+far a field goes at 1, such as how far the brow moves up, so the same expression
+works on every face. The renderer draws the brows in code, apart from a head
+with brows of its own, such as the bushy brows of the wizard, whose rig sets
+`face.brow` to `false`. A blink closes the lids from where the expression has
+them.
+
+The head SVGs have no eyes and no mouths. The renderer draws the whole eye from
+`face.eyeDrawing`, and on a cutout or a rabbit the whole mouth from
+`face.mouth`, so each character keeps its own look in its rig data. A bird gets
+only the eye in code, and its beak stays traced. `eyeNodes` draws the eye in
+this order: the white in the `eye` color, the pupil in the `pupil` color clipped
+to the white, the lines of the eye, and the lids. The lids cover the lines, so a
+shut eye shows only skin and the lash line. The whole eye scales around the
+middle of the `eye` box by `eyeOpen`, and the lids are in the same pixels, so a
+blink shuts the eye at any size. The pupil moves by `lookX` and `lookY` up to
+the reach of the eye, and grows around `pupilAt` by `pupilSize`. The mouth at
+rest is the code mouth with the corners and the bend of the traced line, and
+`mouth.lineWidth` tapers its line like a traced one, so the mouth doesn't change
+when the character starts to talk.
+
+While the actor talks, the mouth keeps the shape of the expression and opens
+further.
+
+A bird opens its beak. The hen's beak can't smile, so her brows and lids show
+most of the expression. A clip can open the beak too as a part of its motion,
+such as the squawk of `flap`, with `beakOpen` in the pose. A rabbit's smile
+opens into a mouth with the front teeth under the upper lip.
 
 ### Speech bubbles
 
@@ -446,28 +497,36 @@ as its own: the save of the kept edits as the next revision, which a closing
 editor sends. A later save of that editor may have newer edits, since it may
 still be open in another window.
 
-#### Planned upgrades
+#### Upgrades
 
-A change that breaks the old cartoons gets a new version and an upgrade. None of
-this is built yet, so the first such change must build it.
-
-When the format changes so that old cartoons no longer fit it, the version goes
-up by one, and `packages/model` gets a converter from the previous version to
-the new one. The converters are pure functions, and they run in a chain, so a
-cartoon at version 1 goes through every converter up to the latest version. The
-tests keep a saved cartoon of each old version and check that it upgrades to the
-latest one.
+A change that breaks the old cartoons gets a new version and an upgrade. When
+the format changes so that old cartoons no longer fit it, `CARTOON_VERSION` goes
+up by one, and `CONVERTERS` in `packages/model` gets a converter from the
+previous version to the new one. The converters are pure functions on plain
+JSON, and `upgradeContent` runs them in a chain, so a cartoon at version 1 goes
+through every converter up to the latest version. The schema checks the result
+after the last converter. The tests in `apps/web/src/format` keep a saved
+cartoon of each old version and check that it upgrades to the latest one.
 
 A change to the library can also need a new version. If a character, a prop, a
 clip or a background is renamed, removed or changes its structure, such as the
 bones of a rig, the converter updates the cartoons that refer to it.
 
-At startup, the server upgrades every cartoon that has an older version and
-saves the result. If a converter fails on a cartoon, the server marks that
-cartoon as broken and goes on with the startup. The web app can't open a broken
-cartoon, so that the developer can fix it by hand. Because of this, the server
-reads and sends only cartoons in the latest format. The export client sends its
-version too, and the server tells an old export client to update.
+At startup, after the migrations, the server upgrades every cartoon that has an
+older version and saves the result. The upgrade keeps the revision of the
+content, so an editor that is still open on the old version gets 409 for the
+version at its next save and loads the new web app. If a converter or the schema
+fails on a cartoon, the server logs the error, marks the cartoon as broken in
+`content_broken`, and goes on. It tries the broken cartoons again at each
+startup, so a fixed converter or content fixed by hand clears the mark. The list
+shows a broken cartoon with a mark, the server answers 409 with the reason
+`broken` to a load or a save of its content, and the web app doesn't open it.
+The developer can then fix it by hand. Because of this, the server reads and
+sends only cartoons in the latest format.
+
+The editor upgrades the edits that it kept in the browser before it uses them,
+so that edits kept by an older web app aren't lost. The export client will send
+its version too, and the server will tell an old export client to update.
 
 The web app calls the API under `/api/app`. The server serves the build of the
 web app from `apps/web/dist`, and every other path gets its `index.html`.

@@ -2,6 +2,7 @@
 // when the editor closed before a save. The next editor of the cartoon starts
 // from them and saves them.
 import { SavedContent } from '@toonhouse/api';
+import { upgradeContent } from '@toonhouse/model';
 
 const key = (cartoonId: string) => `toonhouse-unsaved-${cartoonId}`;
 
@@ -16,11 +17,19 @@ export function keepContent(cartoonId: string, saved: SavedContent): boolean {
   }
 }
 
-/** The kept edits of a cartoon, if they are there and still fit the format. */
+/**
+ * The kept edits of a cartoon, upgraded to the latest format, if they are
+ * there and the upgrade works.
+ */
 export function keptContent(cartoonId: string): SavedContent | null {
   try {
     const text = localStorage.getItem(key(cartoonId));
-    return text ? SavedContent.parse(JSON.parse(text)) : null;
+    if (!text) return null;
+    const kept = JSON.parse(text) as { content?: unknown };
+    return SavedContent.parse({
+      ...kept,
+      content: upgradeContent(kept.content),
+    });
   } catch {
     return null;
   }

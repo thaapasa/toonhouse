@@ -1,9 +1,15 @@
 // Plays every clip on every character and prop of the library, and draws
 // every background in several kinds of weather, so that a new asset can't
 // break the renderer without a failing test.
-import type { Background, Clip } from '@toonhouse/model';
+import {
+  type Background,
+  type Clip,
+  EXPRESSION_KINDS,
+  type Pt,
+} from '@toonhouse/model';
 import {
   clipsFor,
+  drawnEyeOf,
   drawRig,
   drawScene,
   restClip,
@@ -54,7 +60,10 @@ describe('library rigs', () => {
       const pa = numbers(a.pose);
       const pb = numbers(b.pose);
       pa.forEach((v, i) => expect(pb[i]).toBeCloseTo(v, 6));
-      expect('face' in b && b.face).toEqual('face' in a && a.face);
+      expect('blink' in b && b.blink).toBeCloseTo(
+        'blink' in a ? a.blink : 0,
+        6,
+      );
     });
 
     it('draws finite numbers at every frame', () => {
@@ -63,6 +72,217 @@ describe('library rigs', () => {
         for (const n of numbers(drawing)) expect(Number.isFinite(n)).toBe(true);
       }
     });
+  });
+});
+
+describe('library faces', () => {
+  describe.each(CHARACTERS.map((c) => [c.id, c.rig] as const))(
+    '%s',
+    (_, rig) => {
+      it('draws every expression, talking or not, with finite numbers', () => {
+        for (const blink of [0, 1]) {
+          const frame = { ...restClip(rig.kind).frameAt(0), blink };
+          for (const kind of EXPRESSION_KINDS) {
+            for (const strength of [0.5, 1]) {
+              for (const open of [0, 0.5, 1]) {
+                const face = {
+                  talking: open > 0,
+                  open,
+                  expression: { [kind]: strength, neutral: 1 - strength },
+                };
+                const drawing = drawRig(rig, frame, { facing: 1, face });
+                for (const n of numbers(drawing))
+                  expect(Number.isFinite(n)).toBe(true);
+                // The numbers in the path data don't show to `numbers`.
+                expect(JSON.stringify(drawing)).not.toContain('NaN');
+              }
+            }
+          }
+        }
+      });
+    },
+  );
+});
+
+/**
+ * Points along SVG path data, 16 on each segment. It reads the commands that
+ * the hand-written face paths use, and throws on an arc, which it can't
+ * sample.
+ */
+function pathPoints(d: string): Pt[] {
+  const tokens = d.match(/[a-zA-Z]|-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/g) ?? [];
+  const points: Pt[] = [];
+  let i = 0;
+  let cmd = '';
+  let at = { x: 0, y: 0 };
+  let start = at;
+  let last = at;
+  const num = () => Number(tokens[i++]);
+  const curve = (ps: Pt[]) => {
+    for (let k = 1; k <= 16; k++) {
+      const u = k / 16;
+      // De Casteljau on the control points.
+      let q = ps;
+      while (q.length > 1) {
+        q = q.slice(1).map((p, j) => ({
+          x: q[j]!.x + (p.x - q[j]!.x) * u,
+          y: q[j]!.y + (p.y - q[j]!.y) * u,
+        }));
+      }
+      points.push(q[0]!);
+    }
+  };
+  while (i < tokens.length) {
+    if (/[a-zA-Z]/.test(tokens[i]!)) cmd = tokens[i++]!;
+    const rel = cmd === cmd.toLowerCase();
+    const pt = (): Pt => {
+      const x = num();
+      const y = num();
+      return rel ? { x: at.x + x, y: at.y + y } : { x, y };
+    };
+    switch (cmd.toUpperCase()) {
+      case 'M':
+        at = start = last = pt();
+        points.push(at);
+        // Pairs after a move are lines.
+        cmd = rel ? 'l' : 'L';
+        break;
+      case 'L': {
+        const p = pt();
+        curve([at, p]);
+        at = last = p;
+        break;
+      }
+      case 'H': {
+        const x = num();
+        const p = { x: rel ? at.x + x : x, y: at.y };
+        curve([at, p]);
+        at = last = p;
+        break;
+      }
+      case 'V': {
+        const y = num();
+        const p = { x: at.x, y: rel ? at.y + y : y };
+        curve([at, p]);
+        at = last = p;
+        break;
+      }
+      case 'C': {
+        const c1 = pt();
+        const c2 = pt();
+        const p = pt();
+        curve([at, c1, c2, p]);
+        at = p;
+        last = c2;
+        break;
+      }
+      case 'S': {
+        const c1 = { x: 2 * at.x - last.x, y: 2 * at.y - last.y };
+        const c2 = pt();
+        const p = pt();
+        curve([at, c1, c2, p]);
+        at = p;
+        last = c2;
+        break;
+      }
+      case 'Q': {
+        const c = pt();
+        const p = pt();
+        curve([at, c, p]);
+        at = p;
+        last = c;
+        break;
+      }
+      case 'T': {
+        const c = { x: 2 * at.x - last.x, y: 2 * at.y - last.y };
+        const p = pt();
+        curve([at, c, p]);
+        at = p;
+        last = c;
+        break;
+      }
+      case 'Z':
+        curve([at, start]);
+        at = last = start;
+        break;
+      default:
+        throw new Error(`Can't sample the ${cmd} command of ${d}`);
+    }
+  }
+  return points;
+}
+
+/** Whether `p` is inside the polygon through `poly`. */
+function insidePolygon(p: Pt, poly: Pt[]) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const a = poly[i]!;
+    const b = poly[j]!;
+    if (
+      a.y > p.y !== b.y > p.y &&
+      p.x < ((b.x - a.x) * (p.y - a.y)) / (b.y - a.y) + a.x
+    ) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+/** The characters with the eye that the renderer draws for them. */
+const drawnFaces = CHARACTERS.flatMap(({ id, rig }) =>
+  rig.kind === 'prop' ? [] : [[id, rig, drawnEyeOf(rig.face)] as const],
+);
+
+describe.each(drawnFaces)('drawn face of %s', (_, rig, eye) => {
+  // The rig files are JSON, so the types don't check them.
+  it('has the colors of its eye', () => {
+    expect(rig.colors.eye).toBeDefined();
+    expect(rig.colors.pupil).toBeDefined();
+  });
+
+  it('keeps the eye inside the clip of the lids, so a shut eye shows none of it', () => {
+    const { eye: box, eyeClip } = rig.face;
+    const clip = eyeClip ? pathPoints(eyeClip) : undefined;
+    const covered = (p: Pt) =>
+      clip
+        ? insidePolygon(p, clip)
+        : ((p.x - box.cx) / box.rx) ** 2 + ((p.y - box.cy) / box.ry) ** 2 < 1;
+    // Each point needs a margin of 1 px inside the clip, since the edge of the
+    // clip is smoothed and lets a line right at it show through.
+    const margin = 1;
+    const around = (p: Pt, r: number) =>
+      Array.from({ length: 16 }, (_, k) => {
+        const a = (k * Math.PI) / 8;
+        return { x: p.x + r * Math.cos(a), y: p.y + r * Math.sin(a) };
+      });
+    for (const p of pathPoints(eye.shape)) {
+      for (const q of around(p, margin)) {
+        expect(covered(q), `white at ${q.x} ${q.y}`).toBe(true);
+      }
+    }
+    // A line reaches half its width past its middle, in every direction.
+    for (const line of eye.lines) {
+      for (const p of pathPoints(line.d)) {
+        for (const q of around(p, (line.width * eye.lineScale) / 2 + margin)) {
+          expect(covered(q), `line at ${q.x} ${q.y}`).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('keeps the pupil inside the eye box at its reach', () => {
+    const { cx, cy, rx, ry } = rig.face.eye;
+    for (const [dx, dy] of [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ] as const) {
+      // In the pixels of the eye data, where the box of the eye is too.
+      const x = eye.pupilAt.x + eye.pupilOffset.x + dx * eye.reach.x;
+      const y = eye.pupilAt.y + eye.pupilOffset.y + dy * eye.reach.y;
+      expect(((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2).toBeLessThan(1);
+    }
   });
 });
 

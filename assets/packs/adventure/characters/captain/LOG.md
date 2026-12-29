@@ -152,3 +152,33 @@ colors the inside of the cuff and the sole.
   colors both. At the default colors, only the edges changed a little.
 - The pupil is part of the outline paths, so the captain has no eye setting. The
   earring and the belt keep their colors.
+
+## Face
+
+The traced brow was a gap in the skin, so a skin-colored path in
+`head-front.svg` now covers it, and the brow is drawn in code at the same place
+(`face.brow`). The drawn mouth hides the traced lips while it shows. The face
+data is a first round, to be tuned in the Face tab of the studio.
+
+## Drawn eye and mouth
+
+The white, the upper lid line with its flick and the mouth line were removed
+from `head-front.svg`. The pupil was a hole in the skin, so a skin path after
+the main skin path closes the hole. The mouth patch was deleted.
+
+`face.eyeDrawing` was drawn by hand over the traced eye, because a fitted curve
+didn't follow its narrow, pointed shape: the white, a full outline, the upper
+lid with its flick as a thicker line, and a pupil at the front edge. The pupil
+moves at most 3 px. The box of the eye, `face.eye`, was fitted around the new
+eye, and the lids are clipped to its outer edge with `face.eyeClip`. The new
+`eyes` setting colors the pupil, and its first preset, `black`, has the traced
+color. The mouth was fitted to the traced line.
+
+The lips stay in `head-front.svg`, because the skin presets color them and the
+renderer has no lips of its own. The code mouth draws over them, so a frown
+crosses the lips, which don't move.
+
+The traced brow is still in the head SVG, under the skin path that covers it.
+Its edge showed past that path as a thin dark line, so the path got a stroke in
+the skin color that makes it a little larger. The clean fix is to delete the
+traced brow from the head in Affinity, and then the covering path.

@@ -1,6 +1,6 @@
 // The sitting pose of a rabbit and the pieces of motion that its clips share.
 // All values are in sheet pixels, for the proportions of the bunny.
-import type { Pt, RabbitFace, RabbitPose } from '@toonhouse/model';
+import type { Pt, RabbitPose } from '@toonhouse/model';
 
 import { deg, rotate, smoothstep } from '../../math.ts';
 
@@ -71,8 +71,6 @@ export function sitting(lift = 0): RabbitPose {
     footFarAngle: 0,
   };
 }
-
-export const quietFace = (blink: number): RabbitFace => ({ open: 0, blink });
 
 /**
  * A quick flick of an ear that starts at `at`: it snaps back and swings in

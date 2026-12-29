@@ -84,29 +84,16 @@ export function withAttachment(rig: Rig, a: Attachment, p: Pt): Rig {
 
 type Parts = Partial<Record<PartId, RigPart>>;
 
-/** The pieces with a pivot to edit. The mouth patch moves with the head. */
+/** The pieces with a pivot to edit. */
 export const pieces = (rig: Rig): PartId[] =>
-  (Object.keys(rig.parts) as PartId[]).filter((id) => id !== 'mouthPatch');
+  Object.keys(rig.parts) as PartId[];
 
 export const pieceOf = (rig: Rig, part: PartId): RigPart =>
   (rig.parts as Parts)[part]!;
 
 export function withPivot(rig: Rig, part: PartId, p: Pt): Rig {
   const parts = rig.parts as Parts;
-  const old = parts[part]!.pivot;
   const next: Parts = { ...parts, [part]: { ...parts[part]!, pivot: p } };
-  // The mouth patch is drawn in head pixels with the head pivot, so it keeps
-  // its place on the face only if its pivot moves with the head's.
-  const patch = parts.mouthPatch;
-  if (part === 'head' && patch) {
-    next.mouthPatch = {
-      ...patch,
-      pivot: {
-        x: patch.pivot.x + p.x - old.x,
-        y: patch.pivot.y + p.y - old.y,
-      },
-    };
-  }
   return { ...rig, parts: next } as Rig;
 }
 

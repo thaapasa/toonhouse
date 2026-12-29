@@ -107,17 +107,23 @@ export function patchNumbers(text: string, next: unknown): string | null {
 
 type JsonObject = Record<string, unknown>;
 
+/** The value with every number as 0, to compare everything but the numbers. */
+const shape = (v: unknown): string =>
+  JSON.stringify(v, (_, x: unknown) => (typeof x === 'number' ? 0 : x));
+
 /**
  * Writes the top-level members of `next` that are new, removed or arrays into
- * `text` whole. The text must be a JSON object, and the result may need
- * formatting.
+ * `text` whole, and those that changed more than their numbers, such as an
+ * object that got a new key. The text must be a JSON object, and the result
+ * may need formatting.
  */
 function patchMembers(text: string, old: JsonObject, next: JsonObject) {
   const whole = (key: string) =>
     !(key in old) ||
     !(key in next) ||
     ((Array.isArray(old[key]) || Array.isArray(next[key])) &&
-      JSON.stringify(old[key]) !== JSON.stringify(next[key]));
+      JSON.stringify(old[key]) !== JSON.stringify(next[key])) ||
+    shape(old[key]) !== shape(next[key]);
   const member = (key: string) =>
     `${JSON.stringify(key)}: ${JSON.stringify(next[key])}`;
   let out = text;
@@ -152,8 +158,8 @@ function patchMembers(text: string, old: JsonObject, next: JsonObject) {
 /**
  * The text of `next` in the layout of `text`, or null if it can't keep the
  * layout. The values in `next` may differ from the JSON in `text` in their
- * numbers and in the top-level members that are new, removed or arrays. The
- * result may need formatting.
+ * numbers, and in any way in whole top-level members, which it writes anew.
+ * The result may need formatting.
  */
 export function patchJson(text: string, next: unknown): string | null {
   const old: unknown = JSON.parse(text);

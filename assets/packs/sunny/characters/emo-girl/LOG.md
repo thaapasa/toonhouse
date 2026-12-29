@@ -181,3 +181,27 @@ and its detail, as in the drawings, such as a red skirt with a black plaid.
 - Light hair, such as the white or the blond preset, shows a thin line across
   the hair at the height of the chin. It is in the default colors too: it is the
   edge where the clipped hair layers of the head meet.
+
+## Face
+
+The two short brow lines at the edge of the fringe were removed from `head.svg`.
+The brow is drawn in code there, and the front hair hides its middle. The redraw
+had lost the mouth line, so `head.svg` got it back as a stroke on the drawn
+mouth at rest. The face data is a first round, to be tuned in the Face tab of
+the studio.
+
+## Drawn eye and mouth
+
+The white, the lower lash line and the mouth line were removed from `head.svg`.
+The eyeliner with its wing and the pupil were one hole in the skin, so a skin
+path after the main skin path closes the hole. The mouth patch was deleted. The
+mouth line was already a stroke on the drawn mouth at rest, so `face.mouth`
+didn't change.
+
+`face.eyeDrawing` was drawn by hand over the traced eye: the white, a full
+outline, the eyeliner as a thick line along the top, the wing as a thinner line
+that rises at the front, and a round pupil at the front of the eye. A line has
+round ends, so the wing has a round tip instead of the pointed traced one.
+`face.eyeClip` stays around the eyeliner and the wing, so a shut eye covers
+them. The new `eyes` setting colors the pupil, and its first preset, `plum`, has
+the traced color.

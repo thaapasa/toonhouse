@@ -1,3 +1,4 @@
+import type { ExpressionKind } from './cartoon.ts';
 import type { Pt } from './geometry.ts';
 
 /**
@@ -101,7 +102,7 @@ export interface RolePattern {
 export type PatternKind = 'stars' | 'flowers';
 
 export type RigPartId =
-  'head' | 'mouthPatch' | 'torso' | 'hand' | 'handOpen' | 'foot' | 'staff';
+  'head' | 'torso' | 'hand' | 'handOpen' | 'foot' | 'staff';
 
 /**
  * A cutout character: traced pieces for the head, the torso, the hands and the
@@ -111,9 +112,7 @@ export type RigPartId =
  */
 export interface CutoutRig extends RigBase {
   kind: 'cutout';
-  parts: Record<Exclude<RigPartId, 'mouthPatch' | 'staff'>, RigPart> & {
-    /** Covers the mouth that the head was traced with. Drawn in head pixels. */
-    mouthPatch?: RigPart;
+  parts: Record<Exclude<RigPartId, 'staff'>, RigPart> & {
     /**
      * A staff held in the near hand. The pivot is the point on the staff
      * that sits in the fist.
@@ -162,6 +161,12 @@ export interface CutoutRig extends RigBase {
     skin: string;
     /** Lines drawn on the face: the lash line and the mouth. */
     line: string;
+    /** The eyebrows, `line` if not set. */
+    brow?: string;
+    /** The white of the eye. */
+    eye: string;
+    /** The pupil of the eye. */
+    pupil: string;
     lid: string;
     mouth: string;
     tongue: string;
@@ -225,6 +230,55 @@ export interface StaffHold {
   scale: number;
 }
 
+/**
+ * An eye that the renderer draws whole, in head pixels: the white, the pupil
+ * and the lines of the eye. The head SVG has no eye of its own.
+ */
+export interface DrawnEye {
+  /** The whole eye as a closed path, in the `eye` color. The pupil is clipped to it. */
+  shape: string;
+  /** The pupil, or the iris with the pupil, as a closed path at rest. */
+  pupil: string;
+  /** The middle of the pupil at rest. It grows around this point. */
+  pupilAt: Pt;
+  /**
+   * The lines of the eye, such as its outline, as round-capped strokes in the
+   * `line` color. The lids cover them.
+   */
+  lines: { d: string; width: number }[];
+  /**
+   * How much the eye grows at `eyeOpen` 1, along x and along y, against its
+   * size. 0.1 along x and 0.3 along y if not set.
+   */
+  grow?: Partial<Pt>;
+  /** How much the pupil grows at `pupilSize` 1, against its size. 0.4 if not set. */
+  pupilGrow?: number;
+  /**
+   * How far the pupil moves at `lookX` and `lookY` 1, in head pixels. If not
+   * set, a part of the size of the `eye` box.
+   */
+  reach?: Partial<Pt>;
+  /**
+   * Moves the whole eye on the face, in head pixels, with the box of the eye,
+   * `shutY` and `eyeClip`. No move if not set.
+   */
+  offset?: Partial<Pt>;
+  /**
+   * The size of the whole eye along x and along y, around the middle of the
+   * box of the eye, with the box, `shutY` and `eyeClip`. 1 if not set.
+   */
+  scale?: Partial<Pt>;
+  /** The size of the pupil around `pupilAt`. 1 if not set. */
+  pupilScale?: number;
+  /** A factor for the width of every line of the eye. 1 if not set. */
+  lineScale?: number;
+  /**
+   * Moves the pupil inside the eye at rest, in head pixels. The pupil stays
+   * clipped to the eye. No move if not set.
+   */
+  pupilOffset?: Partial<Pt>;
+}
+
 /** An eye with lids drawn in code, in head pixels. */
 export interface EyeFace {
   /**
@@ -240,6 +294,81 @@ export interface EyeFace {
   eyeClip?: string;
   /** Where the lids meet when the eye is closed. */
   shutY: number;
+  /**
+   * The eye that the renderer draws. The heads have no eyes of their own, and
+   * the heads of cutouts and rabbits have no mouths either.
+   */
+  eyeDrawing: DrawnEye;
+  /**
+   * The eyebrow, which the renderer draws above the eye. A field that is not
+   * set gets a default from the size of the eye. `false` if the brows are a
+   * part of the drawing of the head, such as bushy brows, and the renderer
+   * draws none. The expression then shows only in the eyes and the mouth.
+   */
+  brow?: (Partial<Omit<BrowFace, 'at'>> & { at?: Partial<Pt> }) | false;
+  /**
+   * How each expression looks on this face, where it differs from the
+   * default of the renderer. A field that is not set keeps the default.
+   */
+  expressions?: Partial<Record<ExpressionKind, Partial<ExpressionShape>>>;
+}
+
+/**
+ * An eyebrow drawn in code: a curved stroke in the color of the `brow` role,
+ * in head pixels. An expression raises and tilts it.
+ */
+export interface BrowFace {
+  /** The middle of the brow at rest. */
+  at: Pt;
+  length: number;
+  /**
+   * How far the brow turns from level at rest, in degrees. A positive angle
+   * turns the front end down.
+   */
+  angle: number;
+  /** How far the middle of the brow bulges up from the line of its ends. */
+  arch: number;
+  /** The width of the stroke. */
+  width: number;
+  /** How far the brow moves up at `browRaise` 1. */
+  raise: number;
+  /** How far the brow turns at `browTilt` 1, in degrees. */
+  tilt: number;
+}
+
+/**
+ * How a face changes in one expression, against the face at rest. Each field
+ * goes from -1 to 1, or from 0 to 1 where only one way makes sense, and the
+ * face sets how far 1 goes, such as `BrowFace.raise`.
+ */
+export interface ExpressionShape {
+  /** Moves the brow up, or down if negative. */
+  browRaise: number;
+  /** Turns the front end of the brow down, as in anger, or up if negative. */
+  browTilt: number;
+  /** Lowers the upper lid, from 0 to 1, as in sleep. */
+  lidDroop: number;
+  /**
+   * Slants the edge of the upper lid down to the front, as in anger, or down
+   * to the back if negative, as in sadness.
+   */
+  lidTilt: number;
+  /** Raises the lower lid, from 0 to 1, as in a happy squint. */
+  lidRaise: number;
+  /** Moves the corners of the mouth up into a smile, or down if negative. */
+  smile: number;
+  /** Opens the mouth or the beak, from 0 to 1. */
+  open: number;
+  /** Makes the mouth wider, or narrower if negative. */
+  width: number;
+  /** Opens a drawn eye wider, or narrows it if negative. */
+  eyeOpen: number;
+  /** Makes the pupil of a drawn eye larger, or smaller if negative. */
+  pupilSize: number;
+  /** Moves the pupil of a drawn eye to the front, or to the back if negative. */
+  lookX: number;
+  /** Moves the pupil of a drawn eye down, or up if negative. */
+  lookY: number;
 }
 
 /** The parts of the face that are drawn in code, in head pixels. */
@@ -251,8 +380,17 @@ export interface CutoutFace extends EyeFace {
     control: Pt;
     /** How far the lower lip drops when the mouth is fully open. */
     openDepth: number;
-    /** The dimple at the back corner, as SVG path data. */
-    corner: string;
+    /**
+     * How far the back corner moves up at `smile` 1, and down at -1. A
+     * quarter of the width of the mouth if not set.
+     */
+    smile?: number;
+    /**
+     * The width of the lip line at the back corner and at the front corner,
+     * so that the line can taper like a traced one. 5 at an end that is not
+     * set.
+     */
+    lineWidth?: { back?: number; front?: number };
     tongue: {
       cx: number;
       cy: number;
@@ -318,6 +456,12 @@ export interface BirdRig extends RigBase {
     neck?: string;
     leg: string;
     line: string;
+    /** The eyebrows, `line` if not set. */
+    brow?: string;
+    /** The white of the eye. */
+    eye: string;
+    /** The pupil of the eye. */
+    pupil: string;
     beak: string;
     mouth: string;
   };
@@ -403,6 +547,12 @@ export interface RabbitRig extends RigBase {
     /** The front of the front legs and the inside of the hind legs. */
     belly: string;
     line: string;
+    /** The eyebrows, `line` if not set. */
+    brow?: string;
+    /** The white of the eye. */
+    eye: string;
+    /** The pupil of the eye. */
+    pupil: string;
     mouth: string;
     tongue: string;
     teeth: string;
@@ -416,14 +566,19 @@ export interface RabbitRig extends RigBase {
 /** The parts of a rabbit's face that are drawn in code, in head pixels. */
 export interface RabbitHead extends EyeFace {
   /**
-   * The traced smile is the upper lip. An open mouth is the same curve closed
-   * by a lower curve that drops by up to `openDepth`.
+   * The upper lip is a smile line. An open mouth is the same curve closed by a
+   * lower curve that drops by up to `openDepth`.
    */
   mouth: {
     back: Pt;
     front: Pt;
     control: Pt;
     openDepth: number;
+    /**
+     * How far the back corner moves up at `smile` 1, and down at -1. A
+     * quarter of the width of the mouth if not set.
+     */
+    smile?: number;
     /** The two front teeth, as SVG path data, under the upper lip. */
     teeth: string;
   };

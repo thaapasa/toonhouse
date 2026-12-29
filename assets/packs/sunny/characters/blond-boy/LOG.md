@@ -52,3 +52,72 @@ role, so that the outline preset colors every line.
 
 The black hair is `#2e2826`, a little lighter than the outline, so that the
 outline still shows around the hair.
+
+## Face
+
+The face data for the expressions came with the faces feature.
+
+- The drawn mouth at rest now lies on the traced mouth line, so that the mouth
+  doesn't jump when an expression starts. The old corners were placed for the
+  open grin of the prototype head. The dimple moved with the back corner.
+- The mouth patch was redrawn. Its profile line follows the traced profile from
+  under the nose to the chin, so that the profile stays in place when the patch
+  comes and goes.
+- The head has no traced brows. At first the brow at rest sat on the edge of the
+  fringe, which ended in a hook over the eye, so that it showed only when it
+  moved. See "Redrawn fringe" for how that changed.
+- Angry lowers the brow more than the default and frowns more, and scared opens
+  the mouth a little more and narrows it, because the defaults read weakly on
+  his small mouth.
+
+The checks were contact sheets of every expression at full and half strength, at
+rest, talking and half blinked, and screenshots of the studio at a normal size.
+
+### Drawn eye and mouth
+
+The boy was the first character whose head draws no eye and no mouth. The code
+draws both from his rig, so that the eye can open wide and look around, and the
+mouth looks the same at rest as when it moves.
+
+- The white, the pupil, the front arc around the eye and the mouth line were
+  removed from `head.svg`. The skin under them had no holes, so the head needed
+  no new skin path. The mouth patch was deleted.
+- `face.eyeDrawing` redraws the traced eye by hand: an egg-shaped white, a
+  tilted pupil and the front arc as one 4 px line. `colors.eye` and
+  `colors.pupil` have the colors of the traced white and pupil, and the `eyes`
+  setting still colors the pupil.
+- The box of the eye, `face.eye`, is 1 px wider and 0.5 px further to the front,
+  so that the lids cover the round end of the arc when the eye is shut.
+- The mouth corners, the bend and `lineWidth` were fitted to the traced mouth
+  line, which is thin at the back and thicker at the front. The fit is within
+  about 0.5 px, apart from the small upturned tick at the front tip, which one
+  quadratic curve can't follow, so the drawn mouth has none. The front corner is
+  at the end of the traced line, so the open mouth is a little narrower than the
+  old one over the patch.
+- The eye uses the defaults of the renderer for how much it grows, how much the
+  pupil grows and how far it moves.
+
+The check was a contact sheet of every expression at full strength, at rest,
+talking and half blinked, before and after, with two eye outlines: the traced
+front arc only, and a full outline around the eye. The user picked the full
+outline, so the eye has a second, 2.5 px line around the bottom and the back,
+and every drawn eye gets a full outline.
+
+The surprised and scared eyes grew about 24 % in height at first, which looked
+too big. The renderer defaults of `eyeOpen` went down to 0.5 for surprised and
+0.4 for scared, so the eyes grow about 15 % and 12 %, on every character.
+
+### Redrawn fringe
+
+The user redrew the fringe of `head.svg` in Affinity to take out the hook over
+the eye, which read as a brow. The code brow is now the only brow. Affinity
+dropped the role classes, so they were put back, and the file has the same paths
+in the same order as before. Only the fringe changed: a pixel diff of the old
+and the new head shows changes only above the eye, so the eye box, the mouth and
+the profile are as before.
+
+The brow moved down to the bare forehead between the fringe and the eye, and it
+got a little shorter and wider to read at a normal size. It moves only 6.5 px up
+at full raise, because the fringe is close above it. A surprised brow touches
+the edge of the fringe, and the front end of a sad or scared brow, which tilts
+up, reaches it too.

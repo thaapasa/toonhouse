@@ -8,8 +8,10 @@
 import type {
   ActorAsset,
   Background,
+  Bubble,
   BubbleFontId,
   ClipKind,
+  Face,
   Matrix,
   Rig,
   RoleColors,
@@ -43,6 +45,7 @@ import {
   partBounds,
   type RigOutline,
 } from './draw.ts';
+import { faceAt } from './faces.ts';
 import { transformPoint } from './math.ts';
 import { type ActorState, actorStateAt } from './scene.ts';
 import { type SkyWeather, skyWeatherAt } from './skyDraw.ts';
@@ -81,6 +84,8 @@ export interface PlacedActor {
   patterns: RolePatterns;
   kind: ClipKind;
   state: ActorState;
+  /** The talking and the expression. A prop has a face too, but doesn't draw it. */
+  face: Face;
   drawing: SceneActor;
   /** The pivot points of the drawing, in the pixels of the actor. */
   rigOutline: RigOutline;
@@ -124,6 +129,7 @@ function placeActor(
   actor: CastActor,
   rig: Rig,
   bg: Background,
+  bubbles: readonly Bubble[],
   t: number,
   wind: number,
 ): PlacedActor {
@@ -134,8 +140,10 @@ function placeActor(
   const frame = clipFrame.kind === 'prop' ? inWind(clipFrame, wind) : clipFrame;
   const { colors: choice, scale } = actor.settings;
   const colors = presetColors(rig, choice);
+  const face = faceAt(actor, bubbles, t);
   const { node, rigOutline } = drawRig(colorRig(rig, colors), frame, {
     facing: state.facing,
+    face,
   });
   const { at } = state;
   const s = actorScaleAt(bg, at.y) * scale;
@@ -154,6 +162,7 @@ function placeActor(
     patterns: presetPatterns(rig, choice),
     kind,
     state,
+    face,
     drawing: { id: actor.id, node, x: at.x, y: at.y, scale },
     rigOutline,
     box,
@@ -197,7 +206,9 @@ export function sceneFrame(
   const sky = skyWeatherAt(scene, bg, t);
   const actors = scene.actors.flatMap((actor) => {
     const rig = library.rig(actor.asset);
-    return rig ? [placeActor(actor, rig, bg, t, sky.weather.wind)] : [];
+    return rig
+      ? [placeActor(actor, rig, bg, scene.bubbles ?? [], t, sky.weather.wind)]
+      : [];
   });
   const byId = new Map(scene.actors.map((a) => [a.id, a]));
   const free = library.backgroundFont(scene.background);

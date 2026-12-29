@@ -153,3 +153,31 @@ sash, the trousers, the buttons and the buckle, the boots and the outline.
   own.
 - The pupil is part of the outline paths, so the quartermaster has no eye
   setting.
+
+## Face
+
+The traced bushy brow was a gap in the skin, so a skin-colored path in
+`head.svg` now covers it, and a thick brow is drawn in code at the same place
+(`face.brow`). The face data is a first round, to be tuned in the Face tab of
+the studio.
+
+## Drawn eye and mouth
+
+The white, the lines above and under the eye and the mouth line were removed
+from `head.svg`. The pupil and the dark front corner of the eye were a hole in
+the skin, so a skin path after the main skin path closes the hole. The mouth
+patch was deleted.
+
+`face.eyeDrawing` was drawn by hand over the traced eye, because a fitted curve
+rounded off its pointed back corner: an almond-shaped white, a full outline with
+a thicker upper lid, and a pupil at the front edge, where the dark corner was.
+The pupil moves at most 3 px, so that it stays at the front of the eye. The box
+of the eye, `face.eye`, was fitted around the new eye, and the lids are clipped
+to its outer edge with `face.eyeClip`. The new `eyes` setting colors the pupil,
+and its first preset, `black`, has the traced color. The mouth was fitted to the
+traced line under the moustache.
+
+The traced brow is still in the head SVG, under the skin path that covers it.
+Its edge showed past that path as a thin dark line, so the path got a stroke in
+the skin color that makes it a little larger. The clean fix is to delete the
+traced brow from the head in Affinity, and then the covering path.

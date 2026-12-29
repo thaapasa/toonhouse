@@ -15,6 +15,7 @@ import {
   attachments,
   normalizeAngle,
   pieceLayers,
+  pieceOf,
   withAngle,
   withAttachment,
   withEntryMoved,
@@ -50,22 +51,16 @@ describe('attachmentMover', () => {
 });
 
 describe('withPivot', () => {
-  it('moves the mouth patch with the head', () => {
-    const rig = rigs.emo!;
-    const parts = rig.parts as Record<
-      string,
-      { pivot: { x: number; y: number } }
-    >;
-    const head = parts.head!.pivot;
-    const patch = parts.mouthPatch!.pivot;
+  it('moves the pivot of one piece', () => {
+    const rig = wizard as unknown as CutoutRig;
+    const head = rig.parts.head.pivot;
     const next = withPivot(rig, 'head', { x: head.x + 20, y: head.y - 5 });
-    const moved = next.parts as typeof parts;
-    expect(moved.head!.pivot).toEqual({ x: head.x + 20, y: head.y - 5 });
-    expect(moved.mouthPatch!.pivot).toEqual({
-      x: patch.x + 20,
-      y: patch.y - 5,
+    expect(pieceOf(next, 'head').pivot).toEqual({
+      x: head.x + 20,
+      y: head.y - 5,
     });
-    expect(parts.head!.pivot).toBe(head);
+    expect(pieceOf(next, 'torso')).toBe(rig.parts.torso);
+    expect(rig.parts.head.pivot).toBe(head);
   });
 });
 

@@ -8,7 +8,29 @@ import type { SceneSky, SceneWeather } from './sky.ts';
  * such as a new optional field, keeps the version. See "Cartoon format
  * versions" in ARCHITECTURE.md.
  */
-export const CARTOON_VERSION = 1;
+export const CARTOON_VERSION = 2;
+
+/**
+ * The time after the last action of a scene without a set length, in
+ * seconds. The renderer and the converters both need it.
+ */
+export const SCENE_TAIL = 4;
+
+/** A scene is at least this long, in seconds. */
+export const MIN_SCENE_LENGTH = 10;
+
+/** The expressions of a face, in the order that the editor shows them. */
+export const EXPRESSION_KINDS = [
+  'neutral',
+  'happy',
+  'sad',
+  'angry',
+  'surprised',
+  'scared',
+  'sleepy',
+] as const;
+
+export type ExpressionKind = (typeof EXPRESSION_KINDS)[number];
 
 /** What a cartoon is made of. The title and the sharing are kept apart. */
 export interface CartoonContent {
@@ -110,6 +132,46 @@ export interface Actor {
   overrides?: ActorSettings;
   /** The actions of the actor. The order doesn't matter, only the times. */
   actions: Action[];
+  /**
+   * The times when the actor talks, apart from its actions and its bubbles.
+   * They don't overlap, and the order doesn't matter.
+   */
+  talks?: TalkSpan[];
+  /**
+   * How the face of the actor looks over the scene. Each expression lasts
+   * until the next one, and the order doesn't matter, only the times.
+   */
+  expressions?: Expression[];
+}
+
+/** How the face of an actor looks from `t` until its next expression. */
+export interface Expression {
+  /** Unique within the expressions of its actor. */
+  id: string;
+  /** When the face starts to change, in seconds from the start of the scene. */
+  t: number;
+  kind: ExpressionKind;
+  /**
+   * How strong the expression is, from 0 to `MAX_EXPRESSION_STRENGTH`, 1 if
+   * not set. Past 1 the face goes further than the character is tuned for.
+   */
+  strength?: number;
+}
+
+/** The largest strength of an expression: 2, which the UI shows as 200 %. */
+export const MAX_EXPRESSION_STRENGTH = 2;
+
+/**
+ * A time when an actor talks, apart from its actions. The mouth moves as if
+ * the actor says words.
+ */
+export interface TalkSpan {
+  /** Unique within the talk spans of its actor. */
+  id: string;
+  /** When the talking starts, in seconds from the start of the scene. */
+  t: number;
+  /** How long the actor talks, in seconds. */
+  length: number;
 }
 
 /**
@@ -260,4 +322,9 @@ export interface Bubble {
   borderWidth: number;
   /** Whether the bubble pops in and out, true if not set. */
   pop?: boolean;
+  /**
+   * Whether the actor of an attached bubble talks while the bubble shows,
+   * true if not set. A free bubble has no actor to talk.
+   */
+  talk?: boolean;
 }

@@ -19,13 +19,23 @@ export type {
   CartoonContent,
   CastMember,
   ColorChoice,
+  Expression,
+  ExpressionKind,
   Scene,
   SceneCamera,
+  TalkSpan,
 } from './cartoon.ts';
-export { CARTOON_VERSION, emptyContent } from './cartoon.ts';
+export {
+  CARTOON_VERSION,
+  emptyContent,
+  EXPRESSION_KINDS,
+  MAX_EXPRESSION_STRENGTH,
+  MIN_SCENE_LENGTH,
+  SCENE_TAIL,
+} from './cartoon.ts';
+export { talkActionsToSpans } from './converters.ts';
 export type { Matrix, Pt } from './geometry.ts';
 export type {
-  BirdFace,
   BirdFrame,
   BirdPose,
   Clip,
@@ -33,11 +43,11 @@ export type {
   ClipId,
   ClipKind,
   CutoutFrame,
+  ExpressionWeights,
   Face,
   Pose,
   PropFrame,
   PropPose,
-  RabbitFace,
   RabbitFrame,
   RabbitPose,
 } from './pose.ts';
@@ -46,11 +56,14 @@ export type {
   BirdHead,
   BirdPartId,
   BirdRig,
+  BrowFace,
   ColorPreset,
   ColorSetting,
   CutoutFace,
   CutoutMotion,
   CutoutRig,
+  DrawnEye,
+  ExpressionShape,
   EyeFace,
   PartId,
   PatternKind,
@@ -80,3 +93,5 @@ export type {
   WeatherState,
 } from './sky.ts';
 export { SKY_PRESET_IDS } from './sky.ts';
+export type { Converter, JsonObject } from './upgrade.ts';
+export { CONVERTERS, upgradeContent } from './upgrade.ts';

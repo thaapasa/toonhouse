@@ -115,6 +115,14 @@ for something else or too vague.
 - **Tail**: the point of a speech bubble that shows who says it.
 - **Bubble lane**: the part of the row of an actor on the timeline that shows
   its speech bubbles.
+- **Talk span**: a time on the timeline when an actor talks, from a start to an
+  end. An attached bubble makes its actor talk too, without a talk span. Not:
+  talk action.
+- **Expression**: how the face of an actor looks, such as happy or angry, with a
+  strength. It lasts from a point in time until the next expression of the
+  actor. Not: emotion, mood.
+- **Face lane**: the part of the row of an actor on the timeline that shows its
+  talk spans and expressions.
 - **Sound**: a sound effect at a point on the timeline of a scene. A shot plays
   the sounds of its scene.
 - **Music**: sound that belongs to the cartoon and plays across several shots.
@@ -167,11 +175,12 @@ for something else or too vague.
   cycle or a wave. A clip works on every rig of the same kind. Use "clip"
   everywhere, in the code, the docs and the UI. Not: animation, move.
 - **Code clip**: a clip that is written as a TypeScript function from the time
-  to a pose and a face. All clips are code clips for now.
+  to a pose and the blinks of the eyes. All clips are code clips for now.
 - **Keyframe clip**: a clip that is stored as JSON keyframes and edited in the
   character studio. Planned.
 - **Pose**: the angles and positions of the bones of a rig at one moment.
-- **Face**: the state of the eyes and the mouth at one moment.
+- **Face**: the state of the eyes, the eyebrows and the mouth at one moment. It
+  comes from the blinks of the clip, the talking and the expression.
 
 ## Apps and tools
 

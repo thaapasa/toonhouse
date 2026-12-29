@@ -166,3 +166,27 @@ classes of the old file, with the paths of the drawings unchanged.
 The rig has its own draw order now, with each leg between the two layers of its
 slipper. The front of the near slipper is drawn after the dress, as the near
 foot was before.
+
+## Face
+
+The traced brow line was removed from `head.svg`, and the brow is drawn in code
+at the same place (`face.brow`). The face data is a first round, to be tuned in
+the Face tab of the studio.
+
+### Drawn eye and mouth
+
+The white, the lash line over the eye and the mouth line were removed from
+`head.svg`. The pupil was a hole in the skin, so a skin path after the main skin
+path closes the hole. The mouth patch was deleted.
+
+A script fitted `face.eyeDrawing` to the traced eye: the white is a smooth
+closed curve inside the old outline, the pupil is an ellipse of the same size
+and slant as the traced one, and the lines are a full outline with the thicker
+traced lash over the top. The box of the eye, `face.eye`, was fitted around the
+new eye. The lids are clipped to the outer edge of the eye with `face.eyeClip`,
+because a box large enough for the eye also covered the top of the blush. The
+new `eyes` setting colors the pupil, and its first preset, `dark-brown`, has the
+traced color.
+
+The mouth was fitted to the traced line. The front corner then moved out to the
+profile and the line got thinner, so that the open mouth has room to show.

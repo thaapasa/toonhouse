@@ -2,7 +2,7 @@ import type { BirdFrame, Clip } from '@toonhouse/model';
 
 import { blinkAt } from '../../face.ts';
 import { add, deg, easeInOut, rotate, smoothstep } from '../../math.ts';
-import { breath, HEAD, quietFace, settle, standing } from './body.ts';
+import { breath, HEAD, settle, standing } from './body.ts';
 
 const DURATION = 2.6;
 const DOWN = 0.35;
@@ -62,7 +62,7 @@ export const peck: Clip<BirdFrame> = {
     return {
       kind: 'bird',
       pose,
-      face: quietFace(blinkAt(t, BLINKS)),
+      blink: blinkAt(t, BLINKS),
       travel: 0,
     };
   },

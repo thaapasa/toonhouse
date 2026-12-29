@@ -8,7 +8,6 @@ import {
   hang,
   HIP_HEIGHT,
   NEAR_ARM_REST,
-  restingFace,
 } from './body.ts';
 
 /** Seconds per walk cycle, that is, two steps. */
@@ -69,7 +68,7 @@ export const walk: Clip<CutoutFrame> = {
         footNearFollow: near.follow,
         footFarFollow: far.follow,
       },
-      face: restingFace(blinkAt(t, BLINKS)),
+      blink: blinkAt(t, BLINKS),
       travel: WALK_SPEED * t,
     };
   },

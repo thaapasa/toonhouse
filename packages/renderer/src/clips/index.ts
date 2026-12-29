@@ -12,7 +12,6 @@ import { BIRD_CLIPS } from './bird/index.ts';
 import { idle } from './idle.ts';
 import { PROP_CLIPS } from './prop/index.ts';
 import { RABBIT_CLIPS } from './rabbit/index.ts';
-import { talk } from './talk.ts';
 import { walk } from './walk.ts';
 import { wave } from './wave.ts';
 
@@ -23,12 +22,7 @@ export { RABBIT_HOP_SPEED } from './rabbit/index.ts';
 export { WALK_SPEED } from './walk.ts';
 
 /** The clips of a cutout character, in the order the studio lists them. */
-export const CUTOUT_CLIPS: readonly Clip<CutoutFrame>[] = [
-  idle,
-  walk,
-  wave,
-  talk,
-];
+export const CUTOUT_CLIPS: readonly Clip<CutoutFrame>[] = [idle, walk, wave];
 
 export { BIRD_CLIPS, PROP_CLIPS, RABBIT_CLIPS };
 

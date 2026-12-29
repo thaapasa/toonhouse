@@ -1,4 +1,5 @@
 // Icons from the boards in design/project.
+import type { ExpressionKind } from '@toonhouse/model';
 import type { ReactNode } from 'react';
 
 function Icon({ size = 20, children }: { size?: number; children: ReactNode }) {
@@ -333,11 +334,66 @@ export const WaveIcon = () => (
   </Icon>
 );
 
-export const TalkIcon = () => (
-  <Icon>
-    <path d="M4 5h16v11H11l-5 4v-4H4z" />
+/** An open mouth with the sound coming out of it. */
+export const TalkIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M3 10c2.5-1.5 8.5-1.5 11 0c-1 5.5-10 5.5-11 0z" />
+    <path d="M3 10h11" />
+    <path d="M17.5 8.5c1 1 1 3.5 0 4.5M20 7c2 2 2 5.5 0 7.5" />
   </Icon>
 );
+
+/**
+ * A round face with the brows, the eyes and the mouth of an expression, for
+ * the buttons and the face lane.
+ */
+export const ExpressionIcon = ({
+  kind,
+  size = 20,
+}: {
+  kind: ExpressionKind;
+  size?: number;
+}) => {
+  const f = FACES[kind];
+  return (
+    <Icon size={size}>
+      <circle cx="12" cy="12" r="9.5" />
+      {f.brows && <path d={f.brows} />}
+      {f.eyes ?? (
+        <>
+          <circle cx="8.8" cy="10" r="0.9" fill="currentColor" />
+          <circle cx="15.2" cy="10" r="0.9" fill="currentColor" />
+        </>
+      )}
+      <path d={f.mouth} />
+    </Icon>
+  );
+};
+
+const FACES: Record<
+  ExpressionKind,
+  { brows?: string; eyes?: ReactNode; mouth: string }
+> = {
+  neutral: { mouth: 'M8.5 15.5h7' },
+  happy: { mouth: 'M7.5 14c1.5 3 7.5 3 9 0' },
+  sad: { brows: 'M7 7.5l3-1M17 7.5l-3-1', mouth: 'M8 17c1.5-2.5 6.5-2.5 8 0' },
+  angry: {
+    brows: 'M7 6.5l3 1.5M17 6.5l-3 1.5',
+    mouth: 'M8.5 16.5c1.5-1 5.5-1 7 0',
+  },
+  surprised: {
+    brows: 'M7 6c1-1 2.5-1 3 0M14 6c.5-1 2-1 3 0',
+    mouth: 'M12 14a1.8 2.2 0 1 0 0.01 0z',
+  },
+  scared: {
+    brows: 'M7 7l3-1.5M17 7l-3-1.5',
+    mouth: 'M8 16.5l1.3-1 1.3 1 1.4-1 1.4 1 1.3-1 1.3 1',
+  },
+  sleepy: {
+    eyes: <path d="M7.5 10.5h2.6M13.9 10.5h2.6" />,
+    mouth: 'M10 15.5h4',
+  },
+};
 
 export const HopIcon = () => (
   <Icon>

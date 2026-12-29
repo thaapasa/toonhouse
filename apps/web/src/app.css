@@ -321,6 +321,22 @@ button:disabled {
   box-shadow: 0 3px 10px rgba(20, 60, 90, 0.25);
 }
 
+/* A cartoon that the server couldn't upgrade, in place of the play badge. */
+.broken-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 3px 10px rgba(20, 60, 90, 0.25);
+}
+
 @media (hover: hover) {
   .preview-image:hover .play-badge {
     background: #fff;
@@ -2086,4 +2102,63 @@ button:disabled {
   font-size: 15px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* A talk span in the face lane of an actor. */
+.talk-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-color: #c77b8f;
+  background: #f3c6d2;
+}
+
+/* The name of an expression after its mark in the face lane. */
+.expression-label {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 10px;
+  border-radius: 10px;
+  background: #3a3d48;
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  touch-action: none;
+  cursor: grab;
+}
+
+.expression-label[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+/* The kinds of expression in the properties pane, big enough for a finger. */
+.expression-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.expression-choices button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+}
+
+.expression-choices button[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 2px var(--accent);
 }

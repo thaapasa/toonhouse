@@ -3,6 +3,7 @@
 import type {
   CutoutFrame,
   CutoutRig,
+  Face,
   Matrix,
   Pose,
   Pt,
@@ -19,7 +20,21 @@ import {
   placed,
   rigOutline,
 } from './drawKit.ts';
-import { eyeLids, mouthShape, tongue, upperLip } from './face.ts';
+import { blendShape } from './expression.ts';
+import {
+  brow,
+  eyeNodes,
+  lipPoints,
+  lowerLip,
+  MOUTH_OPENS,
+  mouthOpen,
+  mouthShape,
+  type MouthState,
+  taperedCurve,
+  tongue,
+  upperLip,
+} from './face.ts';
+import { RESTING_FACE } from './faces.ts';
 import {
   add,
   curveMiddle,
@@ -59,7 +74,7 @@ export function fittedPose(rig: CutoutRig, pose: Pose): Pose {
 export function drawCutout(
   rig: CutoutRig,
   frame: CutoutFrame,
-  { facing }: DrawOptions,
+  { facing, face = RESTING_FACE }: DrawOptions,
 ): RigDrawing {
   const pose = fittedPose(rig, frame.pose);
   const { parts, limbs, colors } = rig;
@@ -233,7 +248,7 @@ export function drawCutout(
         transform: headTransform,
         children:
           layer === undefined
-            ? headNodes(rig, frame.face, part)
+            ? headNodes(rig, frame.blink, face, part)
             : [part('head', [1, 0, 0, 1, 0, 0], layer)],
       },
     ]),
@@ -278,48 +293,92 @@ export function drawCutout(
   };
 }
 
-/**
- * The head and the face drawn on it, in head pixels: lids for blinking, and a
- * mouth over the patch that covers the traced one.
- */
+/** The width of the lines of the mouth, if the rig doesn't set it. */
+const MOUTH_LINE = 5;
+
+/** The head and the face drawn on it, in head pixels: the eye, the brow and the mouth. */
 function headNodes(
   rig: CutoutRig,
-  face: CutoutFrame['face'],
+  blink: number,
+  face: Face,
   part: (id: RigPartId, transform: Matrix) => DrawNode,
 ): DrawNode[] {
   const f = rig.face;
   const { colors } = rig;
-  const nodes: DrawNode[] = [part('head', [1, 0, 0, 1, 0, 0])];
+  const shape = blendShape(f, face.expression);
+  const nodes: DrawNode[] = [
+    part('head', [1, 0, 0, 1, 0, 0]),
+    ...eyeNodes(f, blink, shape, colors),
+    ...brow(f, shape, colors.brow ?? colors.line),
+  ];
 
-  nodes.push(...eyeLids(f, face.blink, colors));
+  const mouth: MouthState = {
+    open: mouthOpen(shape.open, face.open),
+    smile: shape.smile,
+    width: shape.width,
+  };
+  nodes.push(...mouthNodes(f, mouth, colors));
+  return nodes;
+}
 
-  if (face.talking && rig.parts.mouthPatch) {
-    // A closed mouth is the smile line alone; an open one is a filled shape
-    // with the tongue inside and the outline around it.
-    const open = face.open > 0.02;
-    const shape = open ? mouthShape(f, face.open) : upperLip(f);
-    const line = {
-      stroke: colors.line,
-      lineCap: 'round',
-      lineJoin: 'round',
-    } as const;
-    nodes.push(part('mouthPatch', [1, 0, 0, 1, 0, 0]));
-    if (open) {
-      nodes.push(
-        { type: 'path', d: shape, fill: colors.mouth },
-        {
-          type: 'group',
-          clip: { type: 'path', d: shape },
-          children: [
-            { type: 'ellipse', ...tongue(f, face.open), fill: colors.tongue },
-          ],
-        },
-      );
-    }
+/**
+ * The mouth drawn in code. A closed mouth is the lip line alone; an open one
+ * is a filled shape with the tongue inside and the lines around it.
+ */
+function mouthNodes(
+  f: CutoutRig['face'],
+  mouth: MouthState,
+  colors: CutoutRig['colors'],
+): DrawNode[] {
+  const nodes: DrawNode[] = [];
+  const open = mouth.open > MOUTH_OPENS;
+  const shapeD = open ? mouthShape(f, mouth) : upperLip(f, mouth);
+  const line = {
+    stroke: colors.line,
+    lineCap: 'round',
+    lineJoin: 'round',
+  } as const;
+  if (open) {
     nodes.push(
-      { type: 'path', d: shape, ...line, strokeWidth: 5 },
-      { type: 'path', d: f.mouth.corner, ...line, strokeWidth: 4 },
+      { type: 'path', d: shapeD, fill: colors.mouth },
+      {
+        type: 'group',
+        clip: { type: 'path', d: shapeD },
+        children: [
+          { type: 'ellipse', ...tongue(f, mouth), fill: colors.tongue },
+        ],
+      },
     );
+  }
+  if (f.mouth.lineWidth) {
+    const width = {
+      back: f.mouth.lineWidth.back ?? MOUTH_LINE,
+      front: f.mouth.lineWidth.front ?? MOUTH_LINE,
+    };
+    // The lip line tapers, so it is a filled shape. The lower lip of an open
+    // mouth is a stroke of the mean width.
+    const lip = lipPoints(f.mouth, mouth);
+    nodes.push({
+      type: 'path',
+      d: taperedCurve(
+        lip.back,
+        lip.control,
+        lip.front,
+        width.back,
+        width.front,
+      ),
+      fill: colors.line,
+    });
+    if (open) {
+      nodes.push({
+        type: 'path',
+        d: lowerLip(f, mouth),
+        ...line,
+        strokeWidth: (width.back + width.front) / 2,
+      });
+    }
+  } else {
+    nodes.push({ type: 'path', d: shapeD, ...line, strokeWidth: MOUTH_LINE });
   }
   return nodes;
 }
