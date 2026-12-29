@@ -8,6 +8,7 @@ import {
   drawRig,
   FAIR_WEATHER,
   FPS,
+  fullExpression,
   inWind,
   NOON,
   partBounds,
@@ -69,13 +70,12 @@ const PREVIEW_TALK = [{ start: 0, end: Infinity }];
 
 /** The face of the preview at the time `t` of the clip. */
 function previewFace(preview: FaceLocation, t: number): Face {
-  const s = preview.kind === 'neutral' ? 1 : preview.strength / 100;
   return {
     ...(preview.talking ? talkAt(PREVIEW_TALK, t) : RESTING_FACE),
-    expression:
-      preview.kind === 'neutral'
-        ? { neutral: 1 }
-        : { [preview.kind]: s, neutral: 1 - s },
+    expression: fullExpression({
+      kind: preview.kind,
+      strength: preview.strength / 100,
+    }),
   };
 }
 
@@ -97,7 +97,7 @@ export function App() {
   const [backgroundId, setBackgroundId] = useState(start.background);
   // The face that the views show. Only a preview, so the rig doesn't change.
   const [facePreview, setFacePreview] = useState(start.face);
-  const [clipId, setClipId] = useState<ClipId>('walk');
+  const [clipId, setClipId] = useState<ClipId>('idle');
   // The time of day and the weather that the background shows. Each scene
   // has its own, so these are only a preview.
   const [hour, setHour] = useState(NOON);

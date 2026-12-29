@@ -257,6 +257,9 @@ export const fi: Texts = {
   faceExpression: 'Ilme: {name}',
   faceExpressionHint:
     'Miten ilme muuttaa kasvoja, välillä -1–1. Kulma- ja suuasetukset kertovat, kuinka paljon 1 on. Asettamaton arvo käyttää piirtäjän oletusta.',
+  faceShared: 'Kaikki ilmeet',
+  faceSharedHint:
+    'Alla olevat arvot ovat hahmokohtaisia. Niiden muutokset näkyvät jokaisessa ilmeessä.',
   faceBrow: 'Kulmakarva',
   faceBrowHint:
     'Kulmakarva, jonka piirtäjä piirtää silmän yläpuolelle, pään pikseleinä. Nosto ja kallistus kertovat, kuinka paljon se liikkuu arvolla 1.',
@@ -265,7 +268,7 @@ export const fi: Texts = {
     'Missä silmä on kasvoilla ja kuinka suuri se on, luomineen. Pupillin koko ja siirto ovat neutraaleille kasvoille, ja ilmeet muuttavat niitä siitä.',
   faceEye: 'Silmä',
   faceEyeHint:
-    'Kuinka paljon silmä ja pupilli kasvavat arvolla 1 kokoonsa nähden, kuinka kauas pupilli liikkuu arvolla 1 ja pupillin keskikohta pään pikseleinä.',
+    'Kuinka paljon silmä ja pupilli kasvavat arvolla 1 kokoonsa nähden, kuinka kauas pupilli liikkuu arvolla 1 ja piste, josta pupilli kasvaa, pään pikseleinä. Siirrä pupillia silmän perusasennon pupillin siirrolla.',
   faceMouth: 'Suu',
   faceMouthHint:
     'Suun kulmat ja kaari pään pikseleinä, kuinka paljon takakulma liikkuu täydessä hymyssä tai mutrussa ja kuinka alas alahuuli laskee, kun suu on täysin auki. Huulen viivan leveys kummassakin kulmassa on piirretyille kasvoille.',
@@ -319,8 +322,8 @@ export const fi: Texts = {
   'eye.pupilGrow': 'Pupillin kasvu',
   'eye.reach.x': 'Pupillin liike, x',
   'eye.reach.y': 'Pupillin liike, y',
-  'eye.pupilAt.x': 'Pupillin keskikohta, x',
-  'eye.pupilAt.y': 'Pupillin keskikohta, y',
+  'eye.pupilAt.x': 'Pupillin kasvun keskipiste, x',
+  'eye.pupilAt.y': 'Pupillin kasvun keskipiste, y',
   tuning: 'Sovitus',
   tuneSizes: 'Osien koot',
   tuneSizesHint:

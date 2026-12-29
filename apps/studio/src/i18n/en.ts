@@ -256,6 +256,9 @@ export const en = {
   faceExpression: 'Expression: {name}',
   faceExpressionHint:
     'How the expression changes the face, from -1 to 1. The brow and the mouth settings set how far 1 goes. A value that isn’t set uses the default of the renderer.',
+  faceShared: 'All expressions',
+  faceSharedHint:
+    'The values below belong to the character. A change to them shows in every expression.',
   faceBrow: 'Eyebrow',
   faceBrowHint:
     'The brow that the renderer draws above the eye, in head pixels. The raise and the tilt are how far it moves at 1.',
@@ -264,7 +267,7 @@ export const en = {
     'Where the eye sits on the face and how large it is, with its lids. The pupil size and move are for the neutral face, and the expressions change them from there.',
   faceEye: 'Eye',
   faceEyeHint:
-    'How much the eye and the pupil grow at 1, against their size, how far the pupil moves at 1, and the middle of the pupil, in head pixels.',
+    'How much the eye and the pupil grow at 1, against their size, how far the pupil moves at 1, and the point that the pupil grows from, in head pixels. To move the pupil, use the pupil move under “Eye base”.',
   faceMouth: 'Mouth',
   faceMouthHint:
     'The corners and the bend of the mouth in head pixels, how far the back corner moves in a full smile or frown, and how far the lower lip drops when the mouth is fully open. The line width of the lip at each corner is for a drawn face.',
@@ -318,8 +321,8 @@ export const en = {
   'eye.pupilGrow': 'Pupil growth',
   'eye.reach.x': 'Pupil reach, x',
   'eye.reach.y': 'Pupil reach, y',
-  'eye.pupilAt.x': 'Pupil middle, x',
-  'eye.pupilAt.y': 'Pupil middle, y',
+  'eye.pupilAt.x': 'Pupil growth center, x',
+  'eye.pupilAt.y': 'Pupil growth center, y',
   tuning: 'Fit',
   tuneSizes: 'Part sizes',
   tuneSizesHint:

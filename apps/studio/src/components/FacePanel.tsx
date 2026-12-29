@@ -57,7 +57,6 @@ export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
             max={MAX_EXPRESSION_STRENGTH * 100}
             step={5}
             value={preview.strength}
-            disabled={preview.kind === 'neutral'}
             onChange={(e) =>
               onPreview({ ...preview, strength: Number(e.target.value) })
             }
@@ -70,7 +69,6 @@ export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
             max={MAX_EXPRESSION_STRENGTH * 100}
             step={5}
             value={preview.strength}
-            disabled={preview.kind === 'neutral'}
             onChange={(e) => {
               const v = Number(e.target.value);
               if (e.target.value !== '' && Number.isFinite(v)) {
@@ -84,6 +82,16 @@ export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
               }
             }}
           />
+          <button
+            type="button"
+            className="tune-reset"
+            disabled={preview.strength === 100}
+            title={tr('tuneReset', { value: 100 })}
+            aria-label={tr('tuneReset', { value: 100 })}
+            onClick={() => onPreview({ ...preview, strength: 100 })}
+          >
+            ↺
+          </button>
         </div>
         <div className="expression-buttons">
           <button
@@ -105,6 +113,11 @@ export function FacePanel({ rig, onRig, preview, onPreview }: Props) {
         {expressionFields(rig, preview.kind).map(row)}
         <div className="hint">{tr('faceExpressionHint')}</div>
       </section>
+
+      <div className="shared-values">
+        <div className="shared-values-title">{tr('faceShared')}</div>
+        <div className="hint">{tr('faceSharedHint')}</div>
+      </div>
 
       {fields.some((f) => f.group === 'brow') && (
         <section className="inspector-section">

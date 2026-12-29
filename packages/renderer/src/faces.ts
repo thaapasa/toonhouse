@@ -82,14 +82,16 @@ export function talkAt(
 export const talkPhase = (actorId: string) => (hashText(actorId) % 1000) / 10;
 
 /** The expression strength of a mark, 1 if not set. */
-export const strengthOf = (e: Expression) => e.strength ?? 1;
+export const strengthOf = (e: Pick<Expression, 'strength'>) => e.strength ?? 1;
 
 /** The expressions in the order of their times. */
 export const sortedExpressions = (expressions: readonly Expression[]) =>
   [...expressions].sort((a, b) => a.t - b.t);
 
 /** The weights of the full face of a mark. */
-function target(e: Expression): ExpressionWeights {
+export function fullExpression(
+  e: Pick<Expression, 'kind' | 'strength'>,
+): ExpressionWeights {
   if (e.kind === 'neutral') return { neutral: 1 };
   const s = strengthOf(e);
   // Past full strength the expression grows on its own, without a negative
@@ -127,7 +129,7 @@ export function expressionAt(
     if (e.t > t) break;
     const until = Math.min(t, sorted[i + 1]?.t ?? Infinity);
     const u = smoothstep(e.t, e.t + EXPRESSION_BLEND, until);
-    weights = mixWeights(weights, target(e), u);
+    weights = mixWeights(weights, fullExpression(e), u);
   }
   return weights;
 }

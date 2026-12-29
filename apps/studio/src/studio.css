@@ -567,6 +567,24 @@ button:disabled {
   padding-left: 6px;
 }
 
+/* Starts the values that all expressions of a character share. */
+.shared-values {
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 2px solid var(--faint);
+}
+
+.shared-values-title {
+  padding: 0 6px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.shared-values > .hint {
+  padding-top: 4px;
+}
+
 .selected-name {
   padding: 0 6px;
   font-family: var(--mono);

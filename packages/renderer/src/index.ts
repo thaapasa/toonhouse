@@ -90,6 +90,7 @@ export {
   EXPRESSION_BLEND,
   expressionAt,
   faceAt,
+  fullExpression,
   RESTING_FACE,
   sortedExpressions,
   strengthOf,
