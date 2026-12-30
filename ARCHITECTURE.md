@@ -664,6 +664,16 @@ can stop. With a perspective, the actor gets smaller further away, so the same
 travel covers fewer frame pixels there. The size is linear in y, so the renderer
 can work out the distance along a line of the path exactly.
 
+The walk preview of the editor comes from `walkPreview` in the renderer, not
+from the scene at the time when the actor gets to the point. At that time, the
+scene can already show the end of the step in place, or the next action. The
+stage draws the preview with the part symbols that the actor already has on the
+page.
+
+A new walk has no points until the user adds the first one. The editor makes the
+walk and its first point one step of undo, and takes the walk away if the user
+leaves it before that, so that an actor doesn't walk on the spot.
+
 The stage shows the frame and a band around it, wide enough for the largest
 character or prop of the library at the size that the background gives the
 actors. The trees make the band almost as large as the frame, so the stage opens

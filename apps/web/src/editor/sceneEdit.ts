@@ -10,6 +10,7 @@ import type {
 } from '@toonhouse/model';
 import { clamp, minSceneLength, sortedActions } from '@toonhouse/renderer';
 
+import { keepPointKey } from './pointKeys.ts';
 import { randomUuid } from './uuid.ts';
 
 // The edits keep the content inside the limits that the server saves.
@@ -114,7 +115,11 @@ export const updateAction = (
 export const removeAction = (
   actions: readonly Action[],
   actionId: string,
-): Action[] => actions.filter((a) => a.id !== actionId);
+): Action[] =>
+  // Without the action, the edit leaves no undo step.
+  actions.some((a) => a.id === actionId)
+    ? actions.filter((a) => a.id !== actionId)
+    : (actions as Action[]);
 
 /** The actions of an actor. */
 export function actionsOf(scene: Scene, actorId: string): Action[] {
@@ -264,9 +269,24 @@ export const setClip = (
   ...(moves && !action.path && { path: [] }),
 });
 
-/** Adds a point to the end of a path, unless the path is as long as the server saves. */
-export const addPoint = (path: readonly Pt[], at: Pt): Pt[] =>
-  path.length < L.pathPoints ? [...path, savedPoint(at)] : [...path];
+/** Whether a path can have one more point. The server saves only so many. */
+export const canAddPoint = (path: readonly Pt[]) => path.length < L.pathPoints;
+
+// The edits of a path give the path itself if nothing changes, so that they
+// leave no undo step. The callers don't change the paths that they get.
+
+/** Adds a point, made with `savedPoint`, to the end of a path if it fits. */
+export const addPoint = (path: readonly Pt[], point: Pt): Pt[] =>
+  canAddPoint(path) ? [...path, point] : (path as Pt[]);
+
+/** Moves point `i` of a path. The point keeps its key, see `pointKey`. */
+export function movePoint(path: readonly Pt[], i: number, to: Pt): Pt[] {
+  const from = path[i];
+  if (!from) return path as Pt[];
+  const moved = savedPoint(to);
+  keepPointKey(from, moved);
+  return path.map((p, j) => (j === i ? moved : p));
+}
 
 /**
  * Adds a point to a path halfway between point `i` and the point before it,
@@ -274,14 +294,60 @@ export const addPoint = (path: readonly Pt[], at: Pt): Pt[] =>
  */
 export function insertPoint(path: readonly Pt[], i: number, start: Pt): Pt[] {
   const to = path[i];
-  if (!to || path.length >= L.pathPoints) return [...path];
+  if (!to || !canAddPoint(path)) return path as Pt[];
   const from = i > 0 ? path[i - 1]! : start;
   const mid = roundPoint({ x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 });
   return [...path.slice(0, i), mid, ...path.slice(i)];
 }
 
+/** Removes point `i` of a path, unless it is the only one. */
 export const removePoint = (path: readonly Pt[], i: number): Pt[] =>
-  path.filter((_, j) => j !== i);
+  path.length > 1 && path[i] ? path.filter((_, j) => j !== i) : (path as Pt[]);
+
+/** The start of a walk as the target of a merge, see `mergeTarget`. */
+export const WALK_START = -1;
+
+/**
+ * The neighbor that point `i` of a path merges with if the user drops it at
+ * `at`: the index of the point before or after it, or `WALK_START`. Only a
+ * neighbor closer than `reach` counts, and the nearest one wins. Null if there
+ * is none, or if the point is the only one, because a walk keeps a point.
+ */
+export function mergeTarget(
+  path: readonly Pt[],
+  i: number,
+  at: Pt,
+  start: Pt,
+  reach: number,
+): number | null {
+  if (path.length <= 1) return null;
+  let target: number | null = null;
+  let nearest = reach;
+  for (const j of [i - 1, i + 1]) {
+    const p = j === WALK_START ? start : path[j];
+    if (!p) continue;
+    const d = Math.hypot(p.x - at.x, p.y - at.y);
+    if (d > nearest) continue;
+    target = j;
+    nearest = d;
+  }
+  return target;
+}
+
+/**
+ * Removes the action with the id if it is a walk without points, which would
+ * walk on the spot. `moves` tells whether a clip walks.
+ */
+export const removeEmptyWalk = (
+  actions: readonly Action[],
+  actionId: string,
+  moves: (clip: Action['clip']) => boolean,
+): Action[] => {
+  const action = actions.find((a) => a.id === actionId);
+  return action && moves(action.clip) && !action.path?.length
+    ? removeAction(actions, actionId)
+    : (actions as Action[]);
+};
 
 /**
  * Sets where in one loop of its clip an action starts, from 0 to 1. The start

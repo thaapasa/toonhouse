@@ -1,3 +1,4 @@
+import { CONTENT_LIMITS } from '@toonhouse/api';
 import {
   type Action,
   type Actor,
@@ -7,13 +8,20 @@ import {
 } from '@toonhouse/model';
 import { describe, expect, it } from 'vitest';
 
+import { applyEdit, dropRun, newHistory } from './history.ts';
+import { pointIndex, pointKey } from './pointKeys.ts';
 import {
   actionsOf,
+  addPoint,
   insertPoint,
+  mergeTarget,
   moveActor,
   moveBlock,
+  movePoint,
   moveStart,
   newScene,
+  removeAction,
+  removeEmptyWalk,
   removePoint,
   removeScene,
   savedPoint,
@@ -24,6 +32,7 @@ import {
   stepSize,
   updateActions,
   updateScene,
+  WALK_START,
 } from './sceneEdit.ts';
 
 const wave = (id: string, t: number): Action => ({ id, t, clip: 'wave' });
@@ -188,6 +197,97 @@ describe('properties', () => {
 
   it('keeps a point inside the limits of the server', () => {
     expect(savedPoint({ x: -1e9, y: 3.14159 })).toEqual({ x: -100000, y: 3.1 });
+  });
+});
+
+describe('the path of a walk', () => {
+  const start = { x: 0, y: 0 };
+  const path = [
+    { x: 100, y: 0 },
+    { x: 200, y: 0 },
+    { x: 100, y: 5 },
+  ];
+
+  it('gets new points at its end until it is full', () => {
+    const p = { x: 1, y: 2 };
+    expect(addPoint(path, p)).toEqual([...path, p]);
+    const full = Array.from({ length: CONTENT_LIMITS.pathPoints }, () => p);
+    expect(addPoint(full, p)).toBe(full);
+  });
+
+  it('keeps its last point', () => {
+    const one = [{ x: 1, y: 2 }];
+    expect(removePoint(one, 0)).toBe(one);
+  });
+
+  it('keeps the key of a point when it moves or another one goes', () => {
+    const key = pointKey(path[1]!);
+    const moved = movePoint(path, 1, { x: 210.04, y: 9 });
+    expect(moved[1]).toEqual({ x: 210, y: 9 });
+    expect(pointIndex(moved, key)).toBe(1);
+    expect(pointIndex(removePoint(moved, 0), key)).toBe(0);
+    expect(pointIndex(removePoint(moved, 1), key)).toBe(-1);
+    // An undo brings back the old path.
+    expect(pointIndex(path, key)).toBe(1);
+  });
+
+  it('merges a point only with a neighbor in reach', () => {
+    const merge = (i: number, x: number, y: number) =>
+      mergeTarget(path, i, { x, y }, start, 16);
+    expect(merge(1, 110, 0)).toBe(0);
+    expect(merge(1, 110, 5)).toBe(2);
+    expect(merge(1, 120, 0)).toBeNull();
+    // Point 2 is at the same place as point 0, but not next to it.
+    expect(merge(0, 100, 5)).toBeNull();
+    expect(merge(2, 100, 0)).toBeNull();
+    expect(merge(2, 195, 0)).toBe(1);
+  });
+
+  it('merges the first point with the start of the walk', () => {
+    expect(mergeTarget(path, 0, { x: 5, y: 0 }, start, 16)).toBe(WALK_START);
+    expect(mergeTarget(path, 1, { x: 5, y: 0 }, start, 16)).toBeNull();
+    expect(mergeTarget([path[0]!], 0, { x: 5, y: 0 }, start, 16)).toBeNull();
+  });
+});
+
+describe('a walk without points', () => {
+  const moves = (clip: string) => clip === 'walk';
+
+  it('goes away when the user leaves it', () => {
+    const empty: Action = { id: 'w', t: 1, clip: 'walk', path: [] };
+    const actions = [wave('a', 0), empty];
+    expect(removeEmptyWalk(actions, 'w', moves)).toEqual([wave('a', 0)]);
+  });
+
+  it('gives back the action that it replaced or was made from', () => {
+    const before = [{ ...wave('a', 1), speed: 2 }];
+    const empty: Action = { id: 'w', t: 1, clip: 'walk', path: [] };
+    const makeWalk = [
+      (a: Action[]) => startAction(a, empty),
+      (a: Action[]) => a.map((x) => setClip(x, 'walk', true)),
+    ];
+    for (const make of makeWalk) {
+      const run = {};
+      const h = applyEdit(newHistory(before), make, run, 100);
+      const { id } = h.present[0]!;
+      const left = dropRun(h, run, (a) => removeEmptyWalk(a, id, moves), 100);
+      expect(left.present).toBe(before);
+      expect(left.past).toEqual([]);
+    }
+  });
+
+  it('is the only action that goes', () => {
+    const walk: Action = {
+      id: 'w',
+      t: 1,
+      clip: 'walk',
+      path: [{ x: 1, y: 2 }],
+    };
+    const actions = [wave('a', 0), walk];
+    expect(removeEmptyWalk(actions, 'w', moves)).toBe(actions);
+    expect(removeEmptyWalk(actions, 'a', moves)).toBe(actions);
+    expect(removeEmptyWalk(actions, 'gone', moves)).toBe(actions);
+    expect(removeAction(actions, 'gone')).toBe(actions);
   });
 });
 

@@ -51,9 +51,11 @@ import { FaceSection } from './FaceSection.tsx';
 import type { EditRun } from './history.ts';
 import { useNames } from './names.ts';
 import { NumberField } from './NumberField.tsx';
+import { pointIndex, pointKey } from './pointKeys.ts';
 import {
   actionsOf,
   insertPoint,
+  movePoint,
   moveStart,
   removePoint,
   savedPoint,
@@ -101,10 +103,12 @@ interface Props {
   face: FaceSelection | null;
   onEdit(fn: (scene: Scene) => Scene, run?: EditRun): void;
   onSeek(t: number): void;
-  /** The clip of an action changed, so the stage may need to show its path. */
-  onClipChanged(actorId: string, action: Action): void;
-  /** The walk point that the user works on in the pane, to show on the stage. */
-  onFocusPoint(index: number | null): void;
+  /** `run` changed the clip of the selected action, so it may now be a walk without points. */
+  onClipChanged(action: Action, run: EditRun): void;
+  /** The key of the selected point of the walk, see `pointKey`. */
+  pickedPoint: number | null;
+  /** The user works on a point in the pane, which selects it. */
+  onPickPoint(key: number): void;
   onEditMember(id: string): void;
   /** Makes a cast member from the actor, which has none. */
   onCastFromActor(actorId: string): void;
@@ -407,9 +411,11 @@ function ActionSection(props: Props & { actor: CastActor; action: Action }) {
   const clips = clipsFor(kind);
   const moves = isMoving(kind, action.clip);
 
-  const editAction = (fn: (a: Action) => Action) =>
-    props.onEdit((s) =>
-      updateActions(s, actorId, (list) => updateAction(list, action.id, fn)),
+  const editAction = (fn: (a: Action) => Action, run?: EditRun) =>
+    props.onEdit(
+      (s) =>
+        updateActions(s, actorId, (list) => updateAction(list, action.id, fn)),
+      run,
     );
   const sorted = sortedActions(actionsOf(scene, actorId));
   const next = sorted[sorted.findIndex((a) => a.id === action.id) + 1];
@@ -418,8 +424,9 @@ function ActionSection(props: Props & { actor: CastActor; action: Action }) {
 
   const changeClip = (clip: ClipId) => {
     const changed = setClip(action, clip, isMoving(kind, clip));
-    editAction(() => changed);
-    props.onClipChanged(actorId, changed);
+    const run = {};
+    editAction(() => changed, run);
+    props.onClipChanged(changed, run);
   };
   const changeStart = (t: number, closed: boolean) => {
     props.onEdit((s) =>
@@ -491,21 +498,6 @@ function ActionSection(props: Props & { actor: CastActor; action: Action }) {
   );
 }
 
-// Walk points have no ids, so each point object gets a key for its row. The
-// new point of an edit gets the key of the old one, and undo brings back the
-// old points with their keys. So a row, and a value typed in it, stay with
-// their point when a point before it is added or removed.
-const pointKeys = new WeakMap<Pt, number>();
-let nextPointKey = 0;
-function pointKey(p: Pt): number {
-  let key = pointKeys.get(p);
-  if (key === undefined) {
-    key = nextPointKey++;
-    pointKeys.set(p, key);
-  }
-  return key;
-}
-
 function WalkPath(
   props: Props & {
     actor: CastActor;
@@ -529,11 +521,8 @@ function WalkPath(
   /** Changes the point with the key, if it is still on the path. */
   const setPoint = (key: number, p: Partial<Pt>) =>
     editPath((list) => {
-      const i = list.findIndex((q) => pointKeys.get(q) === key);
-      if (i < 0) return list;
-      const moved = savedPoint({ ...list[i]!, ...p });
-      pointKeys.set(moved, key);
-      return list.map((q, j) => (j === i ? moved : q));
+      const i = pointIndex(list, key);
+      return i < 0 ? list : movePoint(list, i, { ...list[i]!, ...p });
     });
   const keys = path.map(pointKey);
 
@@ -561,11 +550,11 @@ function WalkPath(
         <div
           // The same point object twice on the path would share a key.
           key={keys.indexOf(keys[i]!) === i ? keys[i] : `${keys[i]}-${i}`}
-          className="point-row"
-          onFocus={() => props.onFocusPoint(i)}
-          onBlur={() => props.onFocusPoint(null)}
-          onPointerEnter={() => props.onFocusPoint(i)}
-          onPointerLeave={() => props.onFocusPoint(null)}
+          className={
+            keys[i] === props.pickedPoint ? 'point-row picked' : 'point-row'
+          }
+          onFocus={() => props.onPickPoint(keys[i]!)}
+          onPointerDown={() => props.onPickPoint(keys[i]!)}
         >
           <span className="point-number">{i + 1}</span>
           <NumberField
@@ -596,10 +585,7 @@ function WalkPath(
             small
             // A walk without points would walk on the spot.
             disabled={path.length <= 1}
-            onClick={() => {
-              props.onFocusPoint(null);
-              editPath((list) => removePoint(list, i));
-            }}
+            onClick={() => editPath((list) => removePoint(list, i))}
           >
             <DeleteIcon />
           </IconButton>

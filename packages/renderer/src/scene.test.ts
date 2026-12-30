@@ -19,6 +19,7 @@ import {
   isMoving,
   minSceneLength,
   sceneLength,
+  walkArrival,
   walkTime,
 } from './scene.ts';
 
@@ -306,6 +307,77 @@ describe('a walk on the ground', () => {
       100 / WALK_SPEED,
       5,
     );
+  });
+});
+
+describe('the arrival at a point of a walk', () => {
+  const path = [
+    { x: 300, y: 700 },
+    { x: 100, y: 700 },
+  ];
+  const walk = { id: 'w', t: 2, clip: 'walk' as const, path };
+
+  it.each(['cutout', 'rabbit'] as const)(
+    'is what a %s does as it passes the point',
+    (kind) => {
+      const action = {
+        ...walk,
+        clip: kind === 'rabbit' ? ('hop' as const) : walk.clip,
+        speed: 1.5,
+        clipStart: 0.3,
+      };
+      const a = actor([action]);
+      const { t, state, stop } = walkArrival(a, kind, flat, 'w', 0)!;
+      expect(stop).toBeNull();
+      expect(state.at).toEqual(path[0]);
+      expect(state.facing).toBe(1);
+      const passing = actorStateAt(a, kind, flat, t);
+      expect(passing.at.x).toBeCloseTo(300, 0);
+      expect(passing.clip).toBe(state.clip);
+      expect(passing.clipT).toBeCloseTo(state.clipT);
+    },
+  );
+
+  it('faces the way that the actor came from the point before', () => {
+    expect(
+      walkArrival(actor([walk]), 'cutout', flat, 'w', 1)!.state.facing,
+    ).toBe(-1);
+  });
+
+  it('is in the middle of a step at the last point', () => {
+    const hop = { ...walk, clip: 'hop' as const, path: [{ x: 130, y: 700 }] };
+    const a = actor([hop]);
+    const { t, state } = walkArrival(a, 'rabbit', flat, 'w', 0)!;
+    expect(state.clip).toBe('hop');
+    expect(t).toBeLessThan(2 + walkTime(a, 'rabbit', flat, hop)!);
+  });
+
+  it('takes the size of the actor further away into account', () => {
+    const far: Background = {
+      ...flat,
+      ground: { ...flat.ground, perspective: { horizon: 300, y: 700 } },
+    };
+    const up = { ...walk, path: [{ x: 0, y: 500 }] };
+    const at = (bg: Background) =>
+      walkArrival(actor([up]), 'cutout', bg, 'w', 0)!.t;
+    expect(at(far)).toBeGreaterThan(at(flat));
+  });
+
+  it('tells where the next action stops the actor before the point', () => {
+    const a = actor([walk, { id: 'n', t: 2.5, clip: 'wave' }]);
+    const { state, stop } = walkArrival(a, 'cutout', flat, 'w', 0)!;
+    expect(state.at).toEqual(path[0]);
+    expect(stop).toEqual(actorStateAt(a, 'cutout', flat, 2.5).at);
+    expect(stop!.x).toBeLessThan(300);
+    const late = actor([walk, { id: 'n', t: 60, clip: 'wave' }]);
+    expect(walkArrival(late, 'cutout', flat, 'w', 1)!.stop).toBeNull();
+  });
+
+  it('is null for an action that has no such point', () => {
+    const a = actor([walk, { id: 'n', t: 60, clip: 'wave' }]);
+    expect(walkArrival(a, 'cutout', flat, 'w', 2)).toBeNull();
+    expect(walkArrival(a, 'cutout', flat, 'n', 0)).toBeNull();
+    expect(walkArrival(a, 'cutout', flat, 'gone', 0)).toBeNull();
   });
 });
 

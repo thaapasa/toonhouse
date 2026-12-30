@@ -13,6 +13,7 @@ import type {
   ClipKind,
   Face,
   Matrix,
+  Pt,
   Rig,
   RoleColors,
   RolePatterns,
@@ -47,7 +48,7 @@ import {
 } from './draw.ts';
 import { faceAt } from './faces.ts';
 import { transformPoint } from './math.ts';
-import { type ActorState, actorStateAt } from './scene.ts';
+import { type ActorState, actorStateAt, walkArrival } from './scene.ts';
 import { type SkyWeather, skyWeatherAt } from './skyDraw.ts';
 
 /** The library assets that a scene refers to. */
@@ -122,7 +123,7 @@ const loop = (t: number, duration: number) =>
   duration > 0 ? ((t % duration) + duration) % duration : 0;
 
 /**
- * An actor at `t`. A prop sways more in a stronger `wind`, so that its clip
+ * An actor in the state `state` at `t`. A prop sways more in a stronger `wind`, so that its clip
  * gives only the gusts.
  */
 function placeActor(
@@ -132,9 +133,9 @@ function placeActor(
   bubbles: readonly Bubble[],
   t: number,
   wind: number,
+  state: ActorState = actorStateAt(actor, rig.kind, bg, t),
 ): PlacedActor {
   const kind = rig.kind;
-  const state = actorStateAt(actor, kind, bg, t);
   const clip = clipOf(kind, state.clip);
   const clipFrame = clip.frameAt(loop(state.clipT, clip.duration));
   const frame = clipFrame.kind === 'prop' ? inWind(clipFrame, wind) : clipFrame;
@@ -171,6 +172,49 @@ function placeActor(
       size: s,
       head: { x: at.x + head.x * s, y: at.y + head.y * s },
     },
+  };
+}
+
+/** What the editor shows for a point of a walk. */
+export interface WalkPreview {
+  /** The actor as it gets to the point. */
+  placed: PlacedActor;
+  /** `placed` as a drawing in the pixels of the background frame. */
+  node: DrawNode;
+  /** Where the next action stops the actor before the point, or null. */
+  stop: Pt | null;
+}
+
+/**
+ * An actor as it gets to point `index` of the path of its walk. The editor
+ * can give an `actor` that differs from the one in the scene, such as with a
+ * point that the user has not placed yet. Null if the actor doesn't get to
+ * such a point, see `walkArrival`, or isn't in the library.
+ */
+export function walkPreview(
+  scene: CastScene,
+  bg: Background,
+  library: Library,
+  actor: CastActor,
+  actionId: string,
+  index: number,
+): WalkPreview | null {
+  const rig = library.rig(actor.asset);
+  const arrival = rig && walkArrival(actor, rig.kind, bg, actionId, index);
+  if (!arrival) return null;
+  const { t, state, stop } = arrival;
+  const { wind } = skyWeatherAt(scene, bg, t).weather;
+  const bubbles = scene.bubbles ?? [];
+  const placed = placeActor(actor, rig, bg, bubbles, t, wind, state);
+  const { at, size } = placed.anchor;
+  return {
+    placed,
+    node: {
+      type: 'group',
+      transform: [size, 0, 0, size, at.x, at.y],
+      children: [placed.drawing.node],
+    },
+    stop,
   };
 }
 

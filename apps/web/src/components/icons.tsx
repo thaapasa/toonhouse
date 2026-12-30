@@ -299,12 +299,6 @@ export const BiggerIcon = () => (
   </Icon>
 );
 
-export const DoneIcon = ({ size = 18 }: { size?: number }) => (
-  <Icon size={size}>
-    <path d="M5 12.5l4.5 4.5L19 7.5" strokeWidth={2.2} />
-  </Icon>
-);
-
 // The clips. Clips without an icon of their own use the stand icon.
 
 export const StandIcon = () => (
@@ -475,6 +469,24 @@ export const PinIcon = ({ filled = false }: { filled?: boolean }) => (
 export const MinusIcon = ({ size = 16 }: { size?: number }) => (
   <Icon size={size}>
     <path d="M5 12h14" strokeWidth={2.2} />
+  </Icon>
+);
+
+/** Adds a point to the end of a walk. */
+export const AddPointIcon = () => (
+  <Icon>
+    <path d="M3 21l7-7" strokeDasharray="2 3" />
+    <rect x="10" y="4" width="10" height="10" rx="2" />
+    <path d="M15 6.5v5M12.5 9h5" />
+  </Icon>
+);
+
+/** Removes the selected point of a walk. */
+export const RemovePointIcon = () => (
+  <Icon>
+    <path d="M3 21l7-7" strokeDasharray="2 3" />
+    <rect x="10" y="4" width="10" height="10" rx="2" />
+    <path d="M13 7l4 4M17 7l-4 4" />
   </Icon>
 );
 

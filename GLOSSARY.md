@@ -106,6 +106,9 @@ for something else or too vague.
 - **Action**: something that an actor does on the timeline, from a point in time
   until its next action, such as walking to a point or waving. An action plays
   one or more clips.
+- **Walk preview**: the see-through drawing of an actor at a point of its walk
+  on the stage of the editor. It shows how the actor looks as it gets there.
+  Not: ghost.
 - **Speech bubble**: a text that shows on the stage for a time. Short form:
   bubble.
 - **Attached bubble**: a speech bubble that follows an actor, at an offset from

@@ -34,7 +34,13 @@ import {
   sceneLength,
 } from '@toonhouse/renderer';
 import { usePlayback } from '@toonhouse/stage';
-import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useState,
+} from 'react';
 
 import { contentQuery } from '../api.ts';
 import { Dialog } from '../components/Dialog.tsx';
@@ -68,7 +74,6 @@ import {
   ChangeBar,
   ExpressionBar,
   FaceBar,
-  WalkBar,
 } from './ActionBar.tsx';
 import { addBubble, newBubble, removeBubble, updateBubble } from './bubbles.ts';
 import {
@@ -110,6 +115,7 @@ import { clearKeptContent, keptContent } from './keptContent.ts';
 import { editorCommand, isTyping } from './keys.ts';
 import { LibraryPanel, type LibraryTab } from './LibraryPanel.tsx';
 import { useNames } from './names.ts';
+import { pointIndex, pointKey } from './pointKeys.ts';
 import { PreviewButton } from './PreviewButton.tsx';
 import { PropertiesPane } from './PropertiesPane.tsx';
 import { SaveProblem } from './SaveProblem.tsx';
@@ -117,14 +123,19 @@ import { type SaverStart, startFrom } from './saver.ts';
 import {
   actionsOf,
   addPoint,
+  canAddPoint,
   moveActor,
   moveBlock,
+  movePoint,
   moveStart,
   newId,
   newScene,
   removeAction,
   removeActor,
+  removeEmptyWalk,
+  removePoint,
   removeScene,
+  savedPoint,
   savedTime,
   setLength,
   startAction,
@@ -211,7 +222,15 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     scene.background ? null : 'background',
   );
   const [selected, setSelected] = useState<TimelineSelection | null>(null);
-  const [walking, setWalking] = useState<WalkEdit | null>(null);
+  // Whether the next tap on the stage adds a point to the selected walk.
+  const [addingPoint, setAddingPoint] = useState(false);
+  // The key of the selected point of the selected walk, see `pointKey`.
+  const [pickedKey, setPickedKey] = useState<number | null>(null);
+  // The latest walk that began without points, and the edits that made it.
+  const [newWalk, setNewWalk] = useState<{
+    actionId: string;
+    run: EditRun;
+  } | null>(null);
   // A selected bubble takes the place of the selected actor or action.
   const [bubbleId, setBubbleId] = useState<string | null>(null);
   const [bubbleTool, setBubbleTool] = useState(false);
@@ -260,8 +279,6 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       MIN_TIMELINE_HEIGHT,
     ),
   );
-  // The walk point that the user works on in the properties pane.
-  const [focusPoint, setFocusPoint] = useState<number | null>(null);
 
   const lengthOf = (s: Scene) =>
     sceneLength(castScene(s, cast), bg?.background ?? null, (a) =>
@@ -299,18 +316,57 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     null;
   // An undo can take away the selected talk span or expression.
   const face = faceSel && bg && hasFaceItem(scene, faceSel) ? faceSel : null;
-  const walk =
-    walking &&
-    actionsOf(scene, walking.actorId).some((a) => a.id === walking.actionId)
-      ? walking
+  const selectedAction = selectedActor?.actions.find(
+    (a) => a.id === selection?.actionId,
+  );
+  const walk: WalkEdit | null =
+    selectedActor &&
+    selectedKind &&
+    selectedAction &&
+    isMoving(selectedKind, selectedAction.clip)
+      ? { actorId: selectedActor.id, actionId: selectedAction.id }
       : null;
+  const walkPath = (walk && selectedAction?.path) ?? [];
+  const adding = walk !== null && addingPoint;
+  // An undo or an edit in the pane can take away the selected point.
+  const pickedPoint = pointIndex(walkPath, pickedKey) >= 0 ? pickedKey : null;
 
   const editScene = (fn: (s: Scene) => Scene, run?: EditRun) =>
     doc.edit((c) => updateScene(c, scene.id, fn), run);
   const editBubble = (id: string, fn: (b: Bubble) => Bubble, run?: EditRun) =>
     editScene((s) => updateBubble(s, id, fn), run);
+  /** The content without the selected walk, if the walk has no points. */
+  const dropEmptyWalk = (c: CartoonContent): CartoonContent =>
+    walk && selectedKind && walkPath.length === 0
+      ? updateScene(c, scene.id, (s) =>
+          updateActions(s, walk.actorId, (a) =>
+            removeEmptyWalk(a, walk.actionId, (id) =>
+              isMoving(selectedKind, id),
+            ),
+          ),
+        )
+      : c;
+  // The run of the selected walk while it is new and has no points.
+  const newRun =
+    walk && walkPath.length === 0 && newWalk?.actionId === walk.actionId
+      ? newWalk.run
+      : undefined;
+  /**
+   * Ends the work on the points of the selected walk. A walk without points
+   * goes away. If its undo step is the latest one, that goes too, and the
+   * action that the walk replaced comes back. An action of the editor that
+   * edits the scene and leaves the walk calls this before its own edit.
+   */
+  const leaveWalk = () => {
+    setAddingPoint(false);
+    setPickedKey(null);
+    doc.drop(newRun, dropEmptyWalk);
+  };
+  /** The content after `leaveWalk`, for leaving the editor. */
+  const contentToLeave = () => doc.contentWithout(newRun, dropEmptyWalk);
   /** Selects an actor or an action, or nothing with null. */
   const select = (sel: TimelineSelection | null) => {
+    if (!walk || sel?.actionId !== walk.actionId) leaveWalk();
     setPicking(null);
     setSelected(sel);
     setBubbleId(null);
@@ -319,42 +375,22 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     setFaceSel(null);
   };
   const selectBubble = (id: string) => {
-    setPicking(null);
+    select(null);
     setBubbleId(id);
-    setSelected(null);
-    setWalking(null);
-    setCameraSelected(false);
-    setSkyRow(null);
-    setFaceSel(null);
   };
   const selectCamera = () => {
-    setPicking(null);
+    select(null);
     setCameraSelected(true);
-    setSkyRow(null);
-    setSelected(null);
-    setBubbleId(null);
-    setFaceSel(null);
-    walkDone();
     setBubbleTool(false);
   };
   const selectSkyRow = (row: SkyRow) => {
-    setPicking(null);
+    select(null);
     setSkyRow(row);
-    setCameraSelected(false);
-    setSelected(null);
-    setBubbleId(null);
-    setFaceSel(null);
-    walkDone();
     setBubbleTool(false);
   };
   const selectFace = (sel: FaceSelection) => {
-    setPicking(null);
+    select(null);
     setFaceSel(sel);
-    setSkyRow(null);
-    setCameraSelected(false);
-    setSelected(null);
-    setBubbleId(null);
-    walkDone();
     setBubbleTool(false);
   };
   /** Selects a bubble and puts the focus in its text field. */
@@ -371,11 +407,11 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     setSceneIndex(i);
     select(null);
     setBubbleTool(false);
-    setWalking(null);
     playback.seek(0);
     setLibrary(list[i]?.background ? null : 'background');
   };
   const addScene = () => {
+    leaveWalk();
     // The new scene goes on from the sky and the weather at the end of the
     // last scene.
     const last = scenes.at(-1);
@@ -393,6 +429,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
   };
   /** Removes the open scene and opens the scene before it. */
   const removeOpenScene = () => {
+    leaveWalk();
     const next = removeScene(doc.content, scene.id);
     doc.edit(() => next);
     openScene(Math.max(index - 1, 0), next.scenes);
@@ -412,9 +449,8 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       facing: 1,
       actions: [],
     };
-    editScene((s) => ({ ...s, actors: [...s.actors, actor] }));
     select({ actorId: actor.id, actionId: null });
-    setWalking(null);
+    editScene((s) => ({ ...s, actors: [...s.actors, actor] }));
     setLibrary(null);
   };
   /** Makes a cast member from a library asset and opens its dialog. */
@@ -433,6 +469,14 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     setLibrary(null);
   };
 
+  /** Starts adding the first point of a walk that `run` made. */
+  const startNewWalk = (actionId: string, run: EditRun) => {
+    setNewWalk({ actionId, run });
+    setAddingPoint(true);
+    setBubbleTool(false);
+    playback.setPlaying(false);
+  };
+
   /** Starts a clip for the selection at the current time. */
   const startClip = (clip: ClipId) => {
     if (!selection) return;
@@ -448,17 +492,21 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       clip,
       ...(moves && { path: [] }),
     };
-    editScene((s) => updateActions(s, actorId, (a) => startAction(a, action)));
-    setSelected({ actorId, actionId: action.id });
-    setWalking(moves ? { actorId, actionId: action.id } : null);
+    const run = {};
+    select({ actorId, actionId: action.id });
+    editScene(
+      (s) => updateActions(s, actorId, (a) => startAction(a, action)),
+      run,
+    );
+    if (moves) startNewWalk(action.id, run);
   };
 
   /** Adds a talk span for the actor at the current time and selects it. */
   const addTalk = (actorId: string) => {
     const span = newTalk(talksOf(scene, actorId), newId(), now());
     if (!span) return;
-    editScene((s) => updateTalks(s, actorId, (talks) => [...talks, span]));
     selectFace({ actorId, kind: 'talk', id: span.id });
+    editScene((s) => updateTalks(s, actorId, (talks) => [...talks, span]));
   };
 
   /** Sets the expression of the actor at the current time and selects it. */
@@ -468,10 +516,10 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       t: Math.min(now(), CONTENT_LIMITS.time),
       kind,
     };
+    selectFace({ actorId, kind: 'expression', id: mark.id });
     editScene((s) =>
       updateExpressions(s, actorId, (list) => setExpression(list, mark)),
     );
-    selectFace({ actorId, kind: 'expression', id: mark.id });
   };
 
   const editWalk = (fn: (path: Pt[]) => Pt[], run?: EditRun) => {
@@ -479,45 +527,72 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     editScene(
       (s) =>
         updateActions(s, walk.actorId, (actions) =>
-          updateAction(actions, walk.actionId, (a) => ({
-            ...a,
-            path: fn(a.path ?? []),
-          })),
+          updateAction(actions, walk.actionId, (a) => {
+            const old = a.path ?? [];
+            const path = fn(old);
+            return path === old ? a : { ...a, path };
+          }),
         ),
       run,
     );
   };
-  const walkDone = () => {
-    if (!walk) return;
-    const action = actionsOf(scene, walk.actorId).find(
-      (a) => a.id === walk.actionId,
-    );
-    // A walk without points would walk on the spot.
-    if (action && !action.path?.length) {
-      editScene((s) =>
-        updateActions(s, walk.actorId, (a) => removeAction(a, walk.actionId)),
+  /** Edits the point of the walk with the key, if it is still on the path. */
+  const editPoint = (
+    key: number,
+    fn: (path: Pt[], i: number) => Pt[],
+    run?: EditRun,
+  ) =>
+    editWalk((path) => {
+      const i = pointIndex(path, key);
+      return i < 0 ? path : fn(path, i);
+    }, run);
+  const pickPoint = (key: number) => {
+    setPickedKey(key);
+    setAddingPoint(false);
+  };
+  const addWalkPoint = (at: Pt) => {
+    if (!walk || !selectedAction) return;
+    const point = savedPoint(at);
+    if (newRun) {
+      // The new walk and its first point are one step of undo, so that an
+      // undo doesn't leave a walk without points. The run starts again from
+      // the scene before the walk, so this edit adds the walk too.
+      const action = { ...selectedAction, path: [point] };
+      editScene(
+        (s) => updateActions(s, walk.actorId, (a) => startAction(a, action)),
+        newRun,
       );
-      setSelected({ actorId: walk.actorId, actionId: null });
-    }
-    setWalking(null);
+    } else editWalk((path) => addPoint(path, point));
+    pickPoint(pointKey(point));
+  };
+  const toggleAdding = () => {
+    setAddingPoint(!adding);
+    setPickedKey(null);
+    setBubbleTool(false);
+    // The stage doesn't show the path while the scene plays.
+    playback.setPlaying(false);
+  };
+  const removePicked =
+    pickedPoint !== null && walkPath.length > 1
+      ? () => editPoint(pickedPoint, removePoint)
+      : undefined;
+  const undo = () => {
+    setAddingPoint(false);
+    doc.undo(newRun);
   };
 
-  const selectOnTimeline = (sel: TimelineSelection) => {
-    select(sel);
-    // Selecting a walk shows its points, so that the user can move them.
-    const actor = scene.actors.find((a) => a.id === sel.actorId);
-    const action = actor?.actions.find((a) => a.id === sel.actionId);
-    const kind = actor && kindOf(actor.asset);
-    setWalking(
-      actor && action && kind && isMoving(kind, action.clip)
-        ? { actorId: actor.id, actionId: action.id }
-        : null,
-    );
-  };
+  // The editor can close while a new walk has no points, such as when the user
+  // goes back in the browser. The layout effect ends before the effect that
+  // closes the saver.
+  const closing = useEffectEvent(() => {
+    const content = contentToLeave();
+    if (content !== doc.content) doc.finish(content);
+  });
+  useLayoutEffect(() => () => closing(), []);
 
   const play = (on: boolean) => {
     if (on) {
-      setWalking(null);
+      leaveWalk();
       setBubbleTool(false);
     }
     playback.setPlaying(on);
@@ -527,6 +602,8 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     if (removing || castDialog || isTyping(e.target)) return;
     const command = editorCommand(e);
     if (!command) return;
+    if (command === 'cancel' && !adding) return;
+    if (command === 'remove' && !removePicked) return;
     // Also keeps the keys from pressing the focused button or scrolling.
     e.preventDefault();
     // Holding an arrow key down steps on, one frame at a time.
@@ -536,7 +613,9 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     else if (command === 'forward') playback.step(1);
     else if (command === 'start') playback.seek(0);
     else if (command === 'end') playback.seek(duration);
-    else if (command === 'undo') doc.undo();
+    else if (command === 'cancel') setAddingPoint(false);
+    else if (command === 'remove') removePicked?.();
+    else if (command === 'undo') undo();
     else doc.redo();
   });
   useEffect(() => {
@@ -621,8 +700,6 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
         }
       />
     );
-  } else if (bg && walk) {
-    toolbar = <WalkBar onDone={walkDone} />;
   } else if (bg && selectedBubble) {
     const id = selectedBubble.id;
     toolbar = (
@@ -661,10 +738,11 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     const { actorId, actionId } = selection;
     const onRemoveAction = actionId
       ? () => {
+          // This already removes a new walk without points.
+          select({ actorId, actionId: null });
           editScene((s) =>
             updateActions(s, actorId, (a) => removeAction(a, actionId)),
           );
-          setSelected({ actorId, actionId: null });
         }
       : undefined;
     if (selectedActor && selectedKind) {
@@ -694,8 +772,20 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
                   onTalk: newTalk(talksOf(scene, id), '', now())
                     ? () => addTalk(id)
                     : undefined,
-                  onExpression: () => setPicking(id),
+                  onExpression: () => {
+                    setAddingPoint(false);
+                    setPicking(id);
+                  },
                 }
+          }
+          walk={
+            walk
+              ? {
+                  adding,
+                  onAdd: canAddPoint(walkPath) ? toggleAdding : undefined,
+                  onRemovePoint: removePicked,
+                }
+              : undefined
           }
           onRemoveAction={onRemoveAction}
           actor={{
@@ -709,8 +799,8 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
             onSmaller: resize(-1),
             onBigger: resize(1),
             onRemove: () => {
+              select(null);
               editScene((s) => removeActor(s, id));
-              setSelected(null);
             },
           }}
         />
@@ -746,14 +836,13 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       fps={FPS}
       onEdit={(fn, run) => editScene(fn, run)}
       onSeek={playback.seek}
-      onClipChanged={(actorId, action) => {
-        setWalking(
-          selectedKind && isMoving(selectedKind, action.clip)
-            ? { actorId, actionId: action.id }
-            : null,
-        );
+      onClipChanged={(action, run) => {
+        setAddingPoint(false);
+        const moves = selectedKind && isMoving(selectedKind, action.clip);
+        if (moves && !action.path?.length) startNewWalk(action.id, run);
       }}
-      onFocusPoint={setFocusPoint}
+      pickedPoint={pickedPoint}
+      onPickPoint={pickPoint}
       cast={cast}
       onEditMember={(id) => setCastDialog({ type: 'member', id })}
       onCastFromActor={(actorId) =>
@@ -785,7 +874,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
         <SharingButton cartoon={cartoon} />
         <IconButton
           label="editor.undo"
-          onClick={doc.canUndo ? doc.undo : undefined}
+          onClick={doc.canUndo ? undo : undefined}
         >
           <UndoIcon />
         </IconButton>
@@ -805,7 +894,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
           onClick={() =>
             queryClient.setQueryData(
               contentQuery(cartoon.id).queryKey,
-              (old) => old && { ...old, content: doc.content },
+              (old) => old && { ...old, content: contentToLeave() },
             )
           }
         >
@@ -851,7 +940,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
               bg
                 ? () => {
                     // The next tap adds a bubble, not a point of a walk.
-                    if (!bubbleTool) walkDone();
+                    if (!bubbleTool) leaveWalk();
                     setBubbleTool(!bubbleTool);
                     setLibrary(null);
                   }
@@ -875,12 +964,12 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
               selectedBubble={selectedBubble?.id ?? null}
               bubbleTool={bubbleTool}
               frame={frame}
-              walk={walk}
-              focusPoint={focusPoint}
-              onSelect={(actorId) => {
-                select(actorId ? { actorId, actionId: null } : null);
-                setWalking(null);
-              }}
+              walk={playback.playing ? null : walk}
+              adding={adding}
+              pickedPoint={pickedPoint}
+              onSelect={(actorId) =>
+                select(actorId ? { actorId, actionId: null } : null)
+              }
               onSelectBubble={selectBubble}
               onEditBubbleText={editBubbleText}
               onAddBubble={(place) => {
@@ -906,10 +995,17 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
                   run,
                 )
               }
-              onAddPoint={(at) => editWalk((path) => addPoint(path, at))}
-              onMovePoint={(i, at, run) =>
-                editWalk((path) => path.map((p, j) => (j === i ? at : p)), run)
+              onPickPoint={pickPoint}
+              onAddPoint={addWalkPoint}
+              onMovePoint={(key, at, run) =>
+                editPoint(key, (path, i) => movePoint(path, i, at), run)
               }
+              onMergePoint={(key, into, run) => {
+                // The run starts from the path before the drag, so the drag
+                // and the merge are one step of undo.
+                editPoint(key, removePoint, run);
+                setPickedKey(into);
+              }}
               onRevert={doc.revert}
               cameraSelected={cameraSelected}
               cameraMoving={holder.moving}
@@ -996,7 +1092,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
         onSeek={playback.seek}
         onStep={playback.step}
         selection={selection}
-        onSelect={selectOnTimeline}
+        onSelect={select}
         onMoveBlock={(actorId, actionId, at, run) => {
           // Each move of a drag starts from the scene before the drag.
           editScene(

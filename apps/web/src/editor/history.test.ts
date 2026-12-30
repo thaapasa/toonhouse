@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   applyEdit,
+  dropRun,
   type History,
   newHistory,
   redoStep,
@@ -69,6 +70,52 @@ describe('applyEdit', () => {
     h = redoStep(h);
     h = edit(h, 'a', 3, run);
     expect(h.past.at(-1)).toEqual({ a: 2, b: 1 });
+  });
+});
+
+describe('dropRun', () => {
+  const clean = (c: Record<string, number>) => {
+    if (!('b' in c)) return c;
+    const rest = { ...c };
+    delete rest.b;
+    return rest;
+  };
+
+  it('leaves no step when the run made the latest one', () => {
+    const run = {};
+    const before = edit(newHistory({}), 'a', 1);
+    const h = dropRun(edit(before, 'b', 1, run), run, clean, 100);
+    expect(h.present).toBe(before.present);
+    expect(h.past).toEqual(before.past);
+  });
+
+  it('cleans up in a step of its own after another edit', () => {
+    const run = {};
+    const h = edit(edit(newHistory({}), 'b', 1, run), 'a', 1);
+    const dropped = dropRun(h, run, clean, 100);
+    expect(dropped.present).toEqual({ a: 1 });
+    expect(dropped.past.at(-1)).toBe(h.present);
+  });
+
+  it('changes nothing without a run or anything to clean', () => {
+    const h = edit(newHistory({}), 'a', 1);
+    expect(dropRun(h, undefined, clean, 100)).toBe(h);
+  });
+});
+
+describe('undoStep', () => {
+  it('leaves no redo step for the run to drop', () => {
+    const run = {};
+    const first = edit(newHistory({}), 'a', 1);
+    const h = edit(first, 'b', 1, run);
+    expect(undoStep(h).future).toHaveLength(1);
+    expect(undoStep(h, run)).toMatchObject({ present: { a: 1 }, future: [] });
+  });
+
+  it('is a normal undo when another edit came after the run', () => {
+    const run = {};
+    const h = edit(edit(newHistory({}), 'a', 1, run), 'b', 1);
+    expect(undoStep(h, run)).toEqual(undoStep(h));
   });
 });
 

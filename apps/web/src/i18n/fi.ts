@@ -178,9 +178,8 @@ export const fi: Texts = {
   'editor.bigger': 'Isommaksi',
   'editor.removeActor': 'Poista kohtauksesta',
   'editor.removeAction': 'Poista toiminto',
-  'editor.walkHint':
-    'Napauta kohdat, joiden kautta kävellään. Siirrä kohtaa vetämällä sen laatikkoa.',
-  'editor.walkDone': 'Valmis',
+  'editor.addPoint': 'Lisää piste reitille',
+  'editor.removePoint': 'Poista valittu piste',
   'editor.background': 'Tausta',
   'editor.actorNumber': '{name} {n}',
   'editor.camera': 'Kamera',

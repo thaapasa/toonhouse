@@ -14,7 +14,15 @@ export function isTyping(target: EventTarget | null): boolean {
 }
 
 export type EditorCommand =
-  'play' | 'back' | 'forward' | 'start' | 'end' | 'undo' | 'redo';
+  | 'play'
+  | 'back'
+  | 'forward'
+  | 'start'
+  | 'end'
+  | 'cancel'
+  | 'remove'
+  | 'undo'
+  | 'redo';
 
 type Key = Pick<
   KeyboardEvent,
@@ -28,6 +36,9 @@ const PLAIN_KEYS: Partial<Record<string, EditorCommand>> = {
   ArrowRight: 'forward',
   ArrowUp: 'start',
   ArrowDown: 'end',
+  Escape: 'cancel',
+  Delete: 'remove',
+  Backspace: 'remove',
 };
 
 /** The command of a key press in the editor, or null if it has none. */

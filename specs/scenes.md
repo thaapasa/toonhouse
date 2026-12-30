@@ -108,12 +108,13 @@ weather are apart from the background (see [Sky and weather](sky.md)).
 ### Splitting the editor
 
 The editor is one large component, `Editor` in `apps/web/src/editor`. It keeps
-the selection in three state variables, `selected`, `walking` and `bubbleId`,
-and picks the open scene by its index. Several places check with `isMoving`
-whether an action is a walk. Each new thing to select, such as a camera move,
-needs changes in all of them. Shot composition (see [Cartoon](cartoon.md)) needs
-a view of the whole cartoon that shares the content, undo and saving with the
-scene editor, but not the selection. When shot composition starts:
+the selection in several state variables, such as `selected`, `bubbleId` and
+`cameraSelected`, and picks the open scene by its index. It works out from
+`selected` whether the selected action is a walk, and `select` clears the other
+selections. Each new thing to select needs a state variable of its own and a
+change in `select`. Shot composition (see [Cartoon](cartoon.md)) needs a view of
+the whole cartoon that shares the content, undo and saving with the scene
+editor, but not the selection. When shot composition starts:
 
 - Split the editor into an editor shell and a scene editor. The shell owns the
   content of the cartoon, undo, saving and the mode, such as editing a scene or

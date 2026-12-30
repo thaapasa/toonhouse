@@ -26,9 +26,37 @@ talking and the expressions of the actors are in [Faces](faces.md).
       or slower to match the speed, so the feet don't slide on the ground.
 - [x] If the user changes the speed of a walk, only the walk gets faster or
       slower. The other actions stay where they are on the timeline.
-- [x] When the user picks the points of a walk, the stage shows a box around the
-      actor and a box at each point, with a line from the actor through the
-      points. The user moves a point by dragging its box.
+- [x] When the user selects a walk, the stage shows a box around the actor and a
+      box at each point, with a line from the actor through the points. The user
+      moves a point by dragging its box.
+- [x] Selecting a walk doesn't start adding points. A tap on the stage selects
+      an actor or a bubble as usual, and a tap on an empty place clears the
+      selection.
+- [x] User adds a point to the end of the path with a plus button in the toolbar
+      of the walk. The button starts adding, and the next tap on the stage adds
+      the point and stops adding. The button again or the Esc key stops adding
+      without a new point. A new walk starts with adding on, because it has no
+      points yet.
+- [x] While the user adds a point, the new part of the path follows the mouse
+      and is less prominent than the rest of the path. On a touch screen, it
+      follows the finger on the stage, and lifting the finger adds the point.
+- [x] A see-through preview of the actor shows at the end of the new part of the
+      path. It has the size, the direction and the pose that the actor has when
+      it gets there, in the middle of a step if the walk is there then.
+- [x] User can select a point of a walk by tapping it. The preview of the actor
+      then shows at that point, also while the user drags the point.
+- [x] If the next action starts before the actor gets to the point of the
+      preview, the preview still shows at the point, and a small mark on the
+      path shows where the actor stops.
+- [x] User can remove the selected point with a button in the toolbar, or with
+      the Delete or Backspace key. A walk keeps at least one point.
+- [x] When the user drags a point close to the point before or after it on the
+      path, or to the start of the walk, the stage highlights the other point.
+      If the user lets go there, the points merge: the dragged point goes away
+      and the other one stays in place. The drag and the merge are one step of
+      undo. Only neighbors on the path merge, so that a path can come back to a
+      place where it has been.
+- [x] A new walk that has no points when the user leaves it goes away.
 - [ ] User can add a sound at the current point.
 - [x] The timeline scrolls in time and up and down through the rows. The mouse
       wheel scrolls the rows, and Shift with the wheel or a sideways swipe on a
@@ -110,7 +138,3 @@ talking and the expressions of the actors are in [Faces](faces.md).
 - Can a change in the middle of a scene be animated, such as an actor growing
   over a second? The first version changes at once.
 - What happens to the later actions when the user changes an earlier one?
-- How does the user add the points of a walk? Now the stage goes into a mode
-  that adds a point on every tap when the user selects a walk. It might be
-  better if the user has to do something to add a point, and a tap on the stage
-  selects as usual.

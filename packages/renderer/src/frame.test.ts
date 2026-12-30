@@ -7,7 +7,7 @@ import { actorScaleAt } from './background.ts';
 import { cameraBounds } from './camera.ts';
 import { type CastScene, castScene } from './cast.ts';
 import { clipOf } from './clips/index.ts';
-import { actorKind, type Library, sceneFrame } from './frame.ts';
+import { actorKind, type Library, sceneFrame, walkPreview } from './frame.ts';
 
 const bg = testHills as Background;
 const rig = boy as CutoutRig;
@@ -110,6 +110,28 @@ describe('scene frame', () => {
     ).actors[0]!;
     expect(p.drawing.scale).toBe(2);
     expect(p.colors).toMatchObject(red.colors);
+  });
+
+  it('previews an actor at a point of its walk as the scene shows it there', () => {
+    const walker = {
+      ...scene.actors[0]!,
+      actions: [
+        { id: 'w', t: 1, clip: 'walk' as const, path: [{ x: 1100, y: 700 }] },
+      ],
+    };
+    const s = { ...scene, actors: [walker] };
+    const at = (id: string) => walkPreview(s, bg, library, walker, id, 0);
+    const preview = at('w')!;
+    expect(preview.placed.state.at).toEqual({ x: 1100, y: 700 });
+    // At the end of the walk, the actor stands at the point.
+    const there = sceneFrame(s, bg, library, 60).actors[0]!;
+    expect(preview.placed.anchor.size).toBeCloseTo(there.anchor.size);
+    expect(preview.node).toMatchObject({
+      transform: [there.anchor.size, 0, 0, there.anchor.size, 1100, 700],
+    });
+    expect(at('gone')).toBeNull();
+    const gone = scene.actors[1]!;
+    expect(walkPreview(s, bg, library, gone, 'w', 0)).toBeNull();
   });
 
   it('takes the bubble fonts from the library', () => {

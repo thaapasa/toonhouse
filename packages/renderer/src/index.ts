@@ -98,8 +98,8 @@ export {
   talkIntervals,
   talkPhase,
 } from './faces.ts';
-export type { Library, PlacedActor, SceneFrame } from './frame.ts';
-export { actorKind, sceneFrame } from './frame.ts';
+export type { Library, PlacedActor, SceneFrame, WalkPreview } from './frame.ts';
+export { actorKind, sceneFrame, walkPreview } from './frame.ts';
 export { clamp } from './math.ts';
 export type { DrawEntry } from './order.ts';
 export { defaultDrawOrder, drawOrder } from './order.ts';

@@ -8,6 +8,7 @@ import { contentQuery, fetchContent, saveContent } from '../api.ts';
 import { saveBeforeReload } from '../update-check.ts';
 import {
   applyEdit,
+  dropRun,
   type EditRun,
   type History,
   newHistory,
@@ -29,13 +30,20 @@ export type { SaveState } from './saver.ts';
 /** How many edits undo can go back. */
 const HISTORY_LIMIT = 100;
 
+type Clean = (c: CartoonContent) => CartoonContent;
+
 export interface CartoonContentState {
   content: CartoonContent;
   /** Makes an undo step, or with `run`, see `applyEdit`. */
   edit(fn: (c: CartoonContent) => CartoonContent, run?: EditRun): void;
   /** Takes away the step of `run`, such as when a pinch cancels a drag. */
   revert(run: EditRun): void;
-  undo(): void;
+  /** Takes away what `run` made, see `dropRun`. */
+  drop(run: EditRun | undefined, clean: Clean): void;
+  /** The content that `drop` would leave, for when the editor closes. */
+  contentWithout(run: EditRun | undefined, clean: Clean): CartoonContent;
+  /** Goes back one step. `drop` is a run that redo shouldn't bring back. */
+  undo(drop?: EditRun): void;
   redo(): void;
   canUndo: boolean;
   canRedo: boolean;
@@ -46,6 +54,8 @@ export interface CartoonContentState {
   loadSaved(): void;
   /** After a lost login, saves again, such as after a login in another tab. */
   retry(): void;
+  /** Sets the content to save as the editor closes, after its last render. */
+  finish(content: CartoonContent): void;
 }
 
 /** Edits the content of `start`. See `SaverStart` for the rest of it. */
@@ -107,13 +117,25 @@ export function useCartoonContent(
     (run: EditRun) => setHistory((h) => revertRun(h, run)),
     [],
   );
-  const undo = useCallback(() => setHistory(undoStep), []);
+  const drop = useCallback(
+    (run: EditRun | undefined, clean: Clean) =>
+      setHistory((h) => dropRun(h, run, clean, HISTORY_LIMIT)),
+    [],
+  );
+  const undo = useCallback(
+    (drop?: EditRun) => setHistory((h) => undoStep(h, drop)),
+    [],
+  );
   const redo = useCallback(() => setHistory(redoStep), []);
+  const finish = useCallback((c: CartoonContent) => saver.update(c), [saver]);
 
   return {
     content: history.present,
     edit,
     revert,
+    drop,
+    contentWithout: (run, clean) =>
+      dropRun(history, run, clean, HISTORY_LIMIT).present,
     undo,
     redo,
     canUndo: history.past.length > 0,
@@ -122,5 +144,6 @@ export function useCartoonContent(
     keepMine: () => void saver.keepMine(),
     loadSaved: () => saver.loadSaved(),
     retry: () => void saver.retry(),
+    finish,
   };
 }

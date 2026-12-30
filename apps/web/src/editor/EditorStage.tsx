@@ -1,8 +1,13 @@
 // The scene at the current time, where the user edits it. Tap an actor or a
-// bubble to select it and drag it to move it. While the user picks the points
-// of a walk, a tap adds a point and a drag moves the box of one. With the
-// bubble tool, a tap on an actor adds a bubble attached to it, and a tap
-// elsewhere adds a free bubble.
+// bubble to select it and drag it to move it. With the bubble tool, a tap on
+// an actor adds a bubble attached to it, and a tap elsewhere adds a free
+// bubble.
+//
+// When a walk is selected, the stage shows its path. A tap selects a point and
+// a drag moves it, or merges it with a neighbor on the path. While the user
+// adds a point, every tap goes to the new point, which follows the pointer
+// until then. The stage shows the actor as it gets to the selected or the new
+// point.
 //
 // The user zooms and pans the stage with the mouse wheel, the wheel button, a
 // trackpad or two fingers. See `stageView.ts`.
@@ -13,7 +18,7 @@
 // or the middle with Alt. Actors and bubbles inside the box still take taps
 // and drags. While a camera move plays, the camera has no view of its own, so
 // the box can't be changed.
-import type { CameraView, Pt, Scene } from '@toonhouse/model';
+import type { CameraView, Pt } from '@toonhouse/model';
 import {
   actorStateAt,
   type Bounds,
@@ -21,9 +26,13 @@ import {
   bubbleOffset,
   bubblePoint,
   cameraBounds,
+  type CastScene,
   clamp,
   type SceneFrame,
+  type WalkPreview,
+  walkPreview,
 } from '@toonhouse/renderer';
+import { actorPrefix, Drawing } from '@toonhouse/stage';
 import {
   type CSSProperties,
   type PointerEvent,
@@ -40,11 +49,25 @@ import { IconButton } from '../components/IconButton.tsx';
 import { CameraFitIcon, ZoomFitIcon } from '../components/icons.tsx';
 import { SceneDrawing } from '../components/SceneDrawing.tsx';
 import { useI18n } from '../i18n/index.tsx';
-import { type BackgroundAsset, CHARACTERS, PROPS } from '../library/index.ts';
+import {
+  type BackgroundAsset,
+  CHARACTERS,
+  LIBRARY,
+  PROPS,
+  rigAsset,
+} from '../library/index.ts';
+import { loadedSources, useSources } from '../library/sources.ts';
 import { type Corner, cornersOf, panCamera, zoomCamera } from './cameraEdit.ts';
 import type { EditRun } from './history.ts';
 import { released, TAP_SLOP } from './pointer.ts';
-import { savedPoint } from './sceneEdit.ts';
+import { pointIndex, pointKey } from './pointKeys.ts';
+import {
+  addPoint,
+  mergeTarget,
+  savedPoint,
+  updateAction,
+  WALK_START,
+} from './sceneEdit.ts';
 import {
   bandSize,
   clampView,
@@ -62,6 +85,12 @@ import { useSize } from './useSize.ts';
 const PREFIX = 'stage';
 /** The size of the box of a walk point on the screen, in CSS pixels. */
 const POINT_BOX = 26;
+/** A dragged walk point merges with a neighbor closer than this, in CSS pixels. */
+const MERGE_REACH = 16;
+/** The radius of the ring around the point to merge with, in CSS pixels. */
+const MERGE_RING = 24;
+/** The radius of the mark where the actor stops on its walk, in CSS pixels. */
+const STOP_MARK = 7;
 /** Two taps on a bubble closer than this in milliseconds open its text. */
 const DOUBLE_TAP = 400;
 /** The radius of the handle of the tip of a tail, in CSS pixels. */
@@ -82,14 +111,14 @@ export interface BubblePlace {
   attach: { actorId: string; anchor: BubbleAnchor; top: number } | null;
 }
 
-/** The walk whose points the user is picking. */
+/** The selected walk, whose path the stage shows. */
 export interface WalkEdit {
   actorId: string;
   actionId: string;
 }
 
 interface Props {
-  scene: Scene;
+  scene: CastScene;
   bg: BackgroundAsset;
   /** The selected actor, if any. */
   selectedActor: string | null;
@@ -100,8 +129,10 @@ interface Props {
   /** Whether a tap adds a bubble. */
   bubbleTool: boolean;
   walk: WalkEdit | null;
-  /** The walk point to show as picked, such as while the user edits it in the properties pane. */
-  focusPoint: number | null;
+  /** Whether the next tap adds a point to the walk. */
+  adding: boolean;
+  /** The key of the selected point of the walk, see `pointKey`. */
+  pickedPoint: number | null;
   /** Selects an actor, or clears the selection with null. */
   onSelect(actorId: string | null): void;
   onSelectBubble(id: string): void;
@@ -115,7 +146,14 @@ interface Props {
   /** Moves an actor by `d` from where it was when the drag started. */
   onMoveActor(actorId: string, d: Pt, run: EditRun): void;
   onAddPoint(at: Pt): void;
-  onMovePoint(index: number, at: Pt, run: EditRun): void;
+  onPickPoint(key: number): void;
+  /** Moves the point with the key. */
+  onMovePoint(key: number, at: Pt, run: EditRun): void;
+  /**
+   * Merges the point with the key into the point with the key `into`, or into
+   * the start of the walk with null. `run` is the drag that moved the point.
+   */
+  onMergePoint(key: number, into: number | null, run: EditRun): void;
   /** Takes away the step of a drag that a pinch cancelled. */
   onRevert(run: EditRun): void;
   /** Whether the camera is selected, so that the user can change its view. */
@@ -149,7 +187,16 @@ type Gesture =
       ground: Pt;
       moved: boolean;
     }
-  | { type: 'point'; index: number; start: Pt; moved: boolean }
+  | {
+      type: 'point';
+      key: number;
+      start: Pt;
+      moved: boolean;
+      /** The neighbor under the point, from `mergeTarget`. */
+      target: number | null;
+    }
+  /** Lifting the pointer adds a point to the walk. */
+  | { type: 'add'; start: Pt }
   | {
       type: 'bubble';
       id: string;
@@ -205,8 +252,29 @@ const middle = (a: Pt, b: Pt): Pt => ({
   y: (a.y + b.y) / 2,
 });
 
+/**
+ * The actor as it gets to a point of its walk, drawn over the scene. It uses
+ * the part symbols that `SceneDrawing` makes for the actor on the stage.
+ */
+function PreviewDrawing({ preview }: { preview: WalkPreview }) {
+  const { actor } = preview.placed;
+  const files = rigAsset(actor.asset)?.files;
+  useSources(files ? [files] : []);
+  if (!files || !loadedSources(files)) return null;
+  return (
+    <g className="walk-preview">
+      <Drawing
+        node={preview.node}
+        prefix={actorPrefix(PREFIX, actor.id)}
+        idKey="preview"
+      />
+    </g>
+  );
+}
+
 export function EditorStage(props: Props) {
   const { scene, bg: asset, walk } = props;
+  const adding = props.adding && walk !== null;
   const bg = asset.background;
   const { tr } = useI18n();
   const [ref, size] = useSize<HTMLDivElement>();
@@ -217,6 +285,11 @@ export function EditorStage(props: Props) {
   // The touches on the stage, in client pixels, for a pinch.
   const touches = useRef(new Map<number, Pt>());
   const pinch = useRef<Pinch | null>(null);
+  // Where the pointer is while the user adds a point, in CSS pixels from the
+  // corner of the stage, so that the new point stays under it in a zoom.
+  const [pointer, setPointer] = useState<Pt | null>(null);
+  // The neighbor that the dragged point would merge with, see `mergeTarget`.
+  const [merging, setMerging] = useState<number | null>(null);
 
   const band = useMemo(() => bandSize(bg, [...CHARACTERS, ...PROPS]), [bg]);
   const area = stageArea(bg, band);
@@ -249,7 +322,7 @@ export function EditorStage(props: Props) {
   const { frame } = props;
   const { actors: placed, bubbles, camera } = frame;
   const cameraBox = cameraBounds(bg, camera);
-  const cameraEditable = props.cameraSelected && !walk && !props.cameraMoving;
+  const cameraEditable = props.cameraSelected && !props.cameraMoving;
   const cameraHome = fitView(area, cameraBox);
   const atCamera =
     Math.abs(stageView.zoom - cameraHome.zoom) < 1e-6 &&
@@ -269,7 +342,7 @@ export function EditorStage(props: Props) {
     (b) => b.bubble.id === props.selectedBubble,
   );
 
-  // The walk being picked starts where the actor is when the walk starts.
+  // The walk starts where the actor is at that time.
   const walkActor = walk && placed.find((p) => p.actor.id === walk.actorId);
   const walkAction = walkActor?.actor.actions.find(
     (a) => a.id === walk?.actionId,
@@ -278,7 +351,38 @@ export function EditorStage(props: Props) {
     walkActor &&
     walkAction &&
     actorStateAt(walkActor.actor, walkActor.kind, bg, walkAction.t).at;
-  const walkPoints = walkStart ? [walkStart, ...(walkAction.path ?? [])] : [];
+  const walkPath = walkAction?.path ?? [];
+  const walkPoints = walkStart ? [walkStart, ...walkPath] : [];
+  const picked = pointIndex(walkPath, props.pickedPoint);
+  const newPoint =
+    adding && pointer
+      ? savedPoint(
+          insideStage(stage, {
+            x: view.x + pointer.x * unit,
+            y: view.y + pointer.y * unit,
+          }),
+        )
+      : null;
+  let preview: WalkPreview | null = null;
+  if (walkActor && walkAction && (newPoint || picked >= 0)) {
+    const { actor } = walkActor;
+    const path = newPoint ? addPoint(walkPath, newPoint) : walkPath;
+    preview = walkPreview(
+      scene,
+      bg,
+      LIBRARY,
+      {
+        ...actor,
+        actions: updateAction(actor.actions, walkAction.id, (a) => ({
+          ...a,
+          path,
+        })),
+      },
+      walkAction.id,
+      newPoint ? path.length - 1 : picked,
+    );
+  }
+  const mergeAt = merging === null ? undefined : walkPoints[merging + 1];
 
   /** The point of the background frame under the pointer, not rounded. */
   const exactFrame = (e: { clientX: number; clientY: number }): Pt => {
@@ -312,6 +416,8 @@ export function EditorStage(props: Props) {
         const first = gesture.current?.g;
         if (first && 'moved' in first && first.moved) props.onRevert(first);
         gesture.current = null;
+        setPointer(null);
+        setMerging(null);
         pinch.current = {
           ids: [a![0], b![0]],
           mid: middle(a![1], b![1]),
@@ -331,6 +437,15 @@ export function EditorStage(props: Props) {
       gesture.current = {
         pointer: e.pointerId,
         g: { type: 'pan', start: client(e), view: liveView.current },
+      };
+      return;
+    }
+    if (adding && !props.bubbleTool) {
+      if (e.button !== 0) return;
+      setPointer(local(client(e)));
+      gesture.current = {
+        pointer: e.pointerId,
+        g: { type: 'add', start: client(e) },
       };
       return;
     }
@@ -374,9 +489,9 @@ export function EditorStage(props: Props) {
         view: camera,
         moved: false,
       };
-    } else if (!walk && cameraTab) {
+    } else if (cameraTab) {
       g = { type: 'tap', start: client(e), onTap: props.onSelectCamera };
-    } else if (!walk && tailEl && selectedBubble) {
+    } else if (tailEl && selectedBubble) {
       g = {
         type: 'tail',
         id: selectedBubble.bubble.id,
@@ -384,7 +499,7 @@ export function EditorStage(props: Props) {
         anchor: anchorOf(selectedBubble.bubble.actorId),
         moved: false,
       };
-    } else if (!walk && bubble) {
+    } else if (bubble) {
       const { id } = bubble.bubble;
       const now = e.timeStamp;
       if (
@@ -407,18 +522,15 @@ export function EditorStage(props: Props) {
         anchor,
         moved: false,
       };
-    } else if (walk && point) {
+    } else if (point) {
+      const key = Number(point.getAttribute('data-point'));
+      props.onPickPoint(key);
       g = {
         type: 'point',
-        index: Number(point.getAttribute('data-point')),
+        key,
         start: client(e),
         moved: false,
-      };
-    } else if (walk) {
-      g = {
-        type: 'tap',
-        start: client(e),
-        onTap: (at) => props.onAddPoint(insideStage(stage, at)),
+        target: null,
       };
     } else if (actor) {
       const id = actor.getAttribute('data-actor')!;
@@ -474,10 +586,13 @@ export function EditorStage(props: Props) {
       return;
     }
     const current = gesture.current;
+    // A mouse moves without a gesture too. A finger has one when it adds.
+    if (adding && (e.pointerType !== 'touch' || current?.g.type === 'add'))
+      setPointer(local(client(e)));
     if (current?.pointer !== e.pointerId) return;
     if (released(e)) return up(e);
     const g = current.g;
-    if (g.type === 'tap') return;
+    if (g.type === 'tap' || g.type === 'add') return;
     if (g.type === 'pan') {
       const view = g.view;
       changeView(() => moveView(area, view, g.start, client(e), 1, size.width));
@@ -521,7 +636,14 @@ export function EditorStage(props: Props) {
     } else if (g.type === 'tail') {
       props.onMoveTail(g.id, savedPoint(bubbleOffset(at, g.anchor)), g);
     } else {
-      props.onMovePoint(g.index, insideStage(stage, at), g);
+      const to = insideStage(stage, at);
+      props.onMovePoint(g.key, to, g);
+      const i = pointIndex(walkPath, g.key);
+      g.target =
+        walkStart && i >= 0
+          ? mergeTarget(walkPath, i, to, walkStart, MERGE_REACH * unit)
+          : null;
+      setMerging(g.target);
     }
   };
 
@@ -532,7 +654,21 @@ export function EditorStage(props: Props) {
     const current = gesture.current;
     if (current?.pointer !== e.pointerId) return;
     gesture.current = null;
+    setMerging(null);
     const g = current.g;
+    if (g.type === 'add') {
+      setPointer(null);
+      // The Esc key can stop the adding while the pointer is down.
+      if (e.type === 'pointerup' && adding)
+        props.onAddPoint(insideStage(stage, toFrame(e)));
+      return;
+    }
+    if (g.type === 'point' && g.target !== null && e.type === 'pointerup') {
+      const into = g.target === WALK_START ? null : walkPath[g.target];
+      if (into !== undefined)
+        props.onMergePoint(g.key, into && pointKey(into), g);
+      return;
+    }
     if (e.type !== 'pointerup' || far(g.start, client(e))) return;
     if (g.type === 'tap') g.onTap(toFrame(e));
     else if (g.type === 'camera' && !g.moved) props.onSelect(null);
@@ -605,7 +741,7 @@ export function EditorStage(props: Props) {
         <svg
           ref={svgRef}
           className={
-            props.bubbleTool
+            props.bubbleTool || adding
               ? 'stage-svg adding'
               : cameraEditable
                 ? 'stage-svg panning'
@@ -621,6 +757,10 @@ export function EditorStage(props: Props) {
           onPointerUp={up}
           onPointerCancel={up}
           onLostPointerCapture={up}
+          onPointerLeave={() => {
+            // A drag past the edge keeps the point at the edge.
+            if (!gesture.current) setPointer(null);
+          }}
         >
           <rect
             className="stage-band"
@@ -635,6 +775,7 @@ export function EditorStage(props: Props) {
             prefix={PREFIX}
             offstage={stage}
           />
+          {preview && <PreviewDrawing preview={preview} />}
           {bubbles.map((b) => (
             <rect
               key={b.bubble.id}
@@ -664,7 +805,7 @@ export function EditorStage(props: Props) {
                 : undefined
             }
           />
-          {!walk && (
+          {!adding && (
             <g
               data-camera-tab
               className={
@@ -728,13 +869,40 @@ export function EditorStage(props: Props) {
                 strokeWidth={3 * unit}
                 strokeDasharray={`${8 * unit} ${7 * unit}`}
               />
-              {walkPoints.slice(1).map((p, i) => (
+              {newPoint && (
+                <g className="walk-new">
+                  <polyline
+                    points={[walkPoints.at(-1)!, newPoint]
+                      .map((p) => `${p.x},${p.y}`)
+                      .join(' ')}
+                    strokeWidth={3 * unit}
+                    strokeDasharray={`${8 * unit} ${7 * unit}`}
+                  />
+                </g>
+              )}
+              {preview?.stop && (
+                <circle
+                  className="walk-stop"
+                  cx={preview.stop.x}
+                  cy={preview.stop.y}
+                  r={STOP_MARK * unit}
+                  strokeWidth={2 * unit}
+                />
+              )}
+              {mergeAt && (
+                <circle
+                  className="walk-merge"
+                  cx={mergeAt.x}
+                  cy={mergeAt.y}
+                  r={MERGE_RING * unit}
+                  strokeWidth={3 * unit}
+                />
+              )}
+              {walkPath.map((p, i) => (
                 <rect
                   key={i}
-                  data-point={i}
-                  className={
-                    i === props.focusPoint ? 'walk-point focused' : 'walk-point'
-                  }
+                  data-point={pointKey(p)}
+                  className={i === picked ? 'walk-point picked' : 'walk-point'}
                   x={p.x - (POINT_BOX / 2) * unit}
                   y={p.y - (POINT_BOX / 2) * unit}
                   width={POINT_BOX * unit}

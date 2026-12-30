@@ -151,13 +151,20 @@ function walkedAt(clip: Clip, action: Action, elapsed: number): number {
 
 /**
  * How long a walking action takes to move its rig `distance` rig pixels, and
- * then to finish its step, see `Clip.step`.
+ * then to finish its step, see `Clip.step`. Without `finishStep`, the time is
+ * when the rig has moved that far, also in the middle of a step.
  */
-function timeToWalk(clip: Clip, action: Action, distance: number): number {
+function timeToWalk(
+  clip: Clip,
+  action: Action,
+  distance: number,
+  finishStep = true,
+): number {
   const start = clipTime(action, clip.duration, 0);
   let end = clipTimeAtTravel(clip, travelAt(clip, start) + distance);
   // The margin keeps an arrival right at a landing from waiting a whole step.
-  if (clip.step) end = Math.ceil(end / clip.step - 1e-4) * clip.step;
+  if (clip.step && finishStep)
+    end = Math.ceil(end / clip.step - 1e-4) * clip.step;
   return Math.max(0, (end - start) / actionSpeed(action));
 }
 
@@ -294,6 +301,54 @@ export function actorStateAt(
     }
   }
   return { at, facing, clip: restClip(kind).id, clipT: t, action: null };
+}
+
+/** An actor as it gets to a point of its walk. */
+export interface WalkArrival {
+  /** When it gets to the point, if no other action stops the walk first. */
+  t: number;
+  state: ActorState;
+  /** Where the next action stops the actor before the point, or null. */
+  stop: Pt | null;
+}
+
+/**
+ * The state of an actor as it gets to point `index` of the path of a walk.
+ * The actor is in the middle of a step if the walk is there then, also at the
+ * last point, where `actorStateAt` already gives the end of the step. Null if
+ * the action doesn't walk or has no such point.
+ */
+export function walkArrival(
+  actor: CastActor,
+  kind: ClipKind,
+  bg: Background,
+  actionId: string,
+  index: number,
+): WalkArrival | null {
+  const actions = sortedActions(actor.actions);
+  const i = actions.findIndex((a) => a.id === actionId);
+  const action = actions[i];
+  const at = action?.path?.[index];
+  if (!action?.path || !at) return null;
+  const clip = clipOf(kind, action.clip);
+  if (clipSpeed(clip) === 0) return null;
+  const from = actorStateAt(actor, kind, bg, action.t);
+  const path = action.path.slice(0, index + 1);
+  const walk = walkAlong(bg, actor, from.at, path, from.facing, Infinity);
+  const elapsed = timeToWalk(clip, action, walk.arrived ?? 0, false);
+  const t = action.t + elapsed;
+  const next = actions[i + 1];
+  return {
+    t,
+    state: {
+      at,
+      facing: walk.facing,
+      clip: clip.id,
+      clipT: clipTime(action, clip.duration, elapsed),
+      action,
+    },
+    stop: next && next.t < t ? actorStateAt(actor, kind, bg, next.t).at : null,
+  };
 }
 
 /**

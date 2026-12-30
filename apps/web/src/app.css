@@ -919,6 +919,7 @@ button:disabled {
 }
 
 .stage-svg.adding,
+.stage-svg.adding .walk-point,
 .stage-svg.adding .bubble-hit {
   cursor: crosshair;
 }
@@ -933,6 +934,35 @@ button:disabled {
   fill: #ffffff;
   stroke: var(--accent);
   cursor: grab;
+}
+
+.walk-point.picked {
+  fill: var(--accent);
+}
+
+/* The part of the path that the user is adding. */
+.walk-new {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.walk-merge {
+  fill: var(--accent);
+  fill-opacity: 0.35;
+  stroke: var(--accent);
+  pointer-events: none;
+}
+
+/* Where the next action stops the actor before the previewed point. */
+.walk-stop {
+  fill: var(--accent);
+  stroke: #ffffff;
+  pointer-events: none;
+}
+
+.walk-preview {
+  opacity: 0.5;
+  pointer-events: none;
 }
 
 .stage-toolbar {
@@ -977,17 +1007,6 @@ button:disabled {
   .bar-button:not(:disabled):not([aria-pressed='true']):hover {
     background: var(--field);
   }
-}
-
-.walk-bar {
-  gap: 10px;
-  padding: 4px 4px 4px 12px;
-  white-space: normal;
-  max-width: min(560px, 90vw);
-}
-
-.walk-hint {
-  font-weight: 500;
 }
 
 /* Library */
@@ -1240,10 +1259,6 @@ button:disabled {
 }
 
 /* Properties pane */
-
-.walk-point.focused {
-  fill: var(--accent);
-}
 
 .pane-toggle {
   position: absolute;
@@ -1591,6 +1606,11 @@ button:disabled {
   color: var(--muted);
   font-size: 13px;
   text-align: center;
+}
+
+.point-row.picked .point-number {
+  color: var(--accent);
+  font-weight: 600;
 }
 
 .point-value {

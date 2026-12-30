@@ -9,16 +9,17 @@ import {
 
 import { IconButton } from '../components/IconButton.tsx';
 import {
+  AddPointIcon,
   BiggerIcon,
   CameraJumpIcon,
   CameraMoveIcon,
   CloseIcon,
   DeleteIcon,
-  DoneIcon,
   EditIcon,
   ExpressionIcon,
   PlusIcon,
   RemoveActionIcon,
+  RemovePointIcon,
   SmallerIcon,
   TalkIcon,
   TurnIcon,
@@ -34,6 +35,16 @@ export interface ActorTools {
   onRemove(): void;
 }
 
+/** The tools for the points of the selected walk. */
+export interface WalkTools {
+  /** Whether the next tap on the stage adds a point. */
+  adding: boolean;
+  /** Starts or stops adding. Left out when the path is full. */
+  onAdd?: (() => void) | undefined;
+  /** Removes the selected point. Left out when there is none to remove. */
+  onRemovePoint?: (() => void) | undefined;
+}
+
 interface Props {
   clips: readonly Clip[];
   /** The clip that plays at the current time. */
@@ -45,6 +56,7 @@ interface Props {
    */
   face?:
     { onTalk?: (() => void) | undefined; onExpression(): void } | undefined;
+  walk?: WalkTools | undefined;
   /** Removes the action selected on the timeline. */
   onRemoveAction?: (() => void) | undefined;
   actor?: ActorTools | undefined;
@@ -92,6 +104,26 @@ export function ActionBar(props: Props) {
             onClick={props.face.onExpression}
           >
             <ExpressionIcon kind="happy" />
+          </IconButton>
+        </>
+      )}
+      {props.walk && (
+        <>
+          <div className="divider" />
+          <IconButton
+            className="bar-button"
+            label="editor.addPoint"
+            pressed={props.walk.adding}
+            onClick={props.walk.onAdd}
+          >
+            <AddPointIcon />
+          </IconButton>
+          <IconButton
+            className="bar-button"
+            label="editor.removePoint"
+            onClick={props.walk.onRemovePoint}
+          >
+            <RemovePointIcon />
           </IconButton>
         </>
       )}
@@ -294,20 +326,6 @@ export function ExpressionBar(props: {
       <IconButton className="bar-button" label="close" onClick={props.onClose}>
         <CloseIcon />
       </IconButton>
-    </div>
-  );
-}
-
-/** Shown on the stage while the user picks the points of a walk. */
-export function WalkBar({ onDone }: { onDone(): void }) {
-  const { tr } = useI18n();
-  return (
-    <div className="action-bar walk-bar" role="toolbar">
-      <span className="walk-hint">{tr('editor.walkHint')}</span>
-      <button type="button" className="button primary small" onClick={onDone}>
-        <DoneIcon />
-        {tr('editor.walkDone')}
-      </button>
     </div>
   );
 }

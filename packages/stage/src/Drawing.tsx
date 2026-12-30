@@ -196,9 +196,14 @@ export interface DrawingProps {
    * an actor in the drawing use `actorPrefix`.
    */
   prefix: string;
+  /**
+   * The start of the clip path ids after the prefix. Two drawings that use
+   * the same part symbols need different ones.
+   */
+  idKey?: string;
 }
 
 /** Draws renderer output as SVG elements, for use inside an `<svg>`. */
-export function Drawing({ node, prefix }: DrawingProps) {
-  return <>{render(node, prefix, 'n')}</>;
+export function Drawing({ node, prefix, idKey = 'n' }: DrawingProps) {
+  return <>{render(node, prefix, idKey)}</>;
 }
