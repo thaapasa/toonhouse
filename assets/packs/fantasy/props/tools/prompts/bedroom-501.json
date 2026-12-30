@@ -1,0 +1,14 @@
+{
+  "model": "qwen_image_2.1_turbo_q8p.ckpt",
+  "sampler": "DDIM Trailing",
+  "guidance_scale": 1,
+  "shift": 6.5,
+  "resolution_dependent_shift": false,
+  "batch_size": 1,
+  "prompt": "RGBA image with an alpha channel and a fully transparent background. Prop sheet for a 2D cartoon: three separate objects laid out with one large object at the top and two below with wide empty space between them, nothing touching or overlapping, each one drawn large and whole. 1) A medieval wooden bed in exact side view, long and low, with a tall wooden headboard on the left, a short footboard on the right, a white pillow on the left and a plain blue blanket. 2) A black-gray iron cauldron with a round belly, two small ring handles and three short feet, filled with bubbling green brew. 3) A lit cream-colored candle in a golden candle holder with a small round handle, with a simple yellow flame. Every object is drawn straight from the side at eye level, with a dark, near-black brown outline of even thickness. All colors are clearly lighter than the outline, wood is a clear warm medium brown, metal is light gray. Plain surfaces, no scratches, no wood grain except a few lines. No text, no letters, no labels, no numbers, no ground, no ground shadow, no hands, no people. Clean, simple animation cel illustration for a modern hand-drawn fantasy adventure series: smooth dark outlines of medium thickness, large flat color areas with one crisp cel shadow tone, only a few small details, no fine texture, no gradients. Clear, clean, vibrant colors, not muddy and not neon.",
+  "negative_prompt": "fine texture, intricate detail, gradient, muddy colors, neon colors, 3D render, photo, background, scenery, ground shadow, cast shadow, text, watermark, border, frame, person, hand",
+  "width": 1536,
+  "height": 1280,
+  "steps": 8,
+  "seed": 501
+}

@@ -1,0 +1,123 @@
+{
+  "kind": "prop",
+  "parts": {
+    "sack": {
+      "svg": "sack.svg",
+      "width": 673,
+      "height": 996,
+      "pivot": {
+        "x": 336.5,
+        "y": 988.5
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "sack",
+      "part": "sack",
+      "scale": 0.3656
+    }
+  ],
+  "shadow": {
+    "rx": 118,
+    "ry": 15
+  },
+  "colorSettings": [
+    {
+      "id": "sack",
+      "presets": [
+        {
+          "id": "tan",
+          "colors": {
+            "sack": "#cda66c",
+            "sack-shadow": "#947452",
+            "sack-light": "#e2cbaa"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "sack": "#8a5630",
+            "sack-shadow": "#643a1c",
+            "sack-light": "#ac7a50"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "sack": "#54804a",
+            "sack-shadow": "#3c5a38",
+            "sack-light": "#9cb596"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "sack": "#b03a30",
+            "sack-shadow": "#7f2924",
+            "sack-light": "#d18d87"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "sack": "#3a6ea6",
+            "sack-shadow": "#2a4d7e",
+            "sack-light": "#8dabcb"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "sack": "#7a4ca0",
+            "sack-shadow": "#58357a",
+            "sack-light": "#b297c8"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "sack": "#504e56",
+            "sack-shadow": "#3a3741",
+            "sack-light": "#9a989d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

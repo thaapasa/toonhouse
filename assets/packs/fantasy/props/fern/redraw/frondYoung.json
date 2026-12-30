@@ -1,0 +1,26 @@
+{
+  "src": "assets/work/fantasy-props/fern/frondYoung.png",
+  "out": "assets/packs/fantasy/props/fern/frondYoung.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "leaves",
+      "color": "#4c9438"
+    },
+    {
+      "name": "leaves-shadow",
+      "color": "#326c2a"
+    }
+  ],
+  "lines": {
+    "maxWidth": 15.8
+  },
+  "scale": 1,
+  "smooth": 4.14,
+  "minLine": 1.5,
+  "minArea": 266,
+  "opttolerance": 3
+}

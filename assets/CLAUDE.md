@@ -256,6 +256,32 @@ below the center. The pivot of a clump of a bush is in the middle of its bottom
 edge, and the root of a bush sways only about 1°, because a larger angle lifts
 the ends of a wide clump off the ground.
 
+### Things to hold, furniture and other props
+
+The props of the fantasy pack are the example. The scripts and the log are in
+`packs/fantasy/props/tools/`. To add a prop to that pack, generate an image, add
+the prop to `specs.py` and run the scripts as `LOG.md` describes.
+
+- Generate one to four objects on a sheet of 1280 to 1536 pixels, with "wide
+  empty space between them". Ask for wood and metal that are "clearly lighter
+  than the outline", or the fills merge with the lines.
+- Use one unit scale for all the props of a pack. In the fantasy pack one meter
+  is 457 units, so an adult of 1.75 m is 800 units tall.
+- Set the width of the lines in units, not in the pixels of the image.
+  Otherwise, a small prop from a large image gets much thinner lines than the
+  table next to it.
+- Give each prop that a character can hold at least one entry in `grips`. The
+  first one is the default. The angle is the direction from the grip to the
+  working end of the prop, clockwise from up.
+- Put the pivot where the prop touches the ground. For a flat thing such as a
+  rug, put it on the far edge, so that the actors on it are drawn in front.
+- Put a flame or a cloth on its own bone with `sway`, so that it moves in the
+  `rustle` clip.
+- Don't use a color such as `#aa6622` in a drawing. SVGO shortens it to `#a62`,
+  and the test of the first presets then doesn't find it. Use `#a96622`.
+- Each new prop and color setting needs its name in Finnish and English in
+  `apps/web/src/i18n/`. The tests of `apps/web` list the missing ones.
+
 ## Tools
 
 The graphics tools are in two places:

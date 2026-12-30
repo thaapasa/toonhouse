@@ -1,0 +1,42 @@
+{
+  "src": "assets/work/fantasy-props/apple/apple.png",
+  "out": "assets/packs/fantasy/props/apple/apple.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "apple",
+      "color": "#d8302a"
+    },
+    {
+      "name": "apple-shadow",
+      "color": "#a41c1e"
+    },
+    {
+      "name": "apple-light",
+      "color": "#f47c68"
+    },
+    {
+      "name": "leaf",
+      "color": "#6fa836"
+    },
+    {
+      "name": "leaf-shadow",
+      "color": "#4c7a22"
+    },
+    {
+      "name": "stem",
+      "color": "#84552c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 54.0
+  },
+  "scale": 1,
+  "smooth": 5,
+  "minLine": 1.5,
+  "minArea": 3420,
+  "opttolerance": 3
+}

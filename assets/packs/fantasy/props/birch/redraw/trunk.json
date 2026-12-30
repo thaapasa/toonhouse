@@ -1,0 +1,26 @@
+{
+  "src": "assets/work/fantasy-props/birch/trunk.png",
+  "out": "assets/packs/fantasy/props/birch/trunk.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "bark",
+      "color": "#f0ece0"
+    },
+    {
+      "name": "bark-shadow",
+      "color": "#c4beb0"
+    }
+  ],
+  "lines": {
+    "maxWidth": 4.2
+  },
+  "scale": 1,
+  "smooth": 0.79,
+  "minLine": 1.5,
+  "minArea": 95,
+  "opttolerance": 3
+}

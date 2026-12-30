@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/gravestone/stone.png",
+  "out": "assets/packs/fantasy/props/gravestone/stone.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "stone",
+      "color": "#9a9c9e"
+    },
+    {
+      "name": "stone-shadow",
+      "color": "#6e7278"
+    },
+    {
+      "name": "stone-light",
+      "color": "#c0c2c2"
+    },
+    {
+      "name": "moss",
+      "color": "#6fa03c"
+    },
+    {
+      "name": "moss-shadow",
+      "color": "#4c7628"
+    }
+  ],
+  "lines": {
+    "maxWidth": 9.5
+  },
+  "scale": 1,
+  "smooth": 1.77,
+  "minLine": 1.5,
+  "minArea": 383,
+  "opttolerance": 3
+}

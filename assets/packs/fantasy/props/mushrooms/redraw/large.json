@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/mushrooms/large.png",
+  "out": "assets/packs/fantasy/props/mushrooms/large.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "cap",
+      "color": "#c8322c"
+    },
+    {
+      "name": "cap-shadow",
+      "color": "#94211f"
+    },
+    {
+      "name": "spots",
+      "color": "#fcf4dc"
+    },
+    {
+      "name": "stem",
+      "color": "#f6ebcd"
+    },
+    {
+      "name": "stem-shadow",
+      "color": "#d2bd92"
+    }
+  ],
+  "lines": {
+    "maxWidth": 18.3
+  },
+  "scale": 1,
+  "smooth": 3.42,
+  "minLine": 1.5,
+  "minArea": 247,
+  "opttolerance": 3
+}

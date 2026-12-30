@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/crystals/crystals.png",
+  "out": "assets/packs/fantasy/props/crystals/crystals.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "crystal",
+      "color": "#28a4f4"
+    },
+    {
+      "name": "crystal-shadow",
+      "color": "#1474cc"
+    },
+    {
+      "name": "crystal-light",
+      "color": "#9ae4fc"
+    },
+    {
+      "name": "stone",
+      "color": "#9a9c9e"
+    },
+    {
+      "name": "stone-shadow",
+      "color": "#6e7278"
+    }
+  ],
+  "lines": {
+    "maxWidth": 11.1
+  },
+  "scale": 1,
+  "smooth": 2.09,
+  "minLine": 1.5,
+  "minArea": 265,
+  "opttolerance": 3
+}

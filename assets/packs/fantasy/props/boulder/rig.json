@@ -1,0 +1,170 @@
+{
+  "kind": "prop",
+  "parts": {
+    "boulder": {
+      "svg": "boulder.svg",
+      "width": 1042,
+      "height": 849,
+      "pivot": {
+        "x": 521.0,
+        "y": 843.0
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "boulder",
+      "part": "boulder",
+      "scale": 0.5
+    }
+  ],
+  "shadow": {
+    "rx": 250,
+    "ry": 24
+  },
+  "colorSettings": [
+    {
+      "id": "stone",
+      "presets": [
+        {
+          "id": "gray",
+          "colors": {
+            "stone": "#9a9c9e",
+            "stone-shadow": "#6e7278",
+            "stone-light": "#c0c2c2"
+          }
+        },
+        {
+          "id": "tan",
+          "colors": {
+            "stone": "#c8ac80",
+            "stone-shadow": "#907861",
+            "stone-light": "#dfcfb5"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "stone": "#92745a",
+            "stone-shadow": "#695144",
+            "stone-light": "#c0ae9f"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "stone": "#7c98b0",
+            "stone-shadow": "#596a86",
+            "stone-light": "#b3c3d1"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "stone": "#66686f",
+            "stone-shadow": "#494954",
+            "stone-light": "#a6a7ab"
+          }
+        },
+        {
+          "id": "auburn",
+          "colors": {
+            "stone": "#b06c50",
+            "stone-shadow": "#7f4c3d",
+            "stone-light": "#d1aa9a"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "stone": "#e0ded8",
+            "stone-shadow": "#a19ba4",
+            "stone-light": "#edece8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "moss",
+      "presets": [
+        {
+          "id": "green",
+          "colors": {
+            "moss": "#6fa03c",
+            "moss-shadow": "#4c7628"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "moss": "#c4b040",
+            "moss-shadow": "#8d7b31"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "moss": "#cc8038",
+            "moss-shadow": "#935a2b"
+          }
+        },
+        {
+          "id": "teal",
+          "colors": {
+            "moss": "#3c9484",
+            "moss-shadow": "#2b6864"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "moss": "#eef2f4",
+            "moss-shadow": "#bccad6"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "moss": "#8c64a8",
+            "moss-shadow": "#654680"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

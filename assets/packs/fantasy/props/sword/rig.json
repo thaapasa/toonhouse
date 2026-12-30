@@ -1,0 +1,240 @@
+{
+  "kind": "prop",
+  "parts": {
+    "sword": {
+      "svg": "sword.svg",
+      "width": 999,
+      "height": 242,
+      "pivot": {
+        "x": 500.5,
+        "y": 184.5
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "sword",
+      "part": "sword",
+      "scale": 0.4798
+    }
+  ],
+  "shadow": {
+    "rx": 225,
+    "ry": 9
+  },
+  "grips": [
+    {
+      "id": "handle",
+      "at": {
+        "x": 170.7,
+        "y": 114.7
+      },
+      "angle": 90
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "blade",
+      "presets": [
+        {
+          "id": "silver",
+          "colors": {
+            "blade": "#b6bcc2",
+            "blade-light": "#e2e6e9"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "blade": "#6a6d76",
+            "blade-light": "#a9aab0"
+          }
+        },
+        {
+          "id": "gold",
+          "colors": {
+            "blade": "#e2b13a",
+            "blade-light": "#eed28d"
+          }
+        },
+        {
+          "id": "copper",
+          "colors": {
+            "blade": "#c87c4c",
+            "blade-light": "#dfb397"
+          }
+        },
+        {
+          "id": "light-blue",
+          "colors": {
+            "blade": "#9cc6de",
+            "blade-light": "#c6deec"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "blade": "#8dbf98",
+            "blade-light": "#bddac3"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "blade": "#cc6458",
+            "blade-light": "#e1a59e"
+          }
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "presets": [
+        {
+          "id": "gold",
+          "colors": {
+            "guard": "#e4b338",
+            "guard-shadow": "#b07e1c",
+            "guard-light": "#f8dc82"
+          }
+        },
+        {
+          "id": "silver",
+          "colors": {
+            "guard": "#bcc2c8",
+            "guard-shadow": "#878898",
+            "guard-light": "#d8dcdf"
+          }
+        },
+        {
+          "id": "copper",
+          "colors": {
+            "guard": "#cc7e4c",
+            "guard-shadow": "#93583a",
+            "guard-light": "#e1b497"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "guard": "#6a6d76",
+            "guard-shadow": "#4c4c5a",
+            "guard-light": "#a9aab0"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "guard": "#62a070",
+            "guard-shadow": "#477055",
+            "guard-light": "#a4c8ac"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "guard": "#9464be",
+            "guard-shadow": "#6b4690",
+            "guard-light": "#c1a5d9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "grip",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "grip": "#7c4826",
+            "grip-shadow": "#573018"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "grip": "#5c3a26",
+            "grip-shadow": "#42291d"
+          }
+        },
+        {
+          "id": "tan",
+          "colors": {
+            "grip": "#bf8c54",
+            "grip-shadow": "#8a6240"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "grip": "#4c4a50",
+            "grip-shadow": "#37343d"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "grip": "#a8342c",
+            "grip-shadow": "#792421"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "grip": "#4a7a42",
+            "grip-shadow": "#355532"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "grip": "#35659a",
+            "grip-shadow": "#264775"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "grip": "#75489a",
+            "grip-shadow": "#543275"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/tent/tent.png",
+  "out": "assets/packs/fantasy/props/tent/tent.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "canvas",
+      "color": "#e8d6ae"
+    },
+    {
+      "name": "canvas-shadow",
+      "color": "#c0a878"
+    },
+    {
+      "name": "trim",
+      "color": "#c8322c"
+    },
+    {
+      "name": "trim-shadow",
+      "color": "#94211f"
+    },
+    {
+      "name": "inside",
+      "color": "#4c3a2a"
+    }
+  ],
+  "lines": {
+    "maxWidth": 6.9
+  },
+  "scale": 1,
+  "smooth": 1.29,
+  "minLine": 1.5,
+  "minArea": 152,
+  "opttolerance": 3
+}

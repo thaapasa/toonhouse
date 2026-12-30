@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/flowers/bell.png",
+  "out": "assets/packs/fantasy/props/flowers/bell.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "bell",
+      "color": "#4c80dc"
+    },
+    {
+      "name": "bell-shadow",
+      "color": "#3258a8"
+    },
+    {
+      "name": "stem",
+      "color": "#5f9a40"
+    },
+    {
+      "name": "stem-shadow",
+      "color": "#40702c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 13.0
+  },
+  "scale": 1,
+  "smooth": 2.43,
+  "minLine": 1.5,
+  "minArea": 125,
+  "opttolerance": 3
+}

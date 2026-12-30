@@ -1,0 +1,150 @@
+{
+  "kind": "prop",
+  "parts": {
+    "cheese": {
+      "svg": "cheese.svg",
+      "width": 1009,
+      "height": 678,
+      "pivot": {
+        "x": 488.0,
+        "y": 661.1
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "cheese",
+      "part": "cheese",
+      "scale": 0.1142
+    }
+  ],
+  "shadow": {
+    "rx": 55,
+    "ry": 7
+  },
+  "grips": [
+    {
+      "id": "middle",
+      "at": {
+        "x": 628.7,
+        "y": 524.5
+      },
+      "angle": 0
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "cheese",
+      "presets": [
+        {
+          "id": "yellow",
+          "colors": {
+            "cheese": "#f8cc48",
+            "cheese-shadow": "#d89c24",
+            "cheese-light": "#fce890"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "cheese": "#f09c34",
+            "cheese-shadow": "#c4701c",
+            "cheese-light": "#fac87c"
+          }
+        },
+        {
+          "id": "cream",
+          "colors": {
+            "cheese": "#f4e6bc",
+            "cheese-shadow": "#d0ba84",
+            "cheese-light": "#fdf8e4"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "cheese": "#c4d4d8",
+            "cheese-shadow": "#94a8b4",
+            "cheese-light": "#ecf4f4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rind",
+      "presets": [
+        {
+          "id": "orange",
+          "colors": {
+            "rind": "#ec8624"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "rind": "#e8b440"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "rind": "#c43c30"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "rind": "#94643a"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "rind": "#54504e"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "rind": "#f0ece0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

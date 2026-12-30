@@ -1,0 +1,180 @@
+{
+  "kind": "prop",
+  "parts": {
+    "crown": {
+      "svg": "crown.svg",
+      "width": 992,
+      "height": 677,
+      "pivot": {
+        "x": 494.0,
+        "y": 662.6
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "crown",
+      "part": "crown",
+      "scale": 0.1371
+    }
+  ],
+  "shadow": {
+    "rx": 65,
+    "ry": 8
+  },
+  "grips": [
+    {
+      "id": "rim",
+      "at": {
+        "x": 128.0,
+        "y": 525.0
+      },
+      "angle": 0
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "metal",
+      "presets": [
+        {
+          "id": "gold",
+          "colors": {
+            "metal": "#e4b338",
+            "metal-shadow": "#b07e1c"
+          }
+        },
+        {
+          "id": "silver",
+          "colors": {
+            "metal": "#bcc2c8",
+            "metal-shadow": "#878898"
+          }
+        },
+        {
+          "id": "copper",
+          "colors": {
+            "metal": "#cc7e4c",
+            "metal-shadow": "#93583a"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "metal": "#6a6d76",
+            "metal-shadow": "#4c4c5a"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "metal": "#62a070",
+            "metal-shadow": "#477055"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "metal": "#9464be",
+            "metal-shadow": "#6b4690"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gem",
+      "presets": [
+        {
+          "id": "red",
+          "colors": {
+            "gem": "#ec3c34",
+            "gem-light": "#fc9c8c"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "gem": "#28a4f4",
+            "gem-light": "#9ae4fc"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "gem": "#3cbc4c",
+            "gem-light": "#a4f09c"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "gem": "#a450e0",
+            "gem-light": "#dcaafa"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "gem": "#f8c828",
+            "gem-light": "#fef09c"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "gem": "#f88c28",
+            "gem-light": "#fecb8c"
+          }
+        },
+        {
+          "id": "pink",
+          "colors": {
+            "gem": "#f470b0",
+            "gem-light": "#fec0dc"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "gem": "#dce8f0",
+            "gem-light": "#fbfdfe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

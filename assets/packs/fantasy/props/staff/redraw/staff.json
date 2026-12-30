@@ -1,0 +1,42 @@
+{
+  "src": "assets/work/fantasy-props/staff/staff.png",
+  "out": "assets/packs/fantasy/props/staff/staff.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "wood",
+      "color": "#96622f"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#6c421c"
+    },
+    {
+      "name": "wood-light",
+      "color": "#b68249"
+    },
+    {
+      "name": "crystal",
+      "color": "#28a4f4"
+    },
+    {
+      "name": "crystal-shadow",
+      "color": "#1474cc"
+    },
+    {
+      "name": "crystal-light",
+      "color": "#9ae4fc"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.6
+  },
+  "scale": 1,
+  "smooth": 1.62,
+  "minLine": 1.5,
+  "minArea": 56,
+  "opttolerance": 3
+}

@@ -1,0 +1,30 @@
+{
+  "src": "assets/work/fantasy-props/key/key.png",
+  "out": "assets/packs/fantasy/props/key/key.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "metal",
+      "color": "#e4b338"
+    },
+    {
+      "name": "metal-shadow",
+      "color": "#b07e1c"
+    },
+    {
+      "name": "metal-light",
+      "color": "#f8dc82"
+    }
+  ],
+  "lines": {
+    "maxWidth": 34.4
+  },
+  "scale": 1,
+  "smooth": 5,
+  "minLine": 1.5,
+  "minArea": 1385,
+  "opttolerance": 3
+}

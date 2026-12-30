@@ -1,0 +1,46 @@
+{
+  "src": "assets/work/fantasy-props/hammer/hammer.png",
+  "out": "assets/packs/fantasy/props/hammer/hammer.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "head",
+      "color": "#b6bcc2"
+    },
+    {
+      "name": "head-shadow",
+      "color": "#868d96"
+    },
+    {
+      "name": "head-light",
+      "color": "#e2e6e9"
+    },
+    {
+      "name": "wood",
+      "color": "#96622f"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#6c421c"
+    },
+    {
+      "name": "grip",
+      "color": "#7c4826"
+    },
+    {
+      "name": "grip-shadow",
+      "color": "#573018"
+    }
+  ],
+  "lines": {
+    "maxWidth": 10.0
+  },
+  "scale": 1,
+  "smooth": 1.87,
+  "minLine": 1.5,
+  "minArea": 74,
+  "opttolerance": 3
+}

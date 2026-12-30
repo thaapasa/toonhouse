@@ -1,0 +1,186 @@
+{
+  "kind": "prop",
+  "parts": {
+    "lantern": {
+      "svg": "lantern.svg",
+      "width": 518,
+      "height": 1003,
+      "pivot": {
+        "x": 253.0,
+        "y": 992.9
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "lantern",
+      "part": "lantern",
+      "scale": 0.2102
+    }
+  ],
+  "shadow": {
+    "rx": 52,
+    "ry": 7
+  },
+  "grips": [
+    {
+      "id": "ring",
+      "at": {
+        "x": 264.0,
+        "y": 37.0
+      },
+      "angle": 0
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "frame",
+      "presets": [
+        {
+          "id": "gray",
+          "colors": {
+            "frame": "#7c8088",
+            "frame-shadow": "#575b63",
+            "frame-light": "#a4a8af"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "frame": "#54565e",
+            "frame-shadow": "#3c3c47",
+            "frame-light": "#9c9da2"
+          }
+        },
+        {
+          "id": "silver",
+          "colors": {
+            "frame": "#b6bcc2",
+            "frame-shadow": "#838493",
+            "frame-light": "#d5d8dc"
+          }
+        },
+        {
+          "id": "gold",
+          "colors": {
+            "frame": "#dcac3a",
+            "frame-shadow": "#9e782c",
+            "frame-light": "#ebcf8d"
+          }
+        },
+        {
+          "id": "copper",
+          "colors": {
+            "frame": "#b96f42",
+            "frame-shadow": "#854e32",
+            "frame-light": "#d6ab91"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "frame": "#80644c",
+            "frame-shadow": "#5c463a",
+            "frame-light": "#b5a597"
+          }
+        }
+      ]
+    },
+    {
+      "id": "glow",
+      "presets": [
+        {
+          "id": "yellow",
+          "colors": {
+            "glow": "#fccc34",
+            "glow-shadow": "#f0a01c",
+            "glow-light": "#fef0a0"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "glow": "#fc9c34",
+            "glow-shadow": "#e87018",
+            "glow-light": "#fed89c"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "glow": "#54b4f8",
+            "glow-shadow": "#2c88dc",
+            "glow-light": "#c0ecfe"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "glow": "#74d060",
+            "glow-shadow": "#48a840",
+            "glow-light": "#d0f8b0"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "glow": "#b878ec",
+            "glow-shadow": "#8c4cc8",
+            "glow-light": "#e8ccfc"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "glow": "#f46450",
+            "glow-shadow": "#cc3c30",
+            "glow-light": "#fcbcac"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "glow": "#e4e8ea",
+            "glow-shadow": "#b4bcc4",
+            "glow-light": "#fcfdfd"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

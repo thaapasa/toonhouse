@@ -1,0 +1,14 @@
+{
+  "model": "qwen_image_2.1_turbo_q8p.ckpt",
+  "sampler": "DDIM Trailing",
+  "guidance_scale": 1,
+  "shift": 6.5,
+  "resolution_dependent_shift": false,
+  "batch_size": 1,
+  "prompt": "RGBA image with an alpha channel and a fully transparent background. Prop sheet for a 2D cartoon: four separate objects laid out in two rows of two with wide empty space between them, nothing touching or overlapping, each one drawn large and whole. 1) A simple medieval wooden chair in exact side view facing right, with a tall straight back on the left and a flat seat. 2) A long simple wooden bench seen from the front, with a thick plank seat and two sturdy legs. 3) A sturdy long medieval wooden table seen from the front, with a thick plank top seen very slightly from above, and heavy trestle legs. 4) A grand royal throne seen from the front, with a golden frame, a tall pointed back, armrests and red velvet cushions. Every object is drawn straight from the side at eye level, with a dark, near-black brown outline of even thickness. All colors are clearly lighter than the outline, wood is a clear warm medium brown, metal is light gray. Plain surfaces, no scratches, no wood grain except a few lines. No text, no letters, no labels, no numbers, no ground, no ground shadow, no hands, no people. Clean, simple animation cel illustration for a modern hand-drawn fantasy adventure series: smooth dark outlines of medium thickness, large flat color areas with one crisp cel shadow tone, only a few small details, no fine texture, no gradients. Clear, clean, vibrant colors, not muddy and not neon.",
+  "negative_prompt": "fine texture, intricate detail, gradient, muddy colors, neon colors, 3D render, photo, background, scenery, ground shadow, cast shadow, text, watermark, border, frame, person, hand",
+  "width": 1536,
+  "height": 1280,
+  "steps": 8,
+  "seed": 501
+}

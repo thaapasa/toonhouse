@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/scroll/scroll.png",
+  "out": "assets/packs/fantasy/props/scroll/scroll.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "paper",
+      "color": "#f2e2b8"
+    },
+    {
+      "name": "paper-shadow",
+      "color": "#ccb27c"
+    },
+    {
+      "name": "ribbon",
+      "color": "#c8322c"
+    },
+    {
+      "name": "ribbon-shadow",
+      "color": "#94211f"
+    }
+  ],
+  "lines": {
+    "maxWidth": 22.3
+  },
+  "scale": 1,
+  "smooth": 4.18,
+  "minLine": 1.5,
+  "minArea": 517,
+  "opttolerance": 3
+}

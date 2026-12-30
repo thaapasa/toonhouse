@@ -1,0 +1,173 @@
+{
+  "kind": "prop",
+  "parts": {
+    "pouch": {
+      "svg": "pouch.svg",
+      "width": 849,
+      "height": 998,
+      "pivot": {
+        "x": 425.5,
+        "y": 980.5
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "pouch",
+      "part": "pouch",
+      "scale": 0.1097
+    }
+  ],
+  "shadow": {
+    "rx": 45,
+    "ry": 6
+  },
+  "grips": [
+    {
+      "id": "neck",
+      "at": {
+        "x": 416.2,
+        "y": 266.5
+      },
+      "angle": 0
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "pouch",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "pouch": "#8a5630",
+            "pouch-shadow": "#643a1c"
+          }
+        },
+        {
+          "id": "tan",
+          "colors": {
+            "pouch": "#cda66c",
+            "pouch-shadow": "#947452"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "pouch": "#54804a",
+            "pouch-shadow": "#3c5a38"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "pouch": "#b03a30",
+            "pouch-shadow": "#7f2924"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "pouch": "#3a6ea6",
+            "pouch-shadow": "#2a4d7e"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "pouch": "#7a4ca0",
+            "pouch-shadow": "#58357a"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "pouch": "#504e56",
+            "pouch-shadow": "#3a3741"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cord",
+      "presets": [
+        {
+          "id": "yellow",
+          "colors": {
+            "cord": "#ecbc2c",
+            "cord-shadow": "#b8881a"
+          }
+        },
+        {
+          "id": "cream",
+          "colors": {
+            "cord": "#ead9b4",
+            "cord-shadow": "#a89889"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "cord": "#cc3a30",
+            "cord-shadow": "#932924"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "cord": "#3c80c8",
+            "cord-shadow": "#2b5a98"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "cord": "#5ca04a",
+            "cord-shadow": "#427038"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "cord": "#55555d",
+            "cord-shadow": "#3d3b47"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

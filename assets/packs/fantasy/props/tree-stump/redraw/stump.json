@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/tree-stump/stump.png",
+  "out": "assets/packs/fantasy/props/tree-stump/stump.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "bark",
+      "color": "#86603c"
+    },
+    {
+      "name": "bark-shadow",
+      "color": "#5e4026"
+    },
+    {
+      "name": "wood",
+      "color": "#ecca96"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#c0955e"
+    }
+  ],
+  "lines": {
+    "maxWidth": 9.5
+  },
+  "scale": 1,
+  "smooth": 1.77,
+  "minLine": 1.5,
+  "minArea": 287,
+  "opttolerance": 3
+}

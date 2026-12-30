@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/shield/shield.png",
+  "out": "assets/packs/fantasy/props/shield/shield.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "field",
+      "color": "#2a6fb5"
+    },
+    {
+      "name": "field-shadow",
+      "color": "#1b4e87"
+    },
+    {
+      "name": "emblem",
+      "color": "#e4b338"
+    },
+    {
+      "name": "rim",
+      "color": "#b6bcc2"
+    },
+    {
+      "name": "rim-shadow",
+      "color": "#868d96"
+    }
+  ],
+  "lines": {
+    "maxWidth": 11.8
+  },
+  "scale": 1,
+  "smooth": 2.22,
+  "minLine": 1.5,
+  "minArea": 105,
+  "opttolerance": 3
+}

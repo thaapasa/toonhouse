@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/campfire/logs.png",
+  "out": "assets/packs/fantasy/props/campfire/logs.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "stone",
+      "color": "#9a9c9e"
+    },
+    {
+      "name": "stone-shadow",
+      "color": "#6e7278"
+    },
+    {
+      "name": "wood",
+      "color": "#6e4628"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#4f311e"
+    },
+    {
+      "name": "wood-light",
+      "color": "#ab9482"
+    }
+  ],
+  "lines": {
+    "maxWidth": 9.5
+  },
+  "scale": 1,
+  "smooth": 1.77,
+  "minLine": 1.5,
+  "minArea": 144,
+  "opttolerance": 3
+}

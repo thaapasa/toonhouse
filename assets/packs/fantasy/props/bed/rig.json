@@ -1,0 +1,200 @@
+{
+  "kind": "prop",
+  "parts": {
+    "bed": {
+      "svg": "bed.svg",
+      "width": 1961,
+      "height": 920,
+      "pivot": {
+        "x": 973.5,
+        "y": 914.0
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "bed",
+      "part": "bed",
+      "scale": 0.5
+    }
+  ],
+  "shadow": {
+    "rx": 471,
+    "ry": 24
+  },
+  "colorSettings": [
+    {
+      "id": "wood",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "wood": "#96622f",
+            "wood-shadow": "#6c421c",
+            "wood-light": "#b68249"
+          }
+        },
+        {
+          "id": "light",
+          "colors": {
+            "wood": "#cfa062",
+            "wood-shadow": "#95704a",
+            "wood-light": "#e3c8a4"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "wood": "#6e4628",
+            "wood-shadow": "#4f311e",
+            "wood-light": "#ab9482"
+          }
+        },
+        {
+          "id": "auburn",
+          "colors": {
+            "wood": "#a4502c",
+            "wood-shadow": "#763821",
+            "wood-light": "#ca9a85"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "wood": "#928a80",
+            "wood-shadow": "#696161",
+            "wood-light": "#c0bbb5"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "wood": "#e4ddce",
+            "wood-shadow": "#a49b9d",
+            "wood-light": "#efebe3"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "wood": "#5f8a4a",
+            "wood-shadow": "#446138",
+            "wood-light": "#a2bb96"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "wood": "#4a78a0",
+            "wood-shadow": "#35547a",
+            "wood-light": "#96b1c8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "blanket",
+      "presets": [
+        {
+          "id": "blue",
+          "colors": {
+            "blanket": "#2a6fb5",
+            "blanket-shadow": "#1b4e87",
+            "blanket-light": "#6aa5dc"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "blanket": "#c8322c",
+            "blanket-shadow": "#94211f",
+            "blanket-light": "#e4665a"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "blanket": "#4b8f3c",
+            "blanket-shadow": "#336a2a",
+            "blanket-light": "#86bd6e"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "blanket": "#e8b830",
+            "blanket-shadow": "#b98a1c",
+            "blanket-light": "#f8dc80"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "blanket": "#8250b0",
+            "blanket-shadow": "#5d3684",
+            "blanket-light": "#b08ad4"
+          }
+        },
+        {
+          "id": "teal",
+          "colors": {
+            "blanket": "#2a9490",
+            "blanket-shadow": "#1b6c6a",
+            "blanket-light": "#6cc2bc"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "blanket": "#4a4a52",
+            "blanket-shadow": "#34343b",
+            "blanket-light": "#74747e"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "blanket": "#ece6d8",
+            "blanket-shadow": "#c4bba8",
+            "blanket-light": "#fbf8f0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

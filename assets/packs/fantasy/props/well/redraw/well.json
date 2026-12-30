@@ -1,0 +1,46 @@
+{
+  "src": "assets/work/fantasy-props/well/well.png",
+  "out": "assets/packs/fantasy/props/well/well.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "stone",
+      "color": "#9a9c9e"
+    },
+    {
+      "name": "stone-shadow",
+      "color": "#6e7278"
+    },
+    {
+      "name": "stone-light",
+      "color": "#c0c2c2"
+    },
+    {
+      "name": "roof",
+      "color": "#b84432"
+    },
+    {
+      "name": "roof-shadow",
+      "color": "#842c20"
+    },
+    {
+      "name": "wood",
+      "color": "#96622f"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#6c421c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.6
+  },
+  "scale": 1,
+  "smooth": 1.62,
+  "minLine": 1.5,
+  "minArea": 480,
+  "opttolerance": 3
+}

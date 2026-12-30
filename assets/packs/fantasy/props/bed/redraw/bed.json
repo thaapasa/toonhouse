@@ -1,0 +1,50 @@
+{
+  "src": "assets/work/fantasy-props/bed/bed.png",
+  "out": "assets/packs/fantasy/props/bed/bed.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "wood",
+      "color": "#96622f"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#6c421c"
+    },
+    {
+      "name": "wood-light",
+      "color": "#b68249"
+    },
+    {
+      "name": "blanket",
+      "color": "#2a6fb5"
+    },
+    {
+      "name": "blanket-shadow",
+      "color": "#1b4e87"
+    },
+    {
+      "name": "blanket-light",
+      "color": "#6aa5dc"
+    },
+    {
+      "name": "sheet",
+      "color": "#f6f0e2"
+    },
+    {
+      "name": "sheet-shadow",
+      "color": "#cfc2aa"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.6
+  },
+  "scale": 1,
+  "smooth": 1.62,
+  "minLine": 1.5,
+  "minArea": 240,
+  "opttolerance": 3
+}

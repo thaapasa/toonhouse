@@ -1,0 +1,384 @@
+{
+  "kind": "prop",
+  "parts": {
+    "daisy": {
+      "svg": "daisy.svg",
+      "width": 520,
+      "height": 1007,
+      "pivot": {
+        "x": 257.5,
+        "y": 989.1
+      }
+    },
+    "bell": {
+      "svg": "bell.svg",
+      "width": 331,
+      "height": 1008,
+      "pivot": {
+        "x": 113.3,
+        "y": 992.8
+      }
+    },
+    "poppy": {
+      "svg": "poppy.svg",
+      "width": 516,
+      "height": 1008,
+      "pivot": {
+        "x": 245.4,
+        "y": 992.1
+      }
+    },
+    "buttercup": {
+      "svg": "buttercup.svg",
+      "width": 491,
+      "height": 1009,
+      "pivot": {
+        "x": 210.3,
+        "y": 989.3
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "daisy",
+      "part": "daisy",
+      "scale": 0.2285,
+      "sway": {
+        "angle": 4,
+        "squash": 0.01
+      }
+    },
+    {
+      "id": "bell",
+      "part": "bell",
+      "parent": "daisy",
+      "at": {
+        "x": -202.1,
+        "y": 967.3
+      },
+      "scale": 1.24,
+      "sway": {
+        "angle": 5,
+        "squash": 0.01
+      }
+    },
+    {
+      "id": "poppy",
+      "part": "poppy",
+      "parent": "daisy",
+      "at": {
+        "x": 730.1,
+        "y": 971.6
+      },
+      "scale": 1.04,
+      "sway": {
+        "angle": 4.5,
+        "squash": 0.01
+      }
+    },
+    {
+      "id": "buttercup",
+      "part": "buttercup",
+      "parent": "daisy",
+      "at": {
+        "x": 485.0,
+        "y": 1015.4
+      },
+      "scale": 0.788,
+      "sway": {
+        "angle": 6,
+        "squash": 0.01
+      }
+    }
+  ],
+  "shadow": {
+    "rx": 150,
+    "ry": 9
+  },
+  "colorSettings": [
+    {
+      "id": "daisy",
+      "presets": [
+        {
+          "id": "white",
+          "colors": {
+            "daisy": "#f8f6ee",
+            "daisy-shadow": "#ccccd0"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "daisy": "#4c80dc",
+            "daisy-shadow": "#3258a8"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "daisy": "#dc3c30",
+            "daisy-shadow": "#a42424"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "daisy": "#f8d034",
+            "daisy-shadow": "#d09c1c"
+          }
+        },
+        {
+          "id": "pink",
+          "colors": {
+            "daisy": "#f084ac",
+            "daisy-shadow": "#c05884"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "daisy": "#9c5cc8",
+            "daisy-shadow": "#703c98"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "daisy": "#f49034",
+            "daisy-shadow": "#c4681c"
+          }
+        }
+      ]
+    },
+    {
+      "id": "stem",
+      "presets": [
+        {
+          "id": "green",
+          "colors": {
+            "stem": "#5f9a40",
+            "stem-shadow": "#40702c"
+          }
+        },
+        {
+          "id": "light-green",
+          "colors": {
+            "stem": "#94bc50",
+            "stem-shadow": "#6b843d"
+          }
+        },
+        {
+          "id": "teal",
+          "colors": {
+            "stem": "#3c8c78",
+            "stem-shadow": "#2b625b"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "stem": "#8c6c44",
+            "stem-shadow": "#654c34"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bell",
+      "presets": [
+        {
+          "id": "blue",
+          "colors": {
+            "bell": "#4c80dc",
+            "bell-shadow": "#3258a8"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "bell": "#dc3c30",
+            "bell-shadow": "#a42424"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "bell": "#f8d034",
+            "bell-shadow": "#d09c1c"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "bell": "#f8f6ee",
+            "bell-shadow": "#ccccd0"
+          }
+        },
+        {
+          "id": "pink",
+          "colors": {
+            "bell": "#f084ac",
+            "bell-shadow": "#c05884"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "bell": "#9c5cc8",
+            "bell-shadow": "#703c98"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "bell": "#f49034",
+            "bell-shadow": "#c4681c"
+          }
+        }
+      ]
+    },
+    {
+      "id": "poppy",
+      "presets": [
+        {
+          "id": "red",
+          "colors": {
+            "poppy": "#dc3c30",
+            "poppy-shadow": "#a42424"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "poppy": "#4c80dc",
+            "poppy-shadow": "#3258a8"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "poppy": "#f8d034",
+            "poppy-shadow": "#d09c1c"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "poppy": "#f8f6ee",
+            "poppy-shadow": "#ccccd0"
+          }
+        },
+        {
+          "id": "pink",
+          "colors": {
+            "poppy": "#f084ac",
+            "poppy-shadow": "#c05884"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "poppy": "#9c5cc8",
+            "poppy-shadow": "#703c98"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "poppy": "#f49034",
+            "poppy-shadow": "#c4681c"
+          }
+        }
+      ]
+    },
+    {
+      "id": "buttercup",
+      "presets": [
+        {
+          "id": "yellow",
+          "colors": {
+            "buttercup": "#f8d034",
+            "buttercup-shadow": "#d09c1c"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "buttercup": "#4c80dc",
+            "buttercup-shadow": "#3258a8"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "buttercup": "#dc3c30",
+            "buttercup-shadow": "#a42424"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "buttercup": "#f8f6ee",
+            "buttercup-shadow": "#ccccd0"
+          }
+        },
+        {
+          "id": "pink",
+          "colors": {
+            "buttercup": "#f084ac",
+            "buttercup-shadow": "#c05884"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "buttercup": "#9c5cc8",
+            "buttercup-shadow": "#703c98"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "buttercup": "#f49034",
+            "buttercup-shadow": "#c4681c"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

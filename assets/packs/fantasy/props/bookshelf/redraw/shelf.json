@@ -1,0 +1,58 @@
+{
+  "src": "assets/work/fantasy-props/bookshelf/shelf.png",
+  "out": "assets/packs/fantasy/props/bookshelf/shelf.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "wood",
+      "color": "#96622f"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#6c421c"
+    },
+    {
+      "name": "wood-light",
+      "color": "#b68249"
+    },
+    {
+      "name": "wood-dark",
+      "color": "#4b2f19"
+    },
+    {
+      "name": "book",
+      "color": "#c43a30"
+    },
+    {
+      "name": "book-alt",
+      "color": "#4f9048"
+    },
+    {
+      "name": "book-third",
+      "color": "#3470b8"
+    },
+    {
+      "name": "book-fourth",
+      "color": "#e6b43c"
+    },
+    {
+      "name": "pages",
+      "color": "#ead9b0"
+    },
+    {
+      "name": "book-fifth",
+      "color": "#d87c3c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.6
+  },
+  "scale": 1,
+  "smooth": 2.27,
+  "minLine": 1.5,
+  "minArea": 240,
+  "opttolerance": 3
+}

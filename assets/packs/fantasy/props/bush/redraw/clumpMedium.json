@@ -1,0 +1,26 @@
+{
+  "src": "assets/work/fantasy-props/bush/clumpMedium.png",
+  "out": "assets/packs/fantasy/props/bush/clumpMedium.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "leaves",
+      "color": "#4c9438"
+    },
+    {
+      "name": "leaves-shadow",
+      "color": "#326c2a"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.7
+  },
+  "scale": 1,
+  "smooth": 4.09,
+  "minLine": 1.5,
+  "minArea": 245,
+  "opttolerance": 3
+}

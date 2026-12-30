@@ -1,0 +1,54 @@
+{
+  "src": "assets/work/fantasy-props/sword/sword.png",
+  "out": "assets/packs/fantasy/props/sword/sword.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "blade",
+      "color": "#b6bcc2"
+    },
+    {
+      "name": "blade-shadow",
+      "color": "#868d96"
+    },
+    {
+      "name": "blade-light",
+      "color": "#e2e6e9"
+    },
+    {
+      "name": "guard",
+      "color": "#e4b338"
+    },
+    {
+      "name": "guard-shadow",
+      "color": "#b07e1c"
+    },
+    {
+      "name": "guard-light",
+      "color": "#f8dc82"
+    },
+    {
+      "name": "grip",
+      "color": "#7c4826"
+    },
+    {
+      "name": "grip-shadow",
+      "color": "#573018"
+    },
+    {
+      "name": "grip-light",
+      "color": "#a06c44"
+    }
+  ],
+  "lines": {
+    "maxWidth": 9.0
+  },
+  "scale": 1,
+  "smooth": 1.69,
+  "minLine": 1.5,
+  "minArea": 61,
+  "opttolerance": 3
+}

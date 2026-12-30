@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/sack/sack.png",
+  "out": "assets/packs/fantasy/props/sack/sack.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "sack",
+      "color": "#cda66c"
+    },
+    {
+      "name": "sack-shadow",
+      "color": "#947452"
+    },
+    {
+      "name": "sack-light",
+      "color": "#e2cbaa"
+    },
+    {
+      "name": "cord",
+      "color": "#94683e"
+    },
+    {
+      "name": "cord-shadow",
+      "color": "#6b492f"
+    }
+  ],
+  "lines": {
+    "maxWidth": 11.8
+  },
+  "scale": 1,
+  "smooth": 2.22,
+  "minLine": 1.5,
+  "minArea": 449,
+  "opttolerance": 3
+}

@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/bread/bread.png",
+  "out": "assets/packs/fantasy/props/bread/bread.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "crust",
+      "color": "#d8923c"
+    },
+    {
+      "name": "crust-shadow",
+      "color": "#a96622"
+    },
+    {
+      "name": "crumb",
+      "color": "#f6dca4"
+    },
+    {
+      "name": "crumb-shadow",
+      "color": "#dcb06a"
+    }
+  ],
+  "lines": {
+    "maxWidth": 20.1
+  },
+  "scale": 1,
+  "smooth": 3.77,
+  "minLine": 1.5,
+  "minArea": 419,
+  "opttolerance": 3
+}

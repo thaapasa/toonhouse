@@ -1,0 +1,42 @@
+{
+  "src": "assets/work/fantasy-props/arrow/arrow.png",
+  "out": "assets/packs/fantasy/props/arrow/arrow.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "wood",
+      "color": "#cfa062"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#95704a"
+    },
+    {
+      "name": "head",
+      "color": "#b6bcc2"
+    },
+    {
+      "name": "head-shadow",
+      "color": "#868d96"
+    },
+    {
+      "name": "feathers",
+      "color": "#c8322c"
+    },
+    {
+      "name": "feathers-shadow",
+      "color": "#94211f"
+    }
+  ],
+  "lines": {
+    "maxWidth": 9.5
+  },
+  "scale": 1,
+  "smooth": 1.77,
+  "minLine": 1.5,
+  "minArea": 105,
+  "opttolerance": 3
+}

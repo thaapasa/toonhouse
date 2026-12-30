@@ -1,0 +1,30 @@
+{
+  "src": "assets/work/fantasy-props/torch/flame.png",
+  "out": "assets/packs/fantasy/props/torch/flame.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "flame",
+      "color": "#fa8418"
+    },
+    {
+      "name": "flame-light",
+      "color": "#fdc420"
+    },
+    {
+      "name": "flame-dark",
+      "color": "#fdee70"
+    }
+  ],
+  "lines": {
+    "maxWidth": 7.8
+  },
+  "scale": 1,
+  "smooth": 1.46,
+  "minLine": 1.5,
+  "minArea": 199,
+  "opttolerance": 3
+}

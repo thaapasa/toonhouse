@@ -1,0 +1,26 @@
+{
+  "src": "assets/work/fantasy-props/birch/clumpBig.png",
+  "out": "assets/packs/fantasy/props/birch/clumpBig.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "leaves-shadow",
+      "color": "#64902c"
+    },
+    {
+      "name": "leaves-dark",
+      "color": "#465a25"
+    }
+  ],
+  "lines": {
+    "maxWidth": 6.7
+  },
+  "scale": 1,
+  "smooth": 3.13,
+  "minLine": 1.5,
+  "minArea": 239,
+  "opttolerance": 3
+}

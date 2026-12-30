@@ -1,0 +1,42 @@
+{
+  "src": "assets/work/fantasy-props/flowers/daisy.png",
+  "out": "assets/packs/fantasy/props/flowers/daisy.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "daisy",
+      "color": "#f8f6ee"
+    },
+    {
+      "name": "daisy-shadow",
+      "color": "#ccccd0"
+    },
+    {
+      "name": "middle",
+      "color": "#f6c420"
+    },
+    {
+      "name": "middle-shadow",
+      "color": "#cc9418"
+    },
+    {
+      "name": "stem",
+      "color": "#5f9a40"
+    },
+    {
+      "name": "stem-shadow",
+      "color": "#40702c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 16.1
+  },
+  "scale": 1,
+  "smooth": 3.01,
+  "minLine": 1.5,
+  "minArea": 192,
+  "opttolerance": 3
+}

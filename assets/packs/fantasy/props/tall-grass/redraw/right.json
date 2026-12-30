@@ -1,0 +1,26 @@
+{
+  "src": "assets/work/fantasy-props/tall-grass/right.png",
+  "out": "assets/packs/fantasy/props/tall-grass/right.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "grass",
+      "color": "#4c9438"
+    },
+    {
+      "name": "grass-shadow",
+      "color": "#326c2a"
+    }
+  ],
+  "lines": {
+    "maxWidth": 17.5
+  },
+  "scale": 1,
+  "smooth": 3.28,
+  "minLine": 1.5,
+  "minArea": 328,
+  "opttolerance": 3
+}

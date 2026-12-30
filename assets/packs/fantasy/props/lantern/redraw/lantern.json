@@ -1,0 +1,42 @@
+{
+  "src": "assets/work/fantasy-props/lantern/lantern.png",
+  "out": "assets/packs/fantasy/props/lantern/lantern.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "frame",
+      "color": "#7c8088"
+    },
+    {
+      "name": "frame-shadow",
+      "color": "#575b63"
+    },
+    {
+      "name": "frame-light",
+      "color": "#a4a8af"
+    },
+    {
+      "name": "glow",
+      "color": "#fccc34"
+    },
+    {
+      "name": "glow-shadow",
+      "color": "#f0a01c"
+    },
+    {
+      "name": "glow-light",
+      "color": "#fef0a0"
+    }
+  ],
+  "lines": {
+    "maxWidth": 17.5
+  },
+  "scale": 1,
+  "smooth": 3.28,
+  "minLine": 1.5,
+  "minArea": 317,
+  "opttolerance": 3
+}

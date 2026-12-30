@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/cheese/cheese.png",
+  "out": "assets/packs/fantasy/props/cheese/cheese.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "cheese",
+      "color": "#f8cc48"
+    },
+    {
+      "name": "cheese-shadow",
+      "color": "#d89c24"
+    },
+    {
+      "name": "cheese-light",
+      "color": "#fce890"
+    },
+    {
+      "name": "rind",
+      "color": "#ec8624"
+    },
+    {
+      "name": "rind-shadow",
+      "color": "#b45e14"
+    }
+  ],
+  "lines": {
+    "maxWidth": 32.1
+  },
+  "scale": 1,
+  "smooth": 5,
+  "minLine": 1.5,
+  "minArea": 1073,
+  "opttolerance": 3
+}

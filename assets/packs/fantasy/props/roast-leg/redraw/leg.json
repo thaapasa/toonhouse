@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/roast-leg/leg.png",
+  "out": "assets/packs/fantasy/props/roast-leg/leg.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "meat",
+      "color": "#b4602c"
+    },
+    {
+      "name": "meat-shadow",
+      "color": "#84401a"
+    },
+    {
+      "name": "meat-light",
+      "color": "#d88c54"
+    },
+    {
+      "name": "bone",
+      "color": "#f2ead8"
+    },
+    {
+      "name": "bone-shadow",
+      "color": "#cabda4"
+    }
+  ],
+  "lines": {
+    "maxWidth": 22.3
+  },
+  "scale": 1,
+  "smooth": 4.18,
+  "minLine": 1.5,
+  "minArea": 517,
+  "opttolerance": 3
+}

@@ -1,0 +1,157 @@
+{
+  "kind": "prop",
+  "parts": {
+    "bottle": {
+      "svg": "bottle.svg",
+      "width": 688,
+      "height": 1001,
+      "pivot": {
+        "x": 344.0,
+        "y": 986.6
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "bottle",
+      "part": "bottle",
+      "scale": 0.1371
+    }
+  ],
+  "shadow": {
+    "rx": 45,
+    "ry": 6
+  },
+  "grips": [
+    {
+      "id": "neck",
+      "at": {
+        "x": 330.1,
+        "y": 277.1
+      },
+      "angle": 0
+    },
+    {
+      "id": "body",
+      "at": {
+        "x": 330.1,
+        "y": 654.9
+      },
+      "angle": 0
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "liquid",
+      "presets": [
+        {
+          "id": "red",
+          "colors": {
+            "liquid": "#d42420",
+            "liquid-shadow": "#a01416",
+            "liquid-light": "#f4584a"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "liquid": "#2a7ee0",
+            "liquid-shadow": "#1b58ac",
+            "liquid-light": "#66b2fa"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "liquid": "#46b03c",
+            "liquid-shadow": "#2c8028",
+            "liquid-light": "#8cdc6c"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "liquid": "#9440c4",
+            "liquid-shadow": "#6a2894",
+            "liquid-light": "#c480ea"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "liquid": "#f0c020",
+            "liquid-shadow": "#c0901a",
+            "liquid-light": "#fce47a"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "liquid": "#f08420",
+            "liquid-shadow": "#ba5c12",
+            "liquid-light": "#fcb466"
+          }
+        },
+        {
+          "id": "pink",
+          "colors": {
+            "liquid": "#ec6aa8",
+            "liquid-shadow": "#b84480",
+            "liquid-light": "#faa8d0"
+          }
+        },
+        {
+          "id": "cyan",
+          "colors": {
+            "liquid": "#30c4d4",
+            "liquid-shadow": "#1c909e",
+            "liquid-light": "#8ceaf0"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "liquid": "#565060",
+            "liquid-shadow": "#3c3844",
+            "liquid-light": "#847c90"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

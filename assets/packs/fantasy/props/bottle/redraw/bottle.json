@@ -1,0 +1,50 @@
+{
+  "src": "assets/work/fantasy-props/bottle/bottle.png",
+  "out": "assets/packs/fantasy/props/bottle/bottle.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "liquid",
+      "color": "#d42420"
+    },
+    {
+      "name": "liquid-shadow",
+      "color": "#a01416"
+    },
+    {
+      "name": "liquid-light",
+      "color": "#f4584a"
+    },
+    {
+      "name": "glass",
+      "color": "#d4e6ec"
+    },
+    {
+      "name": "glass-shadow",
+      "color": "#a9c4d0"
+    },
+    {
+      "name": "glass-light",
+      "color": "#fafeff"
+    },
+    {
+      "name": "cork",
+      "color": "#c08c50"
+    },
+    {
+      "name": "cork-shadow",
+      "color": "#91642f"
+    }
+  ],
+  "lines": {
+    "maxWidth": 26.8
+  },
+  "scale": 1,
+  "smooth": 5,
+  "minLine": 1.5,
+  "minArea": 745,
+  "opttolerance": 3
+}

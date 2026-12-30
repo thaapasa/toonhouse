@@ -1,0 +1,42 @@
+{
+  "src": "assets/work/fantasy-props/horn/horn.png",
+  "out": "assets/packs/fantasy/props/horn/horn.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "horn",
+      "color": "#f2e2b8"
+    },
+    {
+      "name": "horn-shadow",
+      "color": "#ccb27c"
+    },
+    {
+      "name": "metal",
+      "color": "#e4b338"
+    },
+    {
+      "name": "metal-shadow",
+      "color": "#b07e1c"
+    },
+    {
+      "name": "strap",
+      "color": "#7c4826"
+    },
+    {
+      "name": "strap-shadow",
+      "color": "#573018"
+    }
+  ],
+  "lines": {
+    "maxWidth": 19.1
+  },
+  "scale": 1,
+  "smooth": 3.59,
+  "minLine": 1.5,
+  "minArea": 380,
+  "opttolerance": 3
+}

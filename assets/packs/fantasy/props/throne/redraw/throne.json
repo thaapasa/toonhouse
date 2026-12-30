@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/throne/throne.png",
+  "out": "assets/packs/fantasy/props/throne/throne.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "frame",
+      "color": "#e4b338"
+    },
+    {
+      "name": "frame-shadow",
+      "color": "#b07e1c"
+    },
+    {
+      "name": "frame-light",
+      "color": "#f8dc82"
+    },
+    {
+      "name": "cushion",
+      "color": "#c8322c"
+    },
+    {
+      "name": "cushion-shadow",
+      "color": "#94211f"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.6
+  },
+  "scale": 1,
+  "smooth": 1.62,
+  "minLine": 1.5,
+  "minArea": 240,
+  "opttolerance": 3
+}

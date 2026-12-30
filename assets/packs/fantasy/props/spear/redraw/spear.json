@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/spear/spear.png",
+  "out": "assets/packs/fantasy/props/spear/spear.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "blade",
+      "color": "#b6bcc2"
+    },
+    {
+      "name": "blade-shadow",
+      "color": "#868d96"
+    },
+    {
+      "name": "wood",
+      "color": "#96622f"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#6c421c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.6
+  },
+  "scale": 1,
+  "smooth": 1.62,
+  "minLine": 1.5,
+  "minArea": 56,
+  "opttolerance": 3
+}

@@ -1,0 +1,116 @@
+{
+  "kind": "prop",
+  "parts": {
+    "stump": {
+      "svg": "stump.svg",
+      "width": 994,
+      "height": 842,
+      "pivot": {
+        "x": 497.0,
+        "y": 835.6
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "stump",
+      "part": "stump",
+      "scale": 0.457
+    }
+  ],
+  "shadow": {
+    "rx": 218,
+    "ry": 24
+  },
+  "colorSettings": [
+    {
+      "id": "bark",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "bark": "#86603c",
+            "bark-shadow": "#5e4026"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "bark": "#694a36",
+            "bark-shadow": "#4c3429"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "bark": "#8c8680",
+            "bark-shadow": "#655e61"
+          }
+        },
+        {
+          "id": "auburn",
+          "colors": {
+            "bark": "#925034",
+            "bark-shadow": "#693828"
+          }
+        },
+        {
+          "id": "tan",
+          "colors": {
+            "bark": "#b8905c",
+            "bark-shadow": "#846546"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "bark": "#5c7490",
+            "bark-shadow": "#42516d"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "bark": "#785c80",
+            "bark-shadow": "#564061"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

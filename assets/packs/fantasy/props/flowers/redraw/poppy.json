@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/flowers/poppy.png",
+  "out": "assets/packs/fantasy/props/flowers/poppy.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "poppy",
+      "color": "#dc3c30"
+    },
+    {
+      "name": "poppy-shadow",
+      "color": "#a42424"
+    },
+    {
+      "name": "stem",
+      "color": "#5f9a40"
+    },
+    {
+      "name": "stem-shadow",
+      "color": "#40702c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 15.5
+  },
+  "scale": 1,
+  "smooth": 2.9,
+  "minLine": 1.5,
+  "minArea": 177,
+  "opttolerance": 3
+}

@@ -1,0 +1,235 @@
+{
+  "kind": "prop",
+  "parts": {
+    "bow": {
+      "svg": "bow.svg",
+      "width": 1282,
+      "height": 260,
+      "pivot": {
+        "x": 640.3,
+        "y": 249.2
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "bow",
+      "part": "bow",
+      "scale": 0.5
+    }
+  ],
+  "shadow": {
+    "rx": 290,
+    "ry": 8
+  },
+  "grips": [
+    {
+      "id": "handle",
+      "at": {
+        "x": 667.0,
+        "y": 53.4
+      },
+      "angle": 270
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "wood",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "wood": "#96622f",
+            "wood-shadow": "#6c421c"
+          }
+        },
+        {
+          "id": "light",
+          "colors": {
+            "wood": "#cfa062",
+            "wood-shadow": "#95704a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "wood": "#6e4628",
+            "wood-shadow": "#4f311e"
+          }
+        },
+        {
+          "id": "auburn",
+          "colors": {
+            "wood": "#a4502c",
+            "wood-shadow": "#763821"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "wood": "#928a80",
+            "wood-shadow": "#696161"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "wood": "#e4ddce",
+            "wood-shadow": "#a49b9d"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "wood": "#5f8a4a",
+            "wood-shadow": "#446138"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "wood": "#4a78a0",
+            "wood-shadow": "#35547a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "grip",
+      "presets": [
+        {
+          "id": "dark-brown",
+          "colors": {
+            "grip": "#5c3a26",
+            "grip-shadow": "#42291d"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "grip": "#7c4826",
+            "grip-shadow": "#573018"
+          }
+        },
+        {
+          "id": "tan",
+          "colors": {
+            "grip": "#bf8c54",
+            "grip-shadow": "#8a6240"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "grip": "#4c4a50",
+            "grip-shadow": "#37343d"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "grip": "#a8342c",
+            "grip-shadow": "#792421"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "grip": "#4a7a42",
+            "grip-shadow": "#355532"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "grip": "#35659a",
+            "grip-shadow": "#264775"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "grip": "#75489a",
+            "grip-shadow": "#543275"
+          }
+        }
+      ]
+    },
+    {
+      "id": "string",
+      "presets": [
+        {
+          "id": "cream",
+          "colors": {
+            "string": "#ead9b4"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "string": "#ecbc2c"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "string": "#cc3a30"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "string": "#3c80c8"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "string": "#5ca04a"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "string": "#55555d"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

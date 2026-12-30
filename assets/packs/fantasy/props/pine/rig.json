@@ -1,0 +1,258 @@
+{
+  "kind": "prop",
+  "parts": {
+    "trunk": {
+      "svg": "trunk.svg",
+      "width": 223,
+      "height": 2388,
+      "pivot": {
+        "x": 171.0,
+        "y": 2383.8
+      }
+    },
+    "tier1": {
+      "svg": "tier1.svg",
+      "width": 692,
+      "height": 551,
+      "pivot": {
+        "x": 355.1,
+        "y": 119.6
+      }
+    },
+    "tier2": {
+      "svg": "tier2.svg",
+      "width": 1048,
+      "height": 748,
+      "pivot": {
+        "x": 534.1,
+        "y": 122.3
+      }
+    },
+    "tier3": {
+      "svg": "tier3.svg",
+      "width": 1302,
+      "height": 848,
+      "pivot": {
+        "x": 653.1,
+        "y": 122.7
+      }
+    },
+    "tier4": {
+      "svg": "tier4.svg",
+      "width": 1841,
+      "height": 962,
+      "pivot": {
+        "x": 905.1,
+        "y": 122.8
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "trunk",
+      "part": "trunk",
+      "scale": 0.914,
+      "sway": {
+        "angle": 0.4
+      }
+    },
+    {
+      "id": "tier4",
+      "part": "tier4",
+      "parent": "trunk",
+      "at": {
+        "x": 171.0,
+        "y": 1203.4
+      },
+      "scale": 1.0417,
+      "sway": {
+        "angle": 1.0,
+        "squash": 0.02
+      }
+    },
+    {
+      "id": "tier3",
+      "part": "tier3",
+      "parent": "trunk",
+      "at": {
+        "x": 171.0,
+        "y": 622.0
+      },
+      "scale": 1.0417,
+      "sway": {
+        "angle": 1.4000000000000001,
+        "squash": 0.02
+      }
+    },
+    {
+      "id": "tier2",
+      "part": "tier2",
+      "parent": "trunk",
+      "at": {
+        "x": 171.0,
+        "y": 102.9
+      },
+      "scale": 1.0417,
+      "sway": {
+        "angle": 1.8000000000000003,
+        "squash": 0.02
+      }
+    },
+    {
+      "id": "tier1",
+      "part": "tier1",
+      "parent": "trunk",
+      "at": {
+        "x": 171.0,
+        "y": -291.6
+      },
+      "scale": 1.0417,
+      "sway": {
+        "angle": 2.2,
+        "squash": 0.02
+      }
+    }
+  ],
+  "shadow": {
+    "rx": 330,
+    "ry": 30
+  },
+  "colorSettings": [
+    {
+      "id": "bark",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "bark": "#86603c"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "bark": "#694a36"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "bark": "#8c8680"
+          }
+        },
+        {
+          "id": "auburn",
+          "colors": {
+            "bark": "#925034"
+          }
+        },
+        {
+          "id": "tan",
+          "colors": {
+            "bark": "#b8905c"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "bark": "#5c7490"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "bark": "#785c80"
+          }
+        }
+      ]
+    },
+    {
+      "id": "needles",
+      "presets": [
+        {
+          "id": "green",
+          "colors": {
+            "needles": "#317f48",
+            "needles-shadow": "#1f5a34"
+          }
+        },
+        {
+          "id": "teal",
+          "colors": {
+            "needles": "#2f7f7c",
+            "needles-shadow": "#22595e"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "needles": "#4a7c98",
+            "needles-shadow": "#355774"
+          }
+        },
+        {
+          "id": "light-green",
+          "colors": {
+            "needles": "#74a648",
+            "needles-shadow": "#547437"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "needles": "#d4ac3c",
+            "needles-shadow": "#99782e"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "needles": "#8c6440",
+            "needles-shadow": "#654631"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "needles": "#e8f0f4",
+            "needles-shadow": "#b4c8d8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

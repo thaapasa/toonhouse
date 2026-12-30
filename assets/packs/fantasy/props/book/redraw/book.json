@@ -1,0 +1,50 @@
+{
+  "src": "assets/work/fantasy-props/book/book.png",
+  "out": "assets/packs/fantasy/props/book/book.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "cover",
+      "color": "#a43428"
+    },
+    {
+      "name": "cover-shadow",
+      "color": "#742018"
+    },
+    {
+      "name": "cover-light",
+      "color": "#cc6250"
+    },
+    {
+      "name": "metal",
+      "color": "#e4b338"
+    },
+    {
+      "name": "metal-shadow",
+      "color": "#b07e1c"
+    },
+    {
+      "name": "metal-light",
+      "color": "#f8dc82"
+    },
+    {
+      "name": "pages",
+      "color": "#f6e6bc"
+    },
+    {
+      "name": "pages-shadow",
+      "color": "#cfb07c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 23.6
+  },
+  "scale": 1,
+  "smooth": 4.43,
+  "minLine": 1.5,
+  "minArea": 580,
+  "opttolerance": 3
+}

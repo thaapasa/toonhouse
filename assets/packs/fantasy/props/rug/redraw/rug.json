@@ -1,0 +1,30 @@
+{
+  "src": "assets/work/fantasy-props/rug/rug.png",
+  "out": "assets/packs/fantasy/props/rug/rug.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "rug",
+      "color": "#c8322c"
+    },
+    {
+      "name": "rug-shadow",
+      "color": "#94211f"
+    },
+    {
+      "name": "band",
+      "color": "#e4b338"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.6
+  },
+  "scale": 1,
+  "smooth": 1.62,
+  "minLine": 1.5,
+  "minArea": 240,
+  "opttolerance": 3
+}

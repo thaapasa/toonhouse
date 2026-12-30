@@ -1,0 +1,42 @@
+{
+  "src": "assets/work/fantasy-props/axe/axe.png",
+  "out": "assets/packs/fantasy/props/axe/axe.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "blade",
+      "color": "#b6bcc2"
+    },
+    {
+      "name": "blade-shadow",
+      "color": "#868d96"
+    },
+    {
+      "name": "blade-light",
+      "color": "#e2e6e9"
+    },
+    {
+      "name": "wood",
+      "color": "#96622f"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#6c421c"
+    },
+    {
+      "name": "wood-light",
+      "color": "#b68249"
+    }
+  ],
+  "lines": {
+    "maxWidth": 10.0
+  },
+  "scale": 1,
+  "smooth": 1.87,
+  "minLine": 1.5,
+  "minArea": 74,
+  "opttolerance": 3
+}

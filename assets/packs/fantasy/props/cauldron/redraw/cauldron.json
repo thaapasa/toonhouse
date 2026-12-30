@@ -1,0 +1,42 @@
+{
+  "src": "assets/work/fantasy-props/cauldron/cauldron.png",
+  "out": "assets/packs/fantasy/props/cauldron/cauldron.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "iron",
+      "color": "#54565e"
+    },
+    {
+      "name": "iron-shadow",
+      "color": "#3c3c47"
+    },
+    {
+      "name": "iron-light",
+      "color": "#9c9da2"
+    },
+    {
+      "name": "brew",
+      "color": "#6cbc3a"
+    },
+    {
+      "name": "brew-shadow",
+      "color": "#468c26"
+    },
+    {
+      "name": "brew-light",
+      "color": "#b0e67c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 13.1
+  },
+  "scale": 1,
+  "smooth": 2.46,
+  "minLine": 1.5,
+  "minArea": 277,
+  "opttolerance": 3
+}

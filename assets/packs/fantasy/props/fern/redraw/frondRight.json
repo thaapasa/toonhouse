@@ -1,0 +1,26 @@
+{
+  "src": "assets/work/fantasy-props/fern/frondRight.png",
+  "out": "assets/packs/fantasy/props/fern/frondRight.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "leaves",
+      "color": "#4c9438"
+    },
+    {
+      "name": "leaves-shadow",
+      "color": "#326c2a"
+    }
+  ],
+  "lines": {
+    "maxWidth": 12.1
+  },
+  "scale": 1,
+  "smooth": 3.18,
+  "minLine": 1.5,
+  "minArea": 157,
+  "opttolerance": 3
+}

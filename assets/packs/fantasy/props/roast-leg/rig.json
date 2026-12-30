@@ -1,0 +1,109 @@
+{
+  "kind": "prop",
+  "parts": {
+    "leg": {
+      "svg": "leg.svg",
+      "width": 1006,
+      "height": 463,
+      "pivot": {
+        "x": 503.0,
+        "y": 450.7
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "leg",
+      "part": "leg",
+      "scale": 0.1645
+    }
+  ],
+  "shadow": {
+    "rx": 79,
+    "ry": 10
+  },
+  "grips": [
+    {
+      "id": "bone",
+      "at": {
+        "x": 190.1,
+        "y": 261.9
+      },
+      "angle": 90
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "meat",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "meat": "#b4602c",
+            "meat-shadow": "#84401a",
+            "meat-light": "#d88c54"
+          }
+        },
+        {
+          "id": "golden",
+          "colors": {
+            "meat": "#dc9840",
+            "meat-shadow": "#ac6c24",
+            "meat-light": "#f4c47c"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "meat": "#80482c",
+            "meat-shadow": "#582e1a",
+            "meat-light": "#a87454"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "meat": "#c04c3c",
+            "meat-shadow": "#8c3028",
+            "meat-light": "#e08470"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

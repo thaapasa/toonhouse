@@ -1,0 +1,42 @@
+{
+  "src": "assets/work/fantasy-props/tankard/tankard.png",
+  "out": "assets/packs/fantasy/props/tankard/tankard.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "wood",
+      "color": "#96622f"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#6c421c"
+    },
+    {
+      "name": "bands",
+      "color": "#7c8088"
+    },
+    {
+      "name": "bands-shadow",
+      "color": "#575b63"
+    },
+    {
+      "name": "foam",
+      "color": "#fbf4dc"
+    },
+    {
+      "name": "foam-shadow",
+      "color": "#e2d2a8"
+    }
+  ],
+  "lines": {
+    "maxWidth": 29.3
+  },
+  "scale": 1,
+  "smooth": 5,
+  "minLine": 1.5,
+  "minArea": 894,
+  "opttolerance": 3
+}

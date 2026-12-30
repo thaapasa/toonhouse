@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/coin-pouch/pouch.png",
+  "out": "assets/packs/fantasy/props/coin-pouch/pouch.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "pouch",
+      "color": "#8a5630"
+    },
+    {
+      "name": "pouch-shadow",
+      "color": "#643a1c"
+    },
+    {
+      "name": "cord",
+      "color": "#ecbc2c"
+    },
+    {
+      "name": "cord-shadow",
+      "color": "#b8881a"
+    }
+  ],
+  "lines": {
+    "maxWidth": 33.5
+  },
+  "scale": 1,
+  "smooth": 5,
+  "minLine": 1.5,
+  "minArea": 1164,
+  "opttolerance": 3
+}

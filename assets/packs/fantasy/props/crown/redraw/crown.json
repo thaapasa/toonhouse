@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/crown/crown.png",
+  "out": "assets/packs/fantasy/props/crown/crown.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "metal",
+      "color": "#e4b338"
+    },
+    {
+      "name": "metal-shadow",
+      "color": "#b07e1c"
+    },
+    {
+      "name": "gem",
+      "color": "#ec3c34"
+    },
+    {
+      "name": "gem-light",
+      "color": "#fc9c8c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 26.8
+  },
+  "scale": 1,
+  "smooth": 5,
+  "minLine": 1.5,
+  "minArea": 745,
+  "opttolerance": 3
+}

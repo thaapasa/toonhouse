@@ -1,0 +1,30 @@
+{
+  "src": "assets/work/fantasy-props/candle/flame.png",
+  "out": "assets/packs/fantasy/props/candle/flame.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "flame",
+      "color": "#fcc830"
+    },
+    {
+      "name": "flame-shadow",
+      "color": "#ee9818"
+    },
+    {
+      "name": "flame-light",
+      "color": "#fef4b8"
+    }
+  ],
+  "lines": {
+    "maxWidth": 13.9
+  },
+  "scale": 1,
+  "smooth": 2.61,
+  "minLine": 1.5,
+  "minArea": 580,
+  "opttolerance": 3
+}

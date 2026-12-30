@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/banner/pole.png",
+  "out": "assets/packs/fantasy/props/banner/pole.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "wood",
+      "color": "#96622f"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#6c421c"
+    },
+    {
+      "name": "edge",
+      "color": "#e4b338"
+    },
+    {
+      "name": "edge-shadow",
+      "color": "#b07e1c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.6
+  },
+  "scale": 1,
+  "smooth": 1.62,
+  "minLine": 1.5,
+  "minArea": 240,
+  "opttolerance": 3
+}

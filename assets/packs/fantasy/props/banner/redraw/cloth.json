@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/banner/cloth.png",
+  "out": "assets/packs/fantasy/props/banner/cloth.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "cloth",
+      "color": "#c8322c"
+    },
+    {
+      "name": "cloth-shadow",
+      "color": "#94211f"
+    },
+    {
+      "name": "edge",
+      "color": "#e4b338"
+    },
+    {
+      "name": "edge-shadow",
+      "color": "#b07e1c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.6
+  },
+  "scale": 1,
+  "smooth": 1.62,
+  "minLine": 1.5,
+  "minArea": 240,
+  "opttolerance": 3
+}

@@ -1,0 +1,26 @@
+{
+  "src": "assets/work/fantasy-props/gnarled-tree/clumpSmall.png",
+  "out": "assets/packs/fantasy/props/gnarled-tree/clumpSmall.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "leaves",
+      "color": "#2c8474"
+    },
+    {
+      "name": "leaves-shadow",
+      "color": "#1c5e56"
+    }
+  ],
+  "lines": {
+    "maxWidth": 8.6
+  },
+  "scale": 1,
+  "smooth": 4.05,
+  "minLine": 1.5,
+  "minArea": 600,
+  "opttolerance": 3
+}

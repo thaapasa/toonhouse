@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/flowers/buttercup.png",
+  "out": "assets/packs/fantasy/props/flowers/buttercup.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "buttercup",
+      "color": "#f8d034"
+    },
+    {
+      "name": "buttercup-shadow",
+      "color": "#d09c1c"
+    },
+    {
+      "name": "stem",
+      "color": "#5f9a40"
+    },
+    {
+      "name": "stem-shadow",
+      "color": "#40702c"
+    }
+  ],
+  "lines": {
+    "maxWidth": 20.4
+  },
+  "scale": 1,
+  "smooth": 3.82,
+  "minLine": 1.5,
+  "minArea": 308,
+  "opttolerance": 3
+}

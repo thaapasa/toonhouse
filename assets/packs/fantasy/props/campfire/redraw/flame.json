@@ -1,0 +1,30 @@
+{
+  "src": "assets/work/fantasy-props/campfire/flame.png",
+  "out": "assets/packs/fantasy/props/campfire/flame.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "flame",
+      "color": "#fa8418"
+    },
+    {
+      "name": "flame-light",
+      "color": "#fdc420"
+    },
+    {
+      "name": "flame-dark",
+      "color": "#fdee70"
+    }
+  ],
+  "lines": {
+    "maxWidth": 9.5
+  },
+  "scale": 1,
+  "smooth": 1.77,
+  "minLine": 1.5,
+  "minArea": 224,
+  "opttolerance": 3
+}

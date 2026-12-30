@@ -1,0 +1,34 @@
+{
+  "src": "assets/work/fantasy-props/barrel/barrel.png",
+  "out": "assets/packs/fantasy/props/barrel/barrel.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "wood",
+      "color": "#96622f"
+    },
+    {
+      "name": "wood-shadow",
+      "color": "#6c421c"
+    },
+    {
+      "name": "hoops",
+      "color": "#7c8088"
+    },
+    {
+      "name": "hoops-shadow",
+      "color": "#575b63"
+    }
+  ],
+  "lines": {
+    "maxWidth": 10.0
+  },
+  "scale": 1,
+  "smooth": 1.87,
+  "minLine": 1.5,
+  "minArea": 318,
+  "opttolerance": 3
+}

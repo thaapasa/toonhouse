@@ -1,0 +1,258 @@
+{
+  "kind": "prop",
+  "parts": {
+    "holder": {
+      "svg": "holder.svg",
+      "width": 642,
+      "height": 762,
+      "pivot": {
+        "x": 290.0,
+        "y": 749.1
+      }
+    },
+    "flame": {
+      "svg": "flame.svg",
+      "width": 136,
+      "height": 251,
+      "pivot": {
+        "x": 66.9,
+        "y": 233.1
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "holder",
+      "part": "holder",
+      "scale": 0.1554
+    },
+    {
+      "id": "flame",
+      "part": "flame",
+      "parent": "holder",
+      "at": {
+        "x": 287.9,
+        "y": 17.6
+      },
+      "scale": 1.0,
+      "sway": {
+        "angle": 7,
+        "squash": 0.08
+      }
+    }
+  ],
+  "drawOrder": ["flame", "holder"],
+  "shadow": {
+    "rx": 44,
+    "ry": 7
+  },
+  "grips": [
+    {
+      "id": "handle",
+      "at": {
+        "x": 538.6,
+        "y": 455.6
+      },
+      "angle": 0
+    },
+    {
+      "id": "candle",
+      "at": {
+        "x": 287.9,
+        "y": 225.1
+      },
+      "angle": 0
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "wax",
+      "presets": [
+        {
+          "id": "cream",
+          "colors": {
+            "wax": "#f4e8c4",
+            "wax-shadow": "#d0bc8c"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "wax": "#f6f4ee",
+            "wax-shadow": "#b1abb5"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "wax": "#cc3c34",
+            "wax-shadow": "#932a28"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "wax": "#eccc58",
+            "wax-shadow": "#aa8f43"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "wax": "#64a058",
+            "wax-shadow": "#487043"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "wax": "#5088c4",
+            "wax-shadow": "#3a5f95"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "wax": "#9468bc",
+            "wax-shadow": "#6b498f"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "wax": "#54525a",
+            "wax-shadow": "#3c3944"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metal",
+      "presets": [
+        {
+          "id": "gold",
+          "colors": {
+            "metal": "#e4b338",
+            "metal-shadow": "#b07e1c",
+            "metal-light": "#f8dc82"
+          }
+        },
+        {
+          "id": "silver",
+          "colors": {
+            "metal": "#bcc2c8",
+            "metal-shadow": "#878898",
+            "metal-light": "#d8dcdf"
+          }
+        },
+        {
+          "id": "copper",
+          "colors": {
+            "metal": "#cc7e4c",
+            "metal-shadow": "#93583a",
+            "metal-light": "#e1b497"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "metal": "#6a6d76",
+            "metal-shadow": "#4c4c5a",
+            "metal-light": "#a9aab0"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "metal": "#62a070",
+            "metal-shadow": "#477055",
+            "metal-light": "#a4c8ac"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "metal": "#9464be",
+            "metal-shadow": "#6b4690",
+            "metal-light": "#c1a5d9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "flame",
+      "presets": [
+        {
+          "id": "yellow",
+          "colors": {
+            "flame": "#fcc830",
+            "flame-light": "#fef4b8"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "flame": "#fc8c24",
+            "flame-light": "#fee08c"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "flame": "#4ca8f8",
+            "flame-light": "#ccf0fe"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "flame": "#6ccc54",
+            "flame-light": "#dcfab8"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "flame": "#b06cec",
+            "flame-light": "#ecd4fe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

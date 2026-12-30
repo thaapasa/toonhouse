@@ -1,0 +1,38 @@
+{
+  "src": "assets/work/fantasy-props/candle/holder.png",
+  "out": "assets/packs/fantasy/props/candle/holder.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "wax",
+      "color": "#f4e8c4"
+    },
+    {
+      "name": "wax-shadow",
+      "color": "#d0bc8c"
+    },
+    {
+      "name": "metal",
+      "color": "#e4b338"
+    },
+    {
+      "name": "metal-shadow",
+      "color": "#b07e1c"
+    },
+    {
+      "name": "metal-light",
+      "color": "#f8dc82"
+    }
+  ],
+  "lines": {
+    "maxWidth": 23.6
+  },
+  "scale": 1,
+  "smooth": 4.43,
+  "minLine": 1.5,
+  "minArea": 580,
+  "opttolerance": 3
+}

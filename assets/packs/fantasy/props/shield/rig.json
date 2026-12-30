@@ -1,0 +1,228 @@
+{
+  "kind": "prop",
+  "parts": {
+    "shield": {
+      "svg": "shield.svg",
+      "width": 620,
+      "height": 997,
+      "pivot": {
+        "x": 310.0,
+        "y": 989.5
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "shield",
+      "part": "shield",
+      "scale": 0.3656
+    }
+  ],
+  "shadow": {
+    "rx": 95,
+    "ry": 9
+  },
+  "grips": [
+    {
+      "id": "middle",
+      "at": {
+        "x": 310.0,
+        "y": 402.9
+      },
+      "angle": 0
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "field",
+      "presets": [
+        {
+          "id": "blue",
+          "colors": {
+            "field": "#2a6fb5",
+            "field-shadow": "#1b4e87"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "field": "#c8322c",
+            "field-shadow": "#94211f"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "field": "#4b8f3c",
+            "field-shadow": "#336a2a"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "field": "#e8b830",
+            "field-shadow": "#b98a1c"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "field": "#8250b0",
+            "field-shadow": "#5d3684"
+          }
+        },
+        {
+          "id": "teal",
+          "colors": {
+            "field": "#2a9490",
+            "field-shadow": "#1b6c6a"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "field": "#4a4a52",
+            "field-shadow": "#34343b"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "field": "#ece6d8",
+            "field-shadow": "#c4bba8"
+          }
+        }
+      ]
+    },
+    {
+      "id": "emblem",
+      "presets": [
+        {
+          "id": "gold",
+          "colors": {
+            "emblem": "#e4b338"
+          }
+        },
+        {
+          "id": "cream",
+          "colors": {
+            "emblem": "#f0e4c4"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "emblem": "#c8322c"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "emblem": "#3a78bc"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "emblem": "#5a9848"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "emblem": "#4c4a52"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rim",
+      "presets": [
+        {
+          "id": "silver",
+          "colors": {
+            "rim": "#b6bcc2",
+            "rim-shadow": "#868d96"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "rim": "#6a6d76",
+            "rim-shadow": "#4c4c5a"
+          }
+        },
+        {
+          "id": "gold",
+          "colors": {
+            "rim": "#e2b13a",
+            "rim-shadow": "#a37c2c"
+          }
+        },
+        {
+          "id": "copper",
+          "colors": {
+            "rim": "#c87c4c",
+            "rim-shadow": "#90573a"
+          }
+        },
+        {
+          "id": "light-blue",
+          "colors": {
+            "rim": "#9cc6de",
+            "rim-shadow": "#708ba9"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "rim": "#8dbf98",
+            "rim-shadow": "#668674"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "rim": "#cc6458",
+            "rim-shadow": "#934643"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

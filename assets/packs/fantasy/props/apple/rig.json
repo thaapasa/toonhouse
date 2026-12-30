@@ -1,0 +1,117 @@
+{
+  "kind": "prop",
+  "parts": {
+    "apple": {
+      "svg": "apple.svg",
+      "width": 941,
+      "height": 1017,
+      "pivot": {
+        "x": 468.5,
+        "y": 990.0
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "apple",
+      "part": "apple",
+      "scale": 0.064
+    }
+  ],
+  "shadow": {
+    "rx": 29,
+    "ry": 4
+  },
+  "grips": [
+    {
+      "id": "middle",
+      "at": {
+        "x": 466.5,
+        "y": 627.9
+      },
+      "angle": 0
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "apple",
+      "presets": [
+        {
+          "id": "red",
+          "colors": {
+            "apple": "#d8302a",
+            "apple-shadow": "#a41c1e",
+            "apple-light": "#f47c68"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "apple": "#84bc3c",
+            "apple-shadow": "#5e9028",
+            "apple-light": "#c4e484"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "apple": "#f0c838",
+            "apple-shadow": "#c49820",
+            "apple-light": "#fcec9c"
+          }
+        },
+        {
+          "id": "pink",
+          "colors": {
+            "apple": "#ec8078",
+            "apple-shadow": "#bc545c",
+            "apple-light": "#fac0b4"
+          }
+        },
+        {
+          "id": "gold",
+          "colors": {
+            "apple": "#e4b338",
+            "apple-shadow": "#a87414",
+            "apple-light": "#fcec9c"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

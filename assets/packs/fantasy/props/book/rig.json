@@ -1,0 +1,202 @@
+{
+  "kind": "prop",
+  "parts": {
+    "book": {
+      "svg": "book.svg",
+      "width": 870,
+      "height": 1004,
+      "pivot": {
+        "x": 430.5,
+        "y": 991.1
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "book",
+      "part": "book",
+      "scale": 0.1554
+    }
+  ],
+  "shadow": {
+    "rx": 65,
+    "ry": 8
+  },
+  "grips": [
+    {
+      "id": "spine",
+      "at": {
+        "x": 59.3,
+        "y": 516.9
+      },
+      "angle": 0
+    },
+    {
+      "id": "middle",
+      "at": {
+        "x": 415.7,
+        "y": 516.9
+      },
+      "angle": 0
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "cover",
+      "presets": [
+        {
+          "id": "red",
+          "colors": {
+            "cover": "#a43428",
+            "cover-shadow": "#742018",
+            "cover-light": "#cc6250"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "cover": "#2c62a4",
+            "cover-shadow": "#20457d",
+            "cover-light": "#85a4ca"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "cover": "#3f7c44",
+            "cover-shadow": "#2d5734",
+            "cover-light": "#90b393"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "cover": "#70449c",
+            "cover-shadow": "#513077",
+            "cover-light": "#ac93c6"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "cover": "#845430",
+            "cover-shadow": "#5f3b24",
+            "cover-light": "#b89c87"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "cover": "#4c4a54",
+            "cover-shadow": "#373440",
+            "cover-light": "#97969c"
+          }
+        },
+        {
+          "id": "teal",
+          "colors": {
+            "cover": "#2a8080",
+            "cover-shadow": "#1e5a61",
+            "cover-light": "#83b5b5"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "cover": "#e6e0d2",
+            "cover-shadow": "#a69da0",
+            "cover-light": "#f0ede5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "metal",
+      "presets": [
+        {
+          "id": "gold",
+          "colors": {
+            "metal": "#e4b338",
+            "metal-shadow": "#b07e1c",
+            "metal-light": "#f8dc82"
+          }
+        },
+        {
+          "id": "silver",
+          "colors": {
+            "metal": "#bcc2c8",
+            "metal-shadow": "#878898",
+            "metal-light": "#d8dcdf"
+          }
+        },
+        {
+          "id": "copper",
+          "colors": {
+            "metal": "#cc7e4c",
+            "metal-shadow": "#93583a",
+            "metal-light": "#e1b497"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "metal": "#6a6d76",
+            "metal-shadow": "#4c4c5a",
+            "metal-light": "#a9aab0"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "metal": "#62a070",
+            "metal-shadow": "#477055",
+            "metal-light": "#a4c8ac"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "metal": "#9464be",
+            "metal-shadow": "#6b4690",
+            "metal-light": "#c1a5d9"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

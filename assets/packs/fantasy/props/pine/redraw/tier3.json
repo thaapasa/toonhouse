@@ -1,0 +1,26 @@
+{
+  "src": "assets/work/fantasy-props/pine/tier3.png",
+  "out": "assets/packs/fantasy/props/pine/tier3.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "needles",
+      "color": "#317f48"
+    },
+    {
+      "name": "needles-shadow",
+      "color": "#1f5a34"
+    }
+  ],
+  "lines": {
+    "maxWidth": 4.5
+  },
+  "scale": 1,
+  "smooth": 1.36,
+  "minLine": 1.5,
+  "minArea": 993,
+  "opttolerance": 3
+}

@@ -1,0 +1,195 @@
+{
+  "kind": "prop",
+  "parts": {
+    "spear": {
+      "svg": "spear.svg",
+      "width": 132,
+      "height": 1821,
+      "pivot": {
+        "x": 61.0,
+        "y": 1815.0
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "spear",
+      "part": "spear",
+      "scale": 0.5
+    }
+  ],
+  "shadow": {
+    "rx": 26,
+    "ry": 6
+  },
+  "grips": [
+    {
+      "id": "middle",
+      "at": {
+        "x": 65.0,
+        "y": 988.9
+      },
+      "angle": 0
+    },
+    {
+      "id": "lower",
+      "at": {
+        "x": 65.0,
+        "y": 1414.1
+      },
+      "angle": 0
+    }
+  ],
+  "colorSettings": [
+    {
+      "id": "blade",
+      "presets": [
+        {
+          "id": "silver",
+          "colors": {
+            "blade": "#b6bcc2",
+            "blade-shadow": "#868d96"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "blade": "#6a6d76",
+            "blade-shadow": "#4c4c5a"
+          }
+        },
+        {
+          "id": "gold",
+          "colors": {
+            "blade": "#e2b13a",
+            "blade-shadow": "#a37c2c"
+          }
+        },
+        {
+          "id": "copper",
+          "colors": {
+            "blade": "#c87c4c",
+            "blade-shadow": "#90573a"
+          }
+        },
+        {
+          "id": "light-blue",
+          "colors": {
+            "blade": "#9cc6de",
+            "blade-shadow": "#708ba9"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "blade": "#8dbf98",
+            "blade-shadow": "#668674"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "blade": "#cc6458",
+            "blade-shadow": "#934643"
+          }
+        }
+      ]
+    },
+    {
+      "id": "wood",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "wood": "#96622f",
+            "wood-shadow": "#6c421c"
+          }
+        },
+        {
+          "id": "light",
+          "colors": {
+            "wood": "#cfa062",
+            "wood-shadow": "#95704a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "wood": "#6e4628",
+            "wood-shadow": "#4f311e"
+          }
+        },
+        {
+          "id": "auburn",
+          "colors": {
+            "wood": "#a4502c",
+            "wood-shadow": "#763821"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "wood": "#928a80",
+            "wood-shadow": "#696161"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "wood": "#e4ddce",
+            "wood-shadow": "#a49b9d"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "wood": "#5f8a4a",
+            "wood-shadow": "#446138"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "wood": "#4a78a0",
+            "wood-shadow": "#35547a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}

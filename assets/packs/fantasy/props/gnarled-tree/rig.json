@@ -1,0 +1,280 @@
+{
+  "kind": "prop",
+  "parts": {
+    "trunk": {
+      "svg": "trunk.svg",
+      "width": 1745,
+      "height": 2388,
+      "pivot": {
+        "x": 808.0,
+        "y": 2313.8
+      }
+    },
+    "clumpBig": {
+      "svg": "clumpBig.svg",
+      "width": 2383,
+      "height": 1574,
+      "pivot": {
+        "x": 1189.5,
+        "y": 1167.8
+      }
+    },
+    "clumpWide": {
+      "svg": "clumpWide.svg",
+      "width": 2381,
+      "height": 1255,
+      "pivot": {
+        "x": 1189.3,
+        "y": 926.8
+      }
+    },
+    "clumpSmall": {
+      "svg": "clumpSmall.svg",
+      "width": 2169,
+      "height": 1486,
+      "pivot": {
+        "x": 1085.0,
+        "y": 1109.5
+      }
+    }
+  },
+  "bones": [
+    {
+      "id": "trunk",
+      "part": "trunk",
+      "scale": 0.8759,
+      "sway": {
+        "angle": 0.4
+      }
+    },
+    {
+      "id": "back",
+      "part": "clumpBig",
+      "parent": "trunk",
+      "at": {
+        "x": 905.5,
+        "y": 427.6
+      },
+      "scale": 0.9348,
+      "sway": {
+        "angle": 1.2,
+        "squash": 0.025
+      }
+    },
+    {
+      "id": "left",
+      "part": "clumpWide",
+      "parent": "trunk",
+      "at": {
+        "x": 190.1,
+        "y": 579.4
+      },
+      "scale": 0.6304,
+      "sway": {
+        "angle": 2,
+        "squash": 0.03
+      }
+    },
+    {
+      "id": "right",
+      "part": "clumpSmall",
+      "parent": "trunk",
+      "at": {
+        "x": 1588.4,
+        "y": 644.4
+      },
+      "scale": 0.5708,
+      "sway": {
+        "angle": 2.3,
+        "squash": 0.035
+      }
+    },
+    {
+      "id": "top",
+      "part": "clumpWide",
+      "parent": "trunk",
+      "at": {
+        "x": 1013.9,
+        "y": 59.0
+      },
+      "scale": 0.5674,
+      "sway": {
+        "angle": 2.6,
+        "squash": 0.035
+      }
+    }
+  ],
+  "drawOrder": ["back", "trunk", "left", "right", "top"],
+  "shadow": {
+    "rx": 500,
+    "ry": 34
+  },
+  "colorSettings": [
+    {
+      "id": "bark",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "bark": "#86603c",
+            "bark-shadow": "#5e4026"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "bark": "#694a36",
+            "bark-shadow": "#4c3429"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "bark": "#8c8680",
+            "bark-shadow": "#655e61"
+          }
+        },
+        {
+          "id": "auburn",
+          "colors": {
+            "bark": "#925034",
+            "bark-shadow": "#693828"
+          }
+        },
+        {
+          "id": "tan",
+          "colors": {
+            "bark": "#b8905c",
+            "bark-shadow": "#846546"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "bark": "#5c7490",
+            "bark-shadow": "#42516d"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "bark": "#785c80",
+            "bark-shadow": "#564061"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leaves",
+      "presets": [
+        {
+          "id": "teal",
+          "colors": {
+            "leaves": "#2c8474",
+            "leaves-shadow": "#1c5e56",
+            "leaves-dark": "#163f3f"
+          }
+        },
+        {
+          "id": "green",
+          "colors": {
+            "leaves": "#4c9438",
+            "leaves-shadow": "#326c2a",
+            "leaves-dark": "#26471e"
+          }
+        },
+        {
+          "id": "light-green",
+          "colors": {
+            "leaves": "#8cbc44",
+            "leaves-shadow": "#64902c",
+            "leaves-dark": "#465a25"
+          }
+        },
+        {
+          "id": "yellow",
+          "colors": {
+            "leaves": "#e4bc34",
+            "leaves-shadow": "#b48a20",
+            "leaves-dark": "#725a1c"
+          }
+        },
+        {
+          "id": "orange",
+          "colors": {
+            "leaves": "#e08030",
+            "leaves-shadow": "#ac5820",
+            "leaves-dark": "#703d1a"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "leaves": "#c4402c",
+            "leaves-shadow": "#922a20",
+            "leaves-dark": "#621f18"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "leaves": "#3c7cac",
+            "leaves-shadow": "#28587e",
+            "leaves-dark": "#1e3c5d"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "leaves": "#8054a4",
+            "leaves-shadow": "#5a387a",
+            "leaves-dark": "#402859"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "leaves": "#e8f0f4",
+            "leaves-shadow": "#b4c8d8",
+            "leaves-dark": "#747384"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#120c0a"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#422517"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#3a3a3f"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1c2444"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3b1d33"
+          }
+        }
+      ]
+    }
+  ]
+}
