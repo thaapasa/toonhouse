@@ -1,0 +1,41 @@
+{
+  "src": "assets/work/explorer/flat/boot.png",
+  "out": "assets/work/explorer/redraw/boot.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "boot",
+      "color": "#a05c20"
+    },
+    {
+      "name": "boot-shadow",
+      "color": "#74400f"
+    },
+    {
+      "name": "sock",
+      "color": "#4a3046"
+    },
+    {
+      "name": "boot-sole",
+      "color": "#38231a"
+    },
+    {
+      "name": "boot-welt",
+      "color": "#5a3c29"
+    },
+    {
+      "name": "metal",
+      "color": "#8d8a86"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 1.6,
+  "minLine": 1.5,
+  "minArea": 60,
+  "opttolerance": 1.2,
+  "minify": false
+}

@@ -1,0 +1,29 @@
+{
+  "src": "assets/work/explorer/flat/leg.png",
+  "out": "assets/work/explorer/redraw/leg.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "trousers",
+      "color": "#c49e67"
+    },
+    {
+      "name": "trousers-shadow",
+      "color": "#94713f"
+    },
+    {
+      "name": "belt",
+      "color": "#5b3220"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 1.6,
+  "minLine": 1.5,
+  "minArea": 60,
+  "opttolerance": 1.2,
+  "minify": false
+}

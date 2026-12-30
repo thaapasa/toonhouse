@@ -7,6 +7,7 @@ nav.append(h1);
 for (const [href, key] of [
   ['2d.html', 'link2d'],
   ['3d.html', 'link3d'],
+  ['explorer.html', 'linkExplorer'],
 ] as const) {
   const a = document.createElement('a');
   a.href = href;

@@ -73,6 +73,37 @@ body {
   text-align: right;
 }
 
+#choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 32px;
+  padding: 10px 16px 0;
+  background: #111;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choices button {
+  height: 44px;
+  padding: 0 18px;
+  font: inherit;
+  font-size: 17px;
+  border: none;
+  border-radius: 10px;
+  background: #333;
+  color: #fff;
+}
+
+.choices button[aria-pressed='true'] {
+  background: #f5b81c;
+  color: #222;
+}
+
 body.index {
   justify-content: center;
   align-items: center;

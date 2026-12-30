@@ -276,3 +276,93 @@ only the crown shows.
   are not committed; `scripts/screenshot.ts` with `SHOT_CLIP` does the same job
   for single frames.
 - `pnpm build` passes. The 3D bundle is 644 kB, almost all of it three.js.
+
+## Explorer
+
+The prompts, seeds and settings of the images are in the `.prompt.json` files in
+`art/explorer/`. The images themselves are 5 MB, so they are not in the repo.
+They are in the agents folder, in `scratch/toonhouse/explorer-2026-12-30/gen2/`.
+
+### Images
+
+All images come from `pnpm generate-image` with 8 steps. The table has the ones
+that the page uses.
+
+| Piece        | Image           | Size      | Seeds tried | Why this one                                     |
+| ------------ | --------------- | --------- | ----------- | ------------------------------------------------ |
+| Heads        | `heads-401.png` | 2048×1280 | 401 to 404  | Clean lines, and the two heads match best        |
+| Upper body   | `torso-412.png` | 1280×1600 | 411 to 413  | The largest, with clear shadows and no legs      |
+| Trousers     | `leg-411.png`   | 896×1600  | 411, 412    | The tan of the reference. 412 is olive           |
+| Sleeve, hand | `arm-411.png`   | 768×1600  | 411 to 413  | The hand has separate fingers and a crisp shadow |
+| Boot         | `boot-411.png`  | 1152×1024 | 411, 412    | Simpler, without stitches                        |
+| Open hand    | `open-411.png`  | 896×1152  | 411, 412    | The whole wrist is in the picture                |
+| Woodland     | `bg-302.png`    | 1792×896  | 301, 302    | A level path and pale trees                      |
+
+- The first version of the page used PNG pieces, with heads that were 280 px
+  tall and enlarged three times. They looked pixelated in the Face zoom.
+- Image to image from those small heads, at a strength of 0.7 and 0.85, kept
+  their blurred lines. The new heads come from a prompt that describes the same
+  woman.
+- The prompts ask for a jacket without sleeves. Seed 412 has an empty armhole,
+  which the prep script closes.
+- Three flat woodlands (seeds 421 to 423) looked like clip art next to her, so
+  the painted woodland stays as the source.
+
+### Drawings
+
+Run this from the repo root to make the SVG files again:
+
+```sh
+MISE_ENV=art mise exec -- prototypes/art/explorer/build.sh <images>
+```
+
+1. `prep.py` gives each pixel the color of one role. It finds the lines by how
+   dark they are against their surroundings, because Linocut loses the thin and
+   pale ones. It also closes the armhole and splits the hair into light and
+   shadow.
+2. `linocut redraw` makes each SVG with the config of the piece. The configs
+   started from `linocut init`. I then wrote the layers by hand, with the same
+   role names and colors in every piece.
+3. `finish.py` sets the real colors of the brows, the iris and the sock, and
+   shortens the paths.
+
+- The source pictures of the pieces are enlarged two times before each pixel
+  gets a role. Without that, the lines came out lumpy.
+- `linocut redraw` fails with `math domain error` for the upper body and the
+  open hand at a `scale` of 2. It works at 1, which all the configs use. It also
+  gives fewer points.
+- For the woodland, `prep-woodland.py` makes the sky transparent and reduces the
+  rest to 24 colors. Its first layer is a pale tree color, because the first
+  layer shows along the treetops. The page draws the sky as a gradient.
+
+### Motion
+
+- The first walk had bent knees all the time, because the hips stayed 7 units
+  below the full leg length. A nearly straight leg bends a lot from a small
+  change in height, so the hips are now 1 unit below it.
+- The hips dropped 7 units in 60 ms each time a heel landed, because their
+  height followed the leg that limited it at that moment. The height is now a
+  moving average of the lowest value nearby, so it changes smoothly and stays
+  within the reach of both legs.
+- I compared two ways to hide the change of the head drawing: a blink with a
+  small squash, and a 12 % squash with open eyes. With open eyes, the eye jumps
+  across the face and the head looks like rubber. The blink looks like a person
+  who turns her head, so the page uses it.
+
+### Speed
+
+Measured in headless Chromium without a graphics card, in a window of 1280×850
+at twice the pixel density:
+
+- With the canvas, the code of a frame takes 1.1 to 1.2 ms. A frame takes 17 ms
+  in the Upper body and Face zooms, and 19 to 21 ms in the Whole body zoom.
+- A test page wrote the same number of points into the `d` attributes of SVG
+  elements. The code took 6 ms, without the background and without bending.
+
+### Checks
+
+- A script went through every motion at 120 frames per second. No point of a
+  sole moved while it was on the ground, no sole went below the ground, and no
+  ankle was out of reach of its leg.
+- Screenshots at twice the pixel density of every zoom, the walk, the deepest
+  bow, the head turn, the wave and three color sets.

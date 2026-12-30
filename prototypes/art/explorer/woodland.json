@@ -1,0 +1,110 @@
+{
+  "src": "assets/work/explorer/flat/woodland.png",
+  "out": "assets/work/explorer/redraw/woodland.svg",
+  "layers": [
+    {
+      "name": "woodland-22",
+      "color": "#b7e1bf"
+    },
+    {
+      "name": "woodland-1",
+      "color": "#183d28"
+    },
+    {
+      "name": "woodland-2",
+      "color": "#2c5029"
+    },
+    {
+      "name": "woodland-3",
+      "color": "#49672b"
+    },
+    {
+      "name": "woodland-4",
+      "color": "#667f30"
+    },
+    {
+      "name": "woodland-5",
+      "color": "#759076"
+    },
+    {
+      "name": "woodland-6",
+      "color": "#88943e"
+    },
+    {
+      "name": "woodland-7",
+      "color": "#639c82"
+    },
+    {
+      "name": "woodland-8",
+      "color": "#a8924b"
+    },
+    {
+      "name": "woodland-9",
+      "color": "#81b38a"
+    },
+    {
+      "name": "woodland-10",
+      "color": "#c19d5a"
+    },
+    {
+      "name": "woodland-11",
+      "color": "#83b89d"
+    },
+    {
+      "name": "woodland-12",
+      "color": "#a9b94d"
+    },
+    {
+      "name": "woodland-13",
+      "color": "#d2a865"
+    },
+    {
+      "name": "woodland-14",
+      "color": "#97caa5"
+    },
+    {
+      "name": "woodland-15",
+      "color": "#dcb26d"
+    },
+    {
+      "name": "woodland-16",
+      "color": "#a5cb8b"
+    },
+    {
+      "name": "woodland-17",
+      "color": "#e4b974"
+    },
+    {
+      "name": "woodland-18",
+      "color": "#bcd471"
+    },
+    {
+      "name": "woodland-19",
+      "color": "#a7d5b7"
+    },
+    {
+      "name": "woodland-20",
+      "color": "#add8a8"
+    },
+    {
+      "name": "woodland-21",
+      "color": "#bbd78c"
+    },
+    {
+      "name": "woodland-23",
+      "color": "#bcebe7"
+    },
+    {
+      "name": "woodland-24",
+      "color": "#d3f4f0"
+    }
+  ],
+  "edge": 0,
+  "scale": 1,
+  "smooth": 2,
+  "minLine": 0,
+  "minArea": 90,
+  "openEdges": ["left", "right", "bottom"],
+  "opttolerance": 1.5,
+  "minify": false
+}

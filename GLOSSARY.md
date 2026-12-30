@@ -150,9 +150,15 @@ for something else or too vague.
   at pivot points, with a part on each bone. Not: skeleton.
 - **Rig kind**: the type of a rig: `cutout`, `bird`, `rabbit` or `prop`. A clip
   works on the rigs of one kind only.
+- **Jointed rig**: a planned rig kind, `jointed`, for people with drawn upper
+  and lower arms and legs, a bend at the waist, and a side view and a front
+  view.
 - **Bone**: one link in the tree of a rig. It turns at its pivot point.
 - **Pivot point**: the point where a bone joins its parent and turns. Not:
   joint, anchor.
+- **Grip point**: the point of a prop where a hand holds it. Planned.
+- **Character view**: the side that a character is drawn from, such as the side
+  view or the front view. Planned. Not: the view of the camera.
 - **Ground point**: the point of a character or a prop that stands on the
   ground, usually under the feet. If the size of an actor changes, its ground
   point stays in place. Not: pivot point, which belongs to a bone.

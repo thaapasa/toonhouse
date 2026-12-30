@@ -21,8 +21,8 @@ declare global {
  * the time between frames.
  */
 export function createPlayer(container: HTMLElement, opts: PlayerOptions) {
-  const { duration, fps } = opts;
-  const frameCount = Math.round(duration * fps);
+  const { fps } = opts;
+  let { duration } = opts;
 
   const back = button('⏮', tr('stepBack'));
   const play = button('▶', tr('play'));
@@ -30,7 +30,7 @@ export function createPlayer(container: HTMLElement, opts: PlayerOptions) {
   const scrub = document.createElement('input');
   scrub.type = 'range';
   scrub.min = '0';
-  scrub.max = String(frameCount);
+  scrub.max = String(Math.round(duration * fps));
   scrub.step = '1';
   scrub.setAttribute('aria-label', tr('scrub'));
   const label = document.createElement('span');
@@ -111,9 +111,21 @@ export function createPlayer(container: HTMLElement, opts: PlayerOptions) {
   requestAnimationFrame(tick);
 
   window.toon = {
-    duration,
+    get duration() {
+      return duration;
+    },
     setTime(v: number) {
       seek(v);
+    },
+  };
+
+  return {
+    /** Plays another scene of the given length from its start. */
+    restart(newDuration: number) {
+      duration = newDuration;
+      scrub.max = String(Math.round(duration * fps));
+      t = 0;
+      setPlaying(true);
     },
   };
 }

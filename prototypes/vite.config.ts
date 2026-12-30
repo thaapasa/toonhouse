@@ -13,6 +13,7 @@ export default defineConfig({
         index: resolve(import.meta.dirname, 'index.html'),
         '2d': resolve(import.meta.dirname, '2d.html'),
         '3d': resolve(import.meta.dirname, '3d.html'),
+        explorer: resolve(import.meta.dirname, 'explorer.html'),
       },
     },
   },

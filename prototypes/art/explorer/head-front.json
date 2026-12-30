@@ -1,0 +1,49 @@
+{
+  "src": "assets/work/explorer/flat/head-front.png",
+  "out": "assets/work/explorer/redraw/head-front.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "skin",
+      "color": "#f1b274"
+    },
+    {
+      "name": "skin-shadow",
+      "color": "#c98a55"
+    },
+    {
+      "name": "lips",
+      "color": "#d27f4a"
+    },
+    {
+      "name": "hair",
+      "color": "#53361e"
+    },
+    {
+      "name": "hair-shadow",
+      "color": "#38220f"
+    },
+    {
+      "name": "brow",
+      "color": "#7a1fa0"
+    },
+    {
+      "name": "eye-white",
+      "color": "#fbf4e6"
+    },
+    {
+      "name": "iris",
+      "color": "#20a040"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 1.6,
+  "minLine": 1.5,
+  "minArea": 60,
+  "opttolerance": 1.2,
+  "minify": false
+}

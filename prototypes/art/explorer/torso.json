@@ -1,0 +1,37 @@
+{
+  "src": "assets/work/explorer/flat/torso.png",
+  "out": "assets/work/explorer/redraw/torso.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "jacket",
+      "color": "#2c7ac8"
+    },
+    {
+      "name": "jacket-shadow",
+      "color": "#0a4d98"
+    },
+    {
+      "name": "shirt",
+      "color": "#f7ebc8"
+    },
+    {
+      "name": "scarf",
+      "color": "#dc342d"
+    },
+    {
+      "name": "scarf-shadow",
+      "color": "#a32622"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 1.6,
+  "minLine": 1.5,
+  "minArea": 60,
+  "opttolerance": 1.2,
+  "minify": false
+}

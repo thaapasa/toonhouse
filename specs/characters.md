@@ -51,6 +51,106 @@ with the [character studio](studio.md).
 - [x] A character's mouth moves while it talks, and its face shows an
       expression, such as happy or angry. See [Faces](faces.md).
 
+## Movement
+
+The characters can stand, walk and wave now. These requirements cover the other
+things that they need to do. The requirements for the timeline are in
+[Timeline](timeline.md).
+
+"Movement" and "Views" apply only to the new characters, which are people with a
+new kind of rig. The characters that the library has now keep the clips and the
+side view that they have. The user can use old and new characters in the same
+scene.
+
+- [ ] The characters that the library has now stay in the library, and the saved
+      cartoons that use them look and play as before.
+- [ ] The editor offers an action only for the characters that can do it, such
+      as picking up a prop. The reason: an old character has no parts or clips
+      for it.
+- [ ] A character has clips for more motions, such as bowing, dancing, sitting
+      down, crouching and picking something up.
+- [ ] A clip can play once and hold its last pose, such as when a character sits
+      down and stays seated.
+- [ ] A character moves smoothly from one clip to the next in a short moment,
+      instead of jumping to the new pose.
+- [ ] A character can bend at the waist. Long clothes, such as a dress or a
+      robe, hang down from the hips when it bows, instead of tipping up behind
+      it with the upper body.
+- [ ] A character can sit with its thighs forward, so that it has a lap. This
+      works in long clothes too.
+- [ ] A character can reach the ground with its hands when it crouches or bends
+      down.
+- [ ] A character can do something with one or both arms while the rest of its
+      body plays another clip, such as waving or carrying something while it
+      walks.
+- [ ] A character can reach for a point in the scene, such as a prop on a table,
+      whatever the size of the character is.
+- [ ] A character can hold a prop in either hand or in both hands. The prop
+      moves with the hand, and the fingers show in front of it where they
+      should.
+- [ ] A prop that can be held has one or more grip points, so that every
+      character holds it in a natural way.
+- [ ] A character has a soft shadow on the ground under its feet, so that it
+      doesn't seem to float.
+
+## Views
+
+Every character is drawn from the side now. The new characters get a front view
+too. The first step is to turn only the head to the camera, on a body that is
+drawn from the side, because it needs much less artwork than a whole front view.
+
+- [ ] A character can turn its head to the camera while its body stays in the
+      side view, such as to talk to the audience.
+- [ ] A character can face the camera with its whole body.
+- [ ] A head that faces the camera shows both eyes and the whole mouth.
+- [ ] A character has the same colors, clothes and proportions in every view, so
+      that it looks like the same character. A color preset works in every view.
+- [ ] A character blinks, talks and shows every expression in every view.
+- [ ] A character whose whole body faces the camera can at least stand, wave and
+      bow.
+
+## Not required
+
+- The new motions, the smooth changes between clips and the front view for the
+  people that the library has now.
+- A three-quarter view and a back view of a character. The side and the front
+  are enough, and each view needs its own artwork.
+- Every motion on the animals. The birds and the rabbits have rig kinds of their
+  own, so each motion needs a clip for each kind. They get the motions that are
+  easy to make for them.
+
+## Technical notes
+
+These notes come from drawing a bow, a crouch, a sit and a dance with the
+renderer and four of the current characters.
+
+- The new characters get a rig kind of their own, `jointed`, with its own clips
+  and its own drawing code. The `cutout` rig and its clips stay as they are, and
+  so do its characters.
+- Every part of the new characters is an SVG, so that its colors are easy to
+  change. The parts are made with `linocut init` and `linocut redraw`, not with
+  `linocut trace`, because a redraw gives each color a named role. The same role
+  has the same name in every part and view.
+- The rubber-hose limbs of the cutouts don't fit the style of the new
+  characters, whose clothes have folds and pockets. The new characters have
+  drawn upper and lower arms and legs, which bend at the elbow and the knee. The
+  clips can still place the hands and the feet.
+- The torso and the clothes on the hips are one part now, so long clothes tip up
+  like a board in a bow. The new artwork needs an upper body and hips as
+  separate parts, with a skirt or the lower part of a robe on the hips.
+- A pose places the hands relative to the shoulders. To reach a prop or the
+  ground, a clip needs to give a target point for the hand.
+- The staff of the wizard is a special case in the cutout rig. It can become an
+  ordinary held prop.
+- The renderer draws each actor apart from the others. A held prop needs the
+  place of the hand of another actor, and a place in the draw order of that
+  character.
+- The cutout rig assumes a side view: one eye, and a near and a far side. Each
+  view needs its own parts, pivot points, face data and draw order.
+- The motion doesn't carry over between the views. A step forward goes sideways
+  in the side view and toward the camera in the front view, so a clip needs its
+  own version for each view.
+
 ## Open questions
 
 - Can an asset draw part of itself with a script, with the colors from the color

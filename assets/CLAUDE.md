@@ -120,8 +120,39 @@ These rules come from testing with Qwen Image 2.1 Turbo.
 
 A background is a stack of layers in `packs/<pack>/backgrounds/<name>/`, one SVG
 for each depth, all with the same 2048×1152 frame. The `LOG.md` of each
-background lists its layers, their depths and how they were made. These rules
-come from making the meadow, the farm and the village.
+background lists its layers, their depths and how they were made. The rules
+under "Layers" come from making the meadow, the farm and the village.
+
+### Shape of the ground
+
+The meadow, the farm and the village have a ground that fills the bottom of the
+frame with almost one color and ends in a straight horizontal line. Don't use
+them as a model for new backgrounds. Follow these rules instead:
+
+- Make the area where the actors can walk deep. It starts at the bottom of the
+  frame and can reach past the middle, not only a narrow strip at the bottom.
+- Draw the scene from the eye level of a standing adult, or only slightly above.
+  House walls and doors are seen from the front, and roofs aren't seen from
+  above. The characters are drawn from the side, so they look wrong on a ground
+  that is seen from high up.
+- Don't end the ground in a straight line across the frame. Let it rise and dip,
+  and let houses, rocks, roots, bushes or water break its edge.
+- Let roads, paths and streams curve, branch and change width. A road can wind
+  from the front of the scene to the back.
+- Vary the surface with different materials, such as grass, dirt, cobbles, steps
+  and puddles, and with ledges or slopes at different heights.
+- Leave most of the ground open, both near the camera and far from it, so that
+  characters can move and the user can add props. Put the few large things far
+  back or at the left and right edges.
+- Keep the drawing simple: large calm shapes and few small details. The user
+  places separate drawings on top of the background, and they stand out from it
+  if it has much more detail than they have.
+- Keep a dark scene, such as a forest at night, light enough that the actors
+  show everywhere on the ground. Use clear blues and teals instead of black.
+- Give a deep ground a `perspective`, so that the actors get smaller as they
+  walk up it.
+
+### Layers
 
 - Generate each layer as a wide strip, such as 2048×768, with the transparent
   background sentence. Ask for a "wide panoramic background layer for a

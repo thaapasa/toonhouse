@@ -1,0 +1,25 @@
+{
+  "src": "assets/work/explorer/flat/hand-open.png",
+  "out": "assets/work/explorer/redraw/hand-open.svg",
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#120c0a"
+    },
+    {
+      "name": "skin",
+      "color": "#f1b274"
+    },
+    {
+      "name": "skin-shadow",
+      "color": "#c98a55"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 1.6,
+  "minLine": 1.5,
+  "minArea": 60,
+  "opttolerance": 1.2,
+  "minify": false
+}

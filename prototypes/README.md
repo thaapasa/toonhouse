@@ -1,10 +1,13 @@
 # Motion prototypes
 
-Two throwaway prototypes that play the same 8-second scene: a character walks
-along a curved path through a park, stops and waves. One is 2D, made from
-generated and traced cutout pieces. The other is 3D, made from a ready-made
-rigged character. [PLAN.md](PLAN.md) has the goal, and [LOG.md](LOG.md) has
-every step that made the assets.
+Throwaway prototypes of moving characters. Two of them play the same 8-second
+scene: a character walks along a curved path through a park, stops and waves.
+One is 2D, made from generated and traced cutout pieces. The other is 3D, made
+from a ready-made rigged character. [PLAN.md](PLAN.md) has their goal.
+
+The third one, the explorer, tests a new kind of 2D person with drawn limbs that
+bend and a head that turns to the camera. [LOG.md](LOG.md) has every step that
+made the assets.
 
 ## Running them
 
@@ -22,7 +25,7 @@ run `airlock network forward 10790` on the Mac.
 - The controls are play and pause, one frame back and forward, and a scrub bar.
   The arrow keys step and the space bar plays and pauses.
 - `?t=6.2` in the URL opens a page paused at 6.2 s.
-- `pnpm build` builds both pages into `dist/`.
+- `pnpm build` builds the pages into `dist/`.
 
 ### Shared code
 
@@ -31,12 +34,12 @@ run `airlock network forward 10790` on the Mac.
   all show the same frames.
 - `src/common/path.ts` has the path, a cubic Bézier on the ground, and the
   timing: an even walk with a ramp up and down, a stop at 5.2 s and a wave from
-  5.6 s to 7.4 s. Both pages use it.
+  5.6 s to 7.4 s. The 2D and the 3D page use it.
 - `scripts/screenshot.ts` takes screenshots with headless Chromium at given
   times, for checking the work without a browser:
   `node scripts/screenshot.ts 2d ../assets/work/shots/2d 0 2.5 6`.
 
-## Comparison
+## Comparison of the 2D and the 3D page
 
 Both reach the same point: a character walks without sliding, stops cleanly and
 waves, and every frame depends only on `t`.
@@ -218,3 +221,76 @@ turns towards the camera and waves.
   post-processing pass on depth and normals.
 - The JavaScript bundle is 640 kB because of three.js. That is fine for a
   prototype, but the app would want to load the 3D renderer only when needed.
+
+## Explorer: drawn limbs that bend
+
+The explorer page shows a woman in the look of a hand-drawn adventure series.
+She stands, walks, bows, turns her head to the camera and waves. The buttons
+pick a motion and a zoom. "Play all" plays every motion in a row.
+
+- `explorer.html?motion=bow&zoom=upper&t=1.9` opens the page paused in a motion.
+  The motions are `all`, `stand`, `walk`, `bow`, `look` and `wave`. The zooms
+  are `whole`, `upper`, `face` and `legs`.
+- `outfit=green&hair=blond` picks the colors. The outfits are `blue`, `green`,
+  `red` and `purple`. The hair colors are `brown`, `black`, `blond` and `red`.
+
+### How it works
+
+- The pieces are SVG files in `public/explorer/`: the upper body, one leg of the
+  trousers, one sleeve, two hands, a boot, and a side and a front head. The far
+  arm and leg use the same pieces in a darker color.
+- The page draws the paths on a 2D canvas, so they are sharp at every zoom. A
+  function moves the points of each path. A sleeve or a trouser leg is one
+  drawing that bends at the elbow or the knee, so there is no seam to hide.
+  `Bend` in `src/explorer/math.ts` has the math, and `src/explorer/paths.ts`
+  moves the points.
+- Each path has the class of its color role, such as `c-jacket`. The same role
+  has the same name in every piece. `src/explorer/colors.ts` has the color sets.
+  A role that ends in `-shadow` gets its color from the base color, unless the
+  set gives one.
+- The top of the trousers follows the hips, and the hem of the jacket follows
+  them partly. In a bow, the hips tilt and the upper body bends at the waist.
+- `src/explorer/walk.ts` plans where each foot lands before the walk starts. A
+  foot on the ground rolls on its heel or on the ball of the foot, and that
+  point stays in place. The start and the stop use the same plan.
+- To turn the head, the face slides over the side head towards the camera, the
+  drawings change behind closed eyes, and the face of the front head slides into
+  place.
+- The eyelids, the blush and the inside of the scarf are small SVG files that
+  are written by hand.
+- `poseAt` in `src/explorer/motion.ts` builds every pose from `t` and the times
+  of the motions, so the motions blend into each other.
+
+### Canvas or SVG elements
+
+The page uses a canvas, because it is faster. In headless Chromium at twice the
+pixel density, the code of one frame took 1.2 ms with the canvas. Writing the
+same paths into SVG elements took 6 ms, before any bending. LOG.md has the
+details.
+
+### Making the drawings
+
+`linocut init` and `linocut redraw` make every drawing except the small ones
+that are written by hand. The configs, the prompts and the scripts are in
+`art/explorer/`, and LOG.md has the steps.
+
+### What looks wrong
+
+1. The front head sits on a body that is drawn from the side. The shoulders and
+   the scarf don't turn with it.
+2. The change between the head drawings takes one frame. The closed eyes hide it
+   at normal speed, but you can see it when you step through the frames.
+3. The sleeve bends in a round curve at the elbow, most of all in the wave. It
+   has no folds that appear when the arm bends.
+4. The shadow side of a piece is part of the drawing, so it turns with the arm
+   instead of staying away from the light.
+5. The relaxed hand changes to the open hand in one frame when the arm goes up.
+6. The pocket and the folds of the far leg are the same as on the near leg.
+7. The face has one expression, and the mouth doesn't move.
+8. The jacket and the scarf don't swing. Only the hair does.
+9. The woodland repeats as a mirror image, so some trees and ferns come in
+   pairs.
+10. The hair has no light streaks, and the small lock in front of the ear is a
+    tangle of lines in the Face zoom.
+11. The woodland lost its grass blades and flowers, and the ferns are plain
+    brownish shapes.
