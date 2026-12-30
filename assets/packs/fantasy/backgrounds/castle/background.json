@@ -1,0 +1,56 @@
+{
+  "width": 2048,
+  "height": 1152,
+  "sky": {
+    "kind": "preset",
+    "id": "blue"
+  },
+  "sun": {
+    "from": {
+      "x": 200,
+      "y": 640
+    },
+    "top": {
+      "x": 620,
+      "y": 110
+    },
+    "to": {
+      "x": 1850,
+      "y": 640
+    }
+  },
+  "layers": [
+    {
+      "id": "far",
+      "svg": "far.svg",
+      "depth": 0.15
+    },
+    {
+      "id": "middle",
+      "svg": "middle.svg",
+      "depth": 0.75
+    },
+    {
+      "id": "ground",
+      "svg": "ground.svg",
+      "depth": 1
+    },
+    {
+      "id": "front",
+      "svg": "front.svg",
+      "depth": 1
+    }
+  ],
+  "ground": {
+    "layer": "ground",
+    "start": {
+      "x": 1024,
+      "y": 940
+    },
+    "actorScale": 0.466,
+    "perspective": {
+      "horizon": 501,
+      "y": 940
+    }
+  }
+}

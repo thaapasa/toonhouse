@@ -1,0 +1,17 @@
+{
+  "model": "qwen_image_2.1_turbo_q8p.ckpt",
+  "sampler": "DDIM Trailing",
+  "guidance_scale": 1,
+  "shift": 6.5,
+  "resolution_dependent_shift": false,
+  "batch_size": 1,
+  "batch_count": 1,
+  "steps": 8,
+  "seed": 7,
+  "prompt": "Remove the row of dark tree trunks and the dark tree crowns in front, the green glade, the path, the pool, the stone and the mushrooms. Only the pale blue misty forest far away remains: soft blue silhouettes of slim trees with pale mist between them across the whole width, their crowns closing the top of the image, and plain blue misty ground from the trunks down to the bottom edge.",
+  "negative_prompt": "people, animals, text, border, fine texture, photo",
+  "width": 1536,
+  "height": 896,
+  "strength": 1.0,
+  "init": "gen/forest-clear.png"
+}

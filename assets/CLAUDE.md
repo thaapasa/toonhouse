@@ -185,6 +185,45 @@ them as a model for new backgrounds. Follow these rules instead:
 - For an indoor background, set `indoor` and leave the windows as holes in the
   layers. The sky and the weather show through them.
 
+### Cutting a flat picture
+
+A background can also start as one flat picture with everything in it, which
+shows early whether the scene works. The backgrounds of the fantasy pack are cut
+from such pictures. `packs/fantasy/backgrounds/tools/` has the scripts, and the
+`cut.py` of each background is an example.
+
+- The image model can edit a picture. `edit-image.py` sends the picture with a
+  prompt such as "Remove the two big trees. Keep everything else exactly the
+  same.", and the rest comes back almost unchanged. Use it to get what is behind
+  a thing, to take things out of a far layer, or to change one thing, such as a
+  tower into a ruin.
+- Start each edit from the original picture when you can. An edit of an edit
+  gets grainy.
+- An edit comes back slightly stretched. `align` in `layers.py` moves it onto
+  the original. Take only the changed region from the edit, with `patch`.
+- To get a mask, compare the picture with the edit that lacks the thing, or pick
+  the sky by its color. Asking for one thing on a transparent background worked
+  for two trees but gave an empty image for a wall.
+- Cut between the ground and the layer behind it along a crest, where the ground
+  goes out of sight. If a road crosses the cut, keep the road in both layers, so
+  that it seems to go behind the crest when the camera pans.
+- Keep a thing that touches the ground, such as a house with a path to its door,
+  on the ground layer. On another layer it slides against the actors.
+- Fill every layer down to the bottom of the frame, and fill what is hidden
+  behind the nearer layers.
+- Give the front layer the depth 1. It covers all actors, also those that stand
+  nearer to the camera, so put only things in it that reach the bottom edge of
+  the frame.
+- `trace` in `layers.py` picks the colors itself, traces at twice the size and
+  cuts out the holes. `linocut trace` with a palette fills an enclosed hole,
+  such as a window, with a color.
+- To find gaps, set the sky to magenta and look at the background with the
+  camera in each corner, at a zoom of 2 and 4.
+
+To set the `perspective`, measure a door near the camera and one far from it,
+and pick the horizon and the size so that a person is a little shorter than
+both. An adult is about 800 pixels tall in a rig.
+
 ## Props
 
 A prop that rustles, such as a tree or a bush, is in

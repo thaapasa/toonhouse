@@ -1,0 +1,14 @@
+{
+  "model": "qwen_image_2.1_turbo_q8p.ckpt",
+  "sampler": "DDIM Trailing",
+  "guidance_scale": 1,
+  "shift": 6.5,
+  "resolution_dependent_shift": false,
+  "batch_size": 1,
+  "prompt": "Empty interior of a simple medieval village inn, seen by someone standing in the room. The back wall is plastered in warm cream between dark timber beams, with two small leaded windows and one closed plank door, and at the right stands a big stone fireplace with a small warm fire. Dark timber ceiling beams at the top. The wooden floor of wide warm brown planks is deep and open, fills the lower half of the image, and is completely bare. The left wall is seen at an angle at the left edge. No tables, no chairs, no barrels, no furniture, no objects. Camera at the eye level of a standing adult, looking straight ahead. Very spacious and uncluttered. Background for a 2D animated fantasy adventure series, clean and simple cel style: large, calm, flat color shapes with one crisp shadow tone, smooth dark outlines of medium thickness on the near things, and only a few small details. No fine texture, no wood grain, no small bricks. Clear, clean, vibrant colors, not muddy, not grayish and not neon. Bright daylight. Empty scene, no figures, no humans, no animals, no text, no border.",
+  "negative_prompt": "furniture, tables, chairs, barrels, high angle, view from above, cluttered, fine texture, wood grain, intricate detail, muddy colors, people, 3D render, photo, text, border",
+  "width": 1536,
+  "height": 896,
+  "steps": 8,
+  "seed": 301
+}
