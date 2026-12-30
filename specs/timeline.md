@@ -80,6 +80,19 @@ talking and the expressions of the actors are in [Faces](faces.md).
       timeline is open.
 - [x] The names of the rows and the ruler stay in sight when the timeline
       scrolls.
+- [x] The lanes of an actor, such as the face lane and the bubble lane, show
+      right below the row of the actor. Each has a name, which is indented a bit
+      from the name of the actor.
+- [x] User can collapse an actor with a chevron before its name, which hides its
+      lanes, and open it again the same way. The row of the actor stays in sight
+      with its actions. An actor without lanes has no chevron.
+- [x] User can collapse all actors or open them all with one button, for example
+      to then open only the actors to work on.
+- [x] If the user selects or adds something in a lane of a collapsed actor, such
+      as a bubble on the stage, the actor opens.
+- [x] The collapsed actors stay collapsed while the cartoon is open in the
+      editor, also when the user goes to another scene and back. The cartoon
+      doesn't save them, and collapsing isn't a step of undo.
 - [x] The timeline goes on past the end of the scene, and shows where the scene
       ends. User can move to a point after the end and start an action there.
 - [x] The playhead has a knob on the ruler that the user can drag.

@@ -116,7 +116,7 @@ for something else or too vague.
 - **Free bubble**: a speech bubble that stays at its place in the scene and
   belongs to no actor.
 - **Tail**: the point of a speech bubble that shows who says it.
-- **Bubble lane**: the part of the row of an actor on the timeline that shows
+- **Bubble lane**: the lane below the row of an actor on the timeline that shows
   its speech bubbles.
 - **Talk span**: a time on the timeline when an actor talks, from a start to an
   end. An attached bubble makes its actor talk too, without a talk span. Not:
@@ -124,8 +124,8 @@ for something else or too vague.
 - **Expression**: how the face of an actor looks, such as happy or angry, with a
   strength. It lasts from a point in time until the next expression of the
   actor. Not: emotion, mood.
-- **Face lane**: the part of the row of an actor on the timeline that shows its
-  talk spans and expressions.
+- **Face lane**: the lane below the row of an actor on the timeline that shows
+  its talk spans and expressions.
 - **Sound**: a sound effect at a point on the timeline of a scene. A shot plays
   the sounds of its scene.
 - **Music**: sound that belongs to the cartoon and plays across several shots.

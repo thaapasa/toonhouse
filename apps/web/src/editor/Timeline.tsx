@@ -2,35 +2,33 @@
 // for the weather and one for each actor, with the actions as blocks from
 // their start until the next action. An actor with talk spans or expressions
 // has a face lane under its row, and an actor with speech bubbles a bubble
-// lane under that. The free bubbles have a row of their own at the end. Tap or drag the ruler to move the playhead, and tap a row to move it
-// there. Tap an action to select it, and drag it to move it. The time marks on
-// each row move the playhead and change where actions start and the scene
-// ends.
+// lane under that. A chevron on the row of the actor collapses the actor, which
+// hides its lanes, and a button beside the ruler collapses all actors. The free
+// bubbles have a row of their own at the end.
+//
+// Tap or drag the ruler to move the playhead, and tap a row to move it there.
+// Tap an action to select it, and drag it to move it. The time marks on each
+// row move the playhead and change where actions start and the scene ends.
 //
 // The wheel scrolls the rows, and Shift + wheel or a sideways swipe scrolls in
 // time. `useTimelineZoom` has the zoom. The timeline goes on a bit past the end
 // of the scene, so that the end shows and the user can start new actions
 // after it.
-import type { Background, Bubble, CastMember } from '@toonhouse/model';
+import type { Background, CastMember } from '@toonhouse/model';
 import {
   type CastScene,
   clamp,
   sortedActions,
   walkTime,
 } from '@toonhouse/renderer';
-import {
-  type PointerEvent,
-  type ReactNode,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type PointerEvent, useEffect, useRef, useState } from 'react';
 
 import { IconButton } from '../components/IconButton.tsx';
 import {
   BubbleIcon,
   CameraIcon,
   ChevronDownIcon,
+  ChevronRightIcon,
   CloudIcon,
   DeleteIcon,
   ExpressionIcon,
@@ -52,6 +50,7 @@ import { BUBBLE_LINE, BubbleLane, bubbleLines } from './BubbleLane.tsx';
 import type { CameraDrag } from './cameraEdit.ts';
 import { CameraLane } from './CameraLane.tsx';
 import { ChangeLane } from './ChangeLane.tsx';
+import { hasLanes } from './collapse.ts';
 import type { FaceSelection } from './faceEdit.ts';
 import { FACE_LINE, FaceLane, faceLines } from './FaceLane.tsx';
 import type { EditRun } from './history.ts';
@@ -71,7 +70,7 @@ import { useSize } from './useSize.ts';
 import { useTimelineZoom } from './useTimelineZoom.ts';
 
 /** The width of the names of the rows, in CSS pixels. */
-const LABEL_WIDTH = 132;
+const LABEL_WIDTH = 160;
 /**
  * The room before time 0, in CSS pixels, so that the knob of the playhead and
  * the time marks at the start show whole. The lanes have it as a margin.
@@ -132,6 +131,10 @@ interface Props {
     run: EditRun,
   ): void;
   onExpressionDrag(actorId: string, id: string, t: number, run: EditRun): void;
+  /** The actors whose lanes are hidden, also those of the other scenes. */
+  collapsed: ReadonlySet<string>;
+  /** Collapses the actors, or opens them if `on` is false. */
+  onCollapse(actorIds: readonly string[], on: boolean): void;
   /** Takes away the step of a drag that a pinch cancelled. */
   onRevert(run: EditRun): void;
   cameraSelected: boolean;
@@ -236,7 +239,7 @@ export function Timeline(props: Props) {
     onCancel: (from) => props.onSeek(from),
   });
 
-  const rows: (TimelineRow & { actorId: string; label: ReactNode })[] = [];
+  const rows: (TimelineRow & { actorId: string; name: string })[] = [];
   const actorNames = names.actors(scene, props.cast);
   for (const actor of scene.actors) {
     const kind = kindOf(actor.asset);
@@ -244,7 +247,7 @@ export function Timeline(props: Props) {
     rows.push({
       actorId: actor.id,
       kind,
-      label: <span>{actorNames.get(actor.id)}</span>,
+      name: actorNames.get(actor.id) ?? '',
       actions: actor.actions,
       walkTimes: new Map(
         actor.actions.flatMap((a) => {
@@ -272,6 +275,13 @@ export function Timeline(props: Props) {
         ? b.actorId === undefined || !actorIds.has(b.actorId)
         : b.actorId === actorId,
     );
+  const withLanes = rows
+    .map((r) => r.actorId)
+    .filter((id) => hasLanes(scene, id));
+  // With only some actors collapsed, the button collapses the rest, so that
+  // the user can then open the ones to work on.
+  const allCollapsed = withLanes.every((id) => props.collapsed.has(id));
+
   /** The face lane of an actor, if it has talk spans or expressions. */
   const faceTrack = (actor: CastScene['actors'][number]) => {
     const talks = actor.talks ?? [];
@@ -280,8 +290,9 @@ export function Timeline(props: Props) {
     if (lines === 0) return null;
     return (
       <div key={`face-${actor.id}`} className="track bubble-track">
-        <div className="track-label">
+        <div className="track-label lane-label">
           <ExpressionIcon kind="happy" size={16} />
+          <span>{tr('face.title')}</span>
         </div>
         <div
           className="lane bubble-lane"
@@ -314,17 +325,17 @@ export function Timeline(props: Props) {
     );
   };
 
-  /** The lane of the bubbles of an actor, or of the free bubbles. */
-  const bubbleTrack = (
-    list: readonly Bubble[],
-    key: string,
-    label: ReactNode,
-  ) => {
+  /** The bubble lane of an actor, or the row of the free bubbles with null. */
+  const bubbleTrack = (actorId: string | null) => {
+    const list = bubblesOf(actorId);
     if (list.length === 0) return null;
     const count = Math.max(...bubbleLines(list).values()) + 1;
     return (
-      <div key={key} className="track bubble-track">
-        <div className="track-label">{label}</div>
+      <div key={`bubbles-${actorId}`} className="track bubble-track">
+        <div className={actorId ? 'track-label lane-label' : 'track-label'}>
+          <BubbleIcon size={16} />
+          <span>{tr(actorId ? 'bubble.lane' : 'bubble.freeRow')}</span>
+        </div>
         <div
           className="lane bubble-lane"
           style={{ width, height: count * BUBBLE_LINE }}
@@ -465,7 +476,20 @@ export function Timeline(props: Props) {
           style={{ width: LANE_START + width + 16 }}
         >
           <div className="track ruler-track">
-            <div className="track-label" />
+            <div className="track-label with-buttons">
+              {withLanes.length > 0 && (
+                <button
+                  type="button"
+                  className="collapse-all"
+                  onClick={() => props.onCollapse(withLanes, !allCollapsed)}
+                >
+                  {allCollapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
+                  <span>
+                    {tr(allCollapsed ? 'editor.openAll' : 'editor.collapseAll')}
+                  </span>
+                </button>
+              )}
+            </div>
             <div className="ruler" style={{ width }} {...ruler.handlers(t)}>
               {rulerTicks(length, pps).map((tick) => (
                 <span
@@ -566,21 +590,41 @@ export function Timeline(props: Props) {
             const rowSelected =
               props.selection !== null &&
               props.selection.actorId === row.actorId;
+            const collapsed = props.collapsed.has(row.actorId);
+            const collapseLabel = tr(
+              collapsed ? 'editor.openActor' : 'editor.collapseActor',
+              { name: row.name },
+            );
             return [
               <div
                 key={row.actorId}
                 className="track"
                 aria-selected={rowSelected}
               >
-                <button
-                  type="button"
-                  className="track-label"
-                  onClick={() =>
-                    props.onSelect({ actorId: row.actorId, actionId: null })
-                  }
-                >
-                  {row.label}
-                </button>
+                <div className="track-label with-buttons">
+                  {withLanes.includes(row.actorId) && (
+                    <button
+                      type="button"
+                      className="collapse-button"
+                      aria-label={collapseLabel}
+                      title={collapseLabel}
+                      onClick={() =>
+                        props.onCollapse([row.actorId], !collapsed)
+                      }
+                    >
+                      {collapsed ? <ChevronRightIcon /> : <ChevronDownIcon />}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="actor-name"
+                    onClick={() =>
+                      props.onSelect({ actorId: row.actorId, actionId: null })
+                    }
+                  >
+                    <span>{row.name}</span>
+                  </button>
+                </div>
                 <div
                   className="lane"
                   style={{ width }}
@@ -625,22 +669,12 @@ export function Timeline(props: Props) {
                   />
                 </div>
               </div>,
-              faceTrack(scene.actors.find((a) => a.id === row.actorId)!),
-              bubbleTrack(
-                bubblesOf(row.actorId),
-                `bubbles-${row.actorId}`,
-                <BubbleIcon size={16} />,
-              ),
+              !collapsed &&
+                faceTrack(scene.actors.find((a) => a.id === row.actorId)!),
+              !collapsed && bubbleTrack(row.actorId),
             ];
           })}
-          {bubbleTrack(
-            bubblesOf(null),
-            'bubbles-free',
-            <>
-              <BubbleIcon size={16} />
-              <span>{tr('bubble.freeRow')}</span>
-            </>,
-          )}
+          {bubbleTrack(null)}
           <div className="track tracks-fill" aria-hidden>
             <div className="track-label" />
           </div>

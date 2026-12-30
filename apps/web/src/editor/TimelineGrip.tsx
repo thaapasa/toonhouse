@@ -7,7 +7,7 @@ import { type PointerEvent, useRef } from 'react';
 import { useI18n } from '../i18n/index.tsx';
 
 /** The timeline keeps its header, the ruler and one row in sight. */
-export const MIN_TIMELINE_HEIGHT = 112;
+export const MIN_TIMELINE_HEIGHT = 118;
 /**
  * The stage keeps a margin of 16 pixels around it, so with less than 32 pixels
  * of height it can't render at all. This leaves it a strip that still shows.

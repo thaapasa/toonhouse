@@ -95,6 +95,7 @@ import {
   overrideScale,
   removeCastMember,
 } from './castEdit.ts';
+import { withCollapsed } from './collapse.ts';
 import { EditorStage, type WalkEdit } from './EditorStage.tsx';
 import {
   dragTalk,
@@ -242,6 +243,10 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
   const [faceSel, setFaceSel] = useState<FaceSelection | null>(null);
   // The actor whose expression the user picks in the expression bar.
   const [picking, setPicking] = useState<string | null>(null);
+  // The actors whose lanes are hidden on the timeline, in all scenes.
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const collapse = (actorIds: readonly string[], on: boolean) =>
+    setCollapsed((c) => withCollapsed(c, actorIds, on));
   const [textFocus, setTextFocus] = useState(0);
   const [removing, setRemoving] = useState(false);
   // The cast member whose dialog is open, or the actor to make one from.
@@ -374,9 +379,18 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     setSkyRow(null);
     setFaceSel(null);
   };
-  const selectBubble = (id: string) => {
+  /**
+   * Selects a bubble. This and `selectFace` also open the actor, so that the
+   * selected thing shows on the timeline.
+   */
+  const selectBubble = ({ id, actorId }: Bubble) => {
     select(null);
     setBubbleId(id);
+    if (actorId) collapse([actorId], false);
+  };
+  const selectBubbleById = (id: string) => {
+    const bubble = scene.bubbles?.find((b) => b.id === id);
+    if (bubble) selectBubble(bubble);
   };
   const selectCamera = () => {
     select(null);
@@ -391,11 +405,12 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
   const selectFace = (sel: FaceSelection) => {
     select(null);
     setFaceSel(sel);
+    collapse([sel.actorId], false);
     setBubbleTool(false);
   };
   /** Selects a bubble and puts the focus in its text field. */
-  const editBubbleText = (id: string) => {
-    selectBubble(id);
+  const editBubbleText = (bubble: Bubble) => {
+    selectBubble(bubble);
     setPaneOpen(true);
     setTextFocus((n) => n + 1);
   };
@@ -701,12 +716,12 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       />
     );
   } else if (bg && selectedBubble) {
-    const id = selectedBubble.id;
+    const bubble = selectedBubble;
     toolbar = (
       <BubbleBar
-        onEditText={() => editBubbleText(id)}
+        onEditText={() => editBubbleText(bubble)}
         onRemove={() => {
-          editScene((s) => removeBubble(s, id));
+          editScene((s) => removeBubble(s, bubble.id));
           setBubbleId(null);
         }}
       />
@@ -829,9 +844,14 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       skyRow={skyRow}
       face={face}
       t={t}
-      onEditBubble={(fn, run) =>
-        selectedBubble && editBubble(selectedBubble.id, fn, run)
-      }
+      onEditBubble={(fn, run) => {
+        if (!selectedBubble) return;
+        editBubble(selectedBubble.id, fn, run);
+        // The user can attach the bubble to a collapsed actor.
+        const { actorId } = fn(selectedBubble);
+        if (actorId && actorId !== selectedBubble.actorId)
+          collapse([actorId], false);
+      }}
       duration={duration}
       fps={FPS}
       onEdit={(fn, run) => editScene(fn, run)}
@@ -970,8 +990,11 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
               onSelect={(actorId) =>
                 select(actorId ? { actorId, actionId: null } : null)
               }
-              onSelectBubble={selectBubble}
-              onEditBubbleText={editBubbleText}
+              onSelectBubble={selectBubbleById}
+              onEditBubbleText={(id) => {
+                const bubble = scene.bubbles?.find((b) => b.id === id);
+                if (bubble) editBubbleText(bubble);
+              }}
               onAddBubble={(place) => {
                 const bubble: Bubble = newBubble(
                   newId(),
@@ -981,7 +1004,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
                 );
                 editScene((s) => addBubble(s, bubble));
                 setBubbleTool(false);
-                editBubbleText(bubble.id);
+                editBubbleText(bubble);
               }}
               onMoveBubble={(id, at, run) =>
                 editBubble(id, (b) => ({ ...b, at }), run)
@@ -1111,7 +1134,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
         }}
         onLength={(v, run) => editScene((s) => setLength(s, v), run)}
         selectedBubble={selectedBubble?.id ?? null}
-        onSelectBubble={selectBubble}
+        onSelectBubble={selectBubbleById}
         onMoveBubble={(id, at, run) => {
           editBubble(id, (b) => ({ ...b, t: savedTime(at) }), run);
           playback.seek(at);
@@ -1119,6 +1142,8 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
         onBubbleLength={(id, v, run) =>
           editBubble(id, (b) => ({ ...b, length: savedTime(v) }), run)
         }
+        collapsed={collapsed}
+        onCollapse={collapse}
         onRevert={doc.revert}
         face={face}
         onSelectFace={(sel, at) => {
