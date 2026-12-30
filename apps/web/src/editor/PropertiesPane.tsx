@@ -23,6 +23,7 @@ import {
   type CastScene,
   clipsFor,
   clipStartOf,
+  type Hold,
   isMoving,
   sortedActions,
   walkTime,
@@ -38,6 +39,8 @@ import {
 } from '../components/icons.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import { type BackgroundAsset, kindOf, rigAsset } from '../library/index.ts';
+import type { ArmSelection } from './armEdit.ts';
+import { ArmSection } from './ArmSection.tsx';
 import { BubbleSection } from './BubbleSection.tsx';
 import { CameraSection } from './CameraSection.tsx';
 import {
@@ -102,6 +105,11 @@ interface Props {
   skyRow: SkyRow | null;
   /** The selected talk span or expression, which the pane shows instead of the selection. */
   face: FaceSelection | null;
+  /** The selected arm action, which the pane shows instead of the selection. */
+  arm: ArmSelection | null;
+  holds: readonly Hold[];
+  /** Where the prop of a hold stands after it, or null if it has no end. */
+  placeAfter(hold: Hold): Pt | null;
   onEdit(fn: (scene: Scene) => Scene, run?: EditRun): void;
   onSeek(t: number): void;
   /** `run` changed the clip of the selected action, so it may now be a walk without points. */
@@ -180,6 +188,10 @@ export function PropertiesPane(props: Props) {
         onEdit={props.onEdit}
         onSeek={props.onSeek}
       />
+    );
+  else if (props.arm)
+    content = (
+      <ArmSection key={props.arm.id} {...props} selection={props.arm} />
     );
   else if (!selection) content = <SceneSection key={scene.id} {...props} />;
   else

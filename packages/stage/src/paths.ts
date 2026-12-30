@@ -229,49 +229,131 @@ export interface Grid {
 /** The unit of the path data from `bentPath`, in the units of the grid. */
 export const BENT_UNIT = 0.1;
 
-/**
- * The path data with each point moved by the grid, in whole numbers of
- * `BENT_UNIT`. A point past the edge of the part follows the nearest cell. This runs for every bent path on every frame, and whole numbers
- * are much faster to write and to read than decimals.
- */
-export function bentPath({ parts, points }: Curves, g: Grid): string {
-  const { columns, rows, corners } = g;
-  const kx = columns / g.width;
-  const ky = rows / g.height;
-  const wide = 2 * (columns + 1);
-  let out = '';
-  let i = 0;
-  const next = () => {
-    const u = points[i++]! * kx;
-    const v = points[i++]! * ky;
+/** Where the points of some curves are in a grid, which stays the same. */
+interface Weights {
+  columns: number;
+  rows: number;
+  /** For each point, the index of the corner before it in `Grid.corners`. */
+  cells: Uint32Array;
+  /** For each point, how much each of the four corners around it counts. */
+  parts: Float64Array;
+}
+
+const weightsOf = new WeakMap<Curves, Weights>();
+
+function gridWeights(curves: Curves, g: Grid): Weights {
+  const old = weightsOf.get(curves);
+  const { columns, rows } = g;
+  if (old?.columns === columns && old.rows === rows) return old;
+  const { points } = curves;
+  const count = points.length / 2;
+  const cells = new Uint32Array(count);
+  const parts = new Float64Array(4 * count);
+  for (let i = 0; i < count; i++) {
+    const u = (points[2 * i]! * columns) / g.width;
+    const v = (points[2 * i + 1]! * rows) / g.height;
     const c = Math.min(Math.max(Math.floor(u), 0), columns - 1);
     const r = Math.min(Math.max(Math.floor(v), 0), rows - 1);
     const s = u - c;
     const t = v - r;
-    const k = r * wide + 2 * c;
+    cells[i] = 2 * (r * (columns + 1) + c);
+    parts[4 * i] = (1 - s) * (1 - t);
+    parts[4 * i + 1] = s * (1 - t);
+    parts[4 * i + 2] = (1 - s) * t;
+    parts[4 * i + 3] = s * t;
+  }
+  const result = { columns, rows, cells, parts };
+  weightsOf.set(curves, result);
+  return result;
+}
+
+/** The texts of the small numbers, since most points are near the last one. */
+const SMALL = 1000;
+const TEXTS = Array.from({ length: 2 * SMALL + 1 }, (_, i) => `${i - SMALL} `);
+const text = (n: number) =>
+  n >= -SMALL && n <= SMALL ? TEXTS[n + SMALL]! : `${n} `;
+
+/**
+ * The path data with each point moved by the grid, in whole numbers of
+ * `BENT_UNIT`. A point past the edge of the part follows the nearest cell.
+ *
+ * This runs for every bent path on every frame, and it is most of the work of a
+ * scene with jointed characters. So the curves are relative, which makes the
+ * text short to write and to read, and the numbers are whole.
+ */
+function writePath(curves: Curves, g: Grid): string {
+  const { cells, parts } = gridWeights(curves, g);
+  const { corners } = g;
+  const wide = 2 * (g.columns + 1);
+  let out = '';
+  let i = 0;
+  let x = 0;
+  let y = 0;
+  const move = () => {
+    const k = cells[i]!;
     const below = k + wide;
-    const a = (1 - s) * (1 - t);
-    const b = s * (1 - t);
-    const e = (1 - s) * t;
-    const f = s * t;
-    const x =
-      a * corners[k]! +
-      b * corners[k + 2]! +
-      e * corners[below]! +
-      f * corners[below + 2]!;
-    const y =
-      a * corners[k + 1]! +
-      b * corners[k + 3]! +
-      e * corners[below + 1]! +
-      f * corners[below + 3]!;
-    out += `${Math.round(x / BENT_UNIT)} ${Math.round(y / BENT_UNIT)} `;
+    const w = 4 * i++;
+    const a = parts[w]!;
+    const b = parts[w + 1]!;
+    const c = parts[w + 2]!;
+    const d = parts[w + 3]!;
+    x = Math.round(
+      (a * corners[k]! +
+        b * corners[k + 2]! +
+        c * corners[below]! +
+        d * corners[below + 2]!) /
+        BENT_UNIT,
+    );
+    y = Math.round(
+      (a * corners[k + 1]! +
+        b * corners[k + 3]! +
+        c * corners[below + 1]! +
+        d * corners[below + 3]!) /
+        BENT_UNIT,
+    );
   };
-  for (const { curves, closed } of parts) {
-    out += 'M';
-    next();
-    if (curves > 0) out += 'C';
-    for (let n = 0; n < 3 * curves; n++) next();
-    if (closed) out += 'Z';
+  for (const line of curves.parts) {
+    move();
+    out += `M${x} ${y}`;
+    if (line.curves > 0) out += 'c';
+    for (let n = 0; n < line.curves; n++) {
+      const fromX = x;
+      const fromY = y;
+      for (let p = 0; p < 3; p++) {
+        move();
+        out += text(x - fromX) + text(y - fromY);
+      }
+    }
+    if (line.closed) out += 'z';
   }
   return out;
+}
+
+/** The latest paths of some curves, for the grids that they were made with. */
+const latest = new WeakMap<
+  Curves,
+  { corners: readonly number[]; d: string }[]
+>();
+/** Enough for the actors of a scene that share a character. */
+const KEPT = 8;
+
+/**
+ * The path data of `writePath`. A part that didn't move keeps its text, such as
+ * while the user works in the editor and nothing plays.
+ */
+export function bentPath(curves: Curves, g: Grid): string {
+  let list = latest.get(curves);
+  if (!list) latest.set(curves, (list = []));
+  const { corners } = g;
+  const same = list.find(
+    (p) =>
+      p.corners === corners ||
+      (p.corners.length === corners.length &&
+        p.corners.every((c, i) => c === corners[i])),
+  );
+  if (same) return same.d;
+  const d = writePath(curves, g);
+  list.unshift({ corners, d });
+  if (list.length > KEPT) list.pop();
+  return d;
 }

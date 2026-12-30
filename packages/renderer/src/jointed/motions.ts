@@ -144,7 +144,7 @@ function wave(body: Body, t: number): BodyPose {
 }
 
 /** Lifts the arm from its pose `rest` into a wave and back. */
-function waving(rest: Arm, t: number, start: number, end: number): Arm {
+export function waving(rest: Arm, t: number, start: number, end: number): Arm {
   // The upper arm leads, and the forearm follows and goes a little too far.
   const upper = pulse(start, start + 0.6, end - 0.5, end + 0.2, t);
   const fore =
@@ -206,24 +206,25 @@ function sit(body: Body, t: number): BodyPose {
 
 function crouch(body: Body, t: number): BodyPose {
   const breath = breathAt(t, IDLE_DURATION);
-  const pose = stand(body, breath, 0, deg(24), deg(42) + deg(1) * breath);
+  const pose = stand(body, breath, 0, deg(28), deg(78) + deg(1) * breath);
   const x = -0.3 * body.leg;
   return {
     ...pose,
-    hip: { x, y: -(0.42 * body.leg + body.ankle) + 0.004 * body.leg * breath },
-    head: deg(4) - deg(1) * breath,
+    hip: { x, y: -(0.235 * body.leg + body.ankle) + 0.004 * body.leg * breath },
+    head: deg(12) - deg(1) * breath,
     armNear: {
       ...pose.armNear,
       hand: deg(-10),
       reach: {
-        at: { x: 0.52 * body.leg, y: -0.24 * body.leg },
+        // The fingers touch the ground.
+        at: { x: 0.3 * body.leg, y: -0.97 * body.hand },
         weight: 1,
       },
     },
     armFar: {
       ...pose.armFar,
-      hand: deg(-50),
-      reach: { at: { x: 0.4 * body.leg, y: -0.6 * body.leg }, weight: 1 },
+      hand: deg(-14),
+      reach: { at: { x: 0.4 * body.leg, y: -0.95 * body.hand }, weight: 1 },
     },
   };
 }

@@ -64,7 +64,7 @@ scene.
 
 - [x] The characters that the library has now stay in the library, and the saved
       cartoons that use them look and play as before.
-- [ ] The editor offers an action only for the characters that can do it, such
+- [x] The editor offers an action only for the characters that can do it, such
       as picking up a prop. The reason: an old character has no parts or clips
       for it.
 - [ ] A character has clips for more motions, such as bowing, dancing, sitting
@@ -78,17 +78,17 @@ scene.
       it with the upper body.
 - [ ] A character can sit with its thighs forward, so that it has a lap. This
       works in long clothes too.
-- [ ] A character can reach the ground with its hands when it crouches or bends
+- [x] A character can reach the ground with its hands when it crouches or bends
       down.
-- [ ] A character can do something with one or both arms while the rest of its
+- [x] A character can do something with one or both arms while the rest of its
       body plays another clip, such as waving or carrying something while it
       walks.
-- [ ] A character can reach for a point in the scene, such as a prop on a table,
+- [x] A character can reach for a point in the scene, such as a prop on a table,
       whatever the size of the character is.
 - [ ] A character can hold a prop in either hand or in both hands. The prop
       moves with the hand, and the fingers show in front of it where they
       should.
-- [ ] A prop that can be held has one or more grip points, so that every
+- [x] A prop that can be held has one or more grip points, so that every
       character holds it in a natural way.
 - [x] A character has a soft shadow on the ground under its feet, so that it
       doesn't seem to float.

@@ -32,6 +32,10 @@
       "angle": 90
     }
   ],
+  "hold": {
+    "pose": "front",
+    "angle": 50
+  },
   "colorSettings": [
     {
       "id": "meat",

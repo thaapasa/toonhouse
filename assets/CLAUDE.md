@@ -275,6 +275,10 @@ the prop to `specs.py` and run the scripts as `LOG.md` describes.
 - Give each prop that a character can hold at least one entry in `grips`. The
   first one is the default. The angle is the direction from the grip to the
   working end of the prop, clockwise from up.
+- Choose how a character carries the prop with `pose` in `hold`: `up` for a
+  sword or a torch, `hang` for a lantern, `staff` for a long prop that stands on
+  the ground, and `front` for the rest. `front` is the default. `angle` turns
+  the prop, and `coversHand` draws it in front of the fist, such as a shield.
 - Put the pivot where the prop touches the ground. For a flat thing such as a
   rug, put it on the far edge, so that the actors on it are drawn in front.
 - Put a flame or a cloth on its own bone with `sway`, so that it moves in the

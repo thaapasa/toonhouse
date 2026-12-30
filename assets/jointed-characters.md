@@ -401,8 +401,9 @@ mise exec -- uv run --script assets/tools/jointed/sheet.py $X $W/sheets
 mise exec -- pnpm render-rig $X $W/zoom.png --camera --box=-120,-780,240,240 --scale 4
 ```
 
-`sheet.py` draws `body`, `motions`, `changes`, `faces`, and `colors`. Look at
-each one, and zoom in on the head, the hands, and the joints. Check that:
+`sheet.py` draws `body`, `motions`, `changes`, `holds`, `faces`, and `colors`.
+Look at each one, and zoom in on the head, the hands, and the joints. Check
+that:
 
 1. The character has the look and the proportions of the concept art.
 2. No skin or background shows between the head, the neck, and the collar, in
@@ -413,7 +414,9 @@ each one, and zoom in on the head, the hands, and the joints. Check that:
 5. The feet stand on the ground line, and the hem and the legs don't separate.
 6. The hands and the cuffs meet in the wave.
 7. The mouth and the eyes work in every expression, and shut eyes show a line.
-8. The darkest and the lightest presets still show the folds and the lines.
+8. In `holds`, the fist closes around the handle of the sword and the staff, and
+   the hand reaches the lantern on the ground.
+9. The darkest and the lightest presets still show the folds and the lines.
 
 Then open the character studio with `pnpm studio`. Its "Rig" panel moves the
 joints on the posed character, and the camera button turns the head. Save, and
@@ -456,6 +459,11 @@ run `sheet.py` again.
 ## Limits
 
 - Only the head can face the camera. The body stays in the side view.
-- `handHold` is in the rig, but nothing draws it yet.
+- A character can hold one prop in each hand, but it can't hold one prop with
+  both hands.
+- A staff in the near hand covers the face when the character bows.
+- A wide skirt or robe can show a small crease at the hips in `crouch` and
+  `sit`.
+- A character can't use a prop, such as drink from a cup.
 - The `sit` clip has the seat at the height of the knees. The user puts a chair
   or a bench behind the character.

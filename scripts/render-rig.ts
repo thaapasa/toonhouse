@@ -8,10 +8,12 @@ import { Resvg } from '@resvg/resvg-js';
 
 import type {
   Action,
+  ArmAction,
   Background,
   ClipFrame,
   ClipId,
   ExpressionKind,
+  Hand,
   JointedFrame,
   Matrix,
   Rig,
@@ -21,11 +23,13 @@ import {
   actorStateAt,
   clipOf,
   colorRig,
+  DEFAULT_BUBBLE_FONT,
   drawRig,
   multiplyColor,
   partBounds,
   presetColors,
   presetPatterns,
+  sceneFrame,
 } from '../packages/renderer/src/index.ts';
 import { bentShapes, type PartArt } from '../packages/stage/src/bent.ts';
 import { BENT_UNIT } from '../packages/stage/src/paths.ts';
@@ -42,6 +46,14 @@ Options:
                      check the changes between them. Each is a clip with its
                      start time, and a walk has the distance too, such as
                      'walk 0.5 400; bow 3; idle 6'
+  --hold <text>      Holds a prop: its folder, the hand, and when the character
+                     picks it up and puts it down, such as
+                     'assets/packs/fantasy/props/lantern far 1 5'. Without the
+                     times, the character has it from the start. You can give
+                     two.
+  --prop-at <x,y>    Where the props stand before that (default: 130,2)
+  --wave <text>      The hand that waves, and when it starts and ends, such as
+                     'near 1 3'
   --camera           The head looks at the camera
   --face <kind>      An expression, such as happy
   --talk <n>         How open the mouth is from the talking, from 0 to 1
@@ -61,6 +73,9 @@ const { values: o, positionals } = parseArgs({
     clip: { type: 'string', default: 'idle' },
     at: { type: 'string', default: '0' },
     script: { type: 'string' },
+    hold: { type: 'string', multiple: true, default: [] },
+    'prop-at': { type: 'string', default: '130,2' },
+    wave: { type: 'string', multiple: true, default: [] },
     camera: { type: 'boolean' },
     face: { type: 'string', default: 'neutral' },
     talk: { type: 'string', default: '0' },
@@ -81,8 +96,20 @@ if (o.help || !folder || !output) {
   process.exit(o.help ? 0 : 1);
 }
 
-const file = join(folder, 'rig.json');
-const library = JSON.parse(await readFile(file, 'utf8')) as Rig;
+async function readRig(folder: string) {
+  const file = join(folder, 'rig.json');
+  const rig = JSON.parse(await readFile(file, 'utf8')) as Rig;
+  const sources: Record<string, string> = {};
+  for (const [id, part] of Object.entries(rig.parts)) {
+    const read = (svg: string) => readFile(resolve(dirname(file), svg), 'utf8');
+    sources[id] = await read(part.svg);
+    for (const l of part.layers ?? [])
+      sources[`${id}.${l.id}`] = await read(l.svg);
+  }
+  return { rig, sources };
+}
+
+const { rig: library, sources } = await readRig(folder);
 const choice = Object.fromEntries(
   (o.colors ?? '')
     .split(',')
@@ -91,14 +118,7 @@ const choice = Object.fromEntries(
 );
 const colors = presetColors(library, choice);
 const rig = colorRig(library, colors);
-const sources: Record<string, string> = {};
-for (const [id, part] of Object.entries(rig.parts)) {
-  const read = (svg: string) => readFile(resolve(dirname(file), svg), 'utf8');
-  sources[id] = await read(part.svg);
-  for (const l of part.layers ?? [])
-    sources[`${id}.${l.id}`] = await read(l.svg);
-}
-const art: PartArt = {
+let art: PartArt = {
   sources,
   colors,
   patterns: presetPatterns(library, choice),
@@ -130,6 +150,93 @@ actions?.forEach((a, i) => {
   walked += distance;
   a.path = [{ x: walked, y: 0 }];
 });
+
+const props = await Promise.all(
+  o.hold.map(async (text, i) => {
+    const [path = '', hand = 'near', start, end] = text.trim().split(/\s+/);
+    const { rig, sources } = await readRig(path);
+    const action: ArmAction = {
+      type: 'hold',
+      id: `h${i}`,
+      t: Number(start ?? 0),
+      hand: hand as Hand,
+      prop: `p${i}`,
+      ...(end && { length: Number(end) - Number(start) }),
+    };
+    return { id: `p${i}`, rig, action, art: { sources } };
+  }),
+);
+const waves = o.wave.map((text, i): ArmAction => {
+  const [hand, start, end] = text.trim().split(/\s+/);
+  return {
+    type: 'wave',
+    id: `w${i}`,
+    t: Number(start),
+    hand: hand as Hand,
+    length: Number(end) - Number(start),
+  };
+});
+
+/** The character with its props, as a scene draws them. */
+function withProps(t: number) {
+  const [x = 0, y = 0] = o['prop-at'].split(',').map(Number);
+  const settings = { colors: {}, scale: 1 };
+  const actor = {
+    id: 'a',
+    asset: { kind: 'character' as const, id: 'a' },
+    at: { x: 0, y: 0 },
+    facing: facing as 1 | -1,
+    actions: actions ?? [{ id: '0', t: 0, clip: o.clip as ClipId }],
+    arms: [...props.map((p) => p.action), ...waves],
+    expressions: [{ id: 'e', t: 0, kind: o.face as ExpressionKind }],
+    settings: { ...settings, colors: choice },
+  };
+  const frame = sceneFrame(
+    {
+      id: 's',
+      background: 'g',
+      actors: [
+        actor,
+        ...props.map((p) => ({
+          id: p.id,
+          asset: { kind: 'prop' as const, id: p.id },
+          at: { x, y },
+          facing: 1 as const,
+          actions: [],
+          settings,
+        })),
+      ],
+    },
+    BG,
+    {
+      rig: (a) =>
+        a.id === 'a' ? library : props.find((p) => p.id === a.id)?.rig,
+      background: () => BG,
+      actorFont: () => DEFAULT_BUBBLE_FONT,
+      backgroundFont: () => DEFAULT_BUBBLE_FONT,
+    },
+    t,
+  );
+  const placed = frame.actors[0]!;
+  const at = placed.state.at.x;
+  const standing = frame.actors.slice(1).flatMap((p): DrawNode[] =>
+    p.drawing
+      ? [
+          {
+            type: 'group',
+            actor: p.actor.id,
+            transform: [1, 0, 0, 1, p.state.at.x - at, p.state.at.y],
+            children: [p.drawing.node],
+          },
+        ]
+      : [],
+  );
+  const node: DrawNode = {
+    type: 'group',
+    children: [placed.drawing!.node, ...standing],
+  };
+  return { x: at, drawing: { node, rigOutline: placed.rigOutline } };
+}
 
 function frameAt(t: number): { frame: ClipFrame; x: number; facing: 1 | -1 } {
   const adjust = (frame: ClipFrame): ClipFrame =>
@@ -180,13 +287,13 @@ const attrs = (list: Record<string, string | number | undefined>) =>
 
 /** The content of a layer in the colors of the character. */
 function layerContent(key: string, tint: string | undefined): string {
-  const svg = sources[key]!;
+  const svg = art.sources[key]!;
   const inside = svg.slice(svg.indexOf('>', svg.indexOf('<svg')) + 1);
   return inside
     .slice(0, inside.lastIndexOf('</svg>'))
     .replace(/<\w+\b[^>]*>/g, (tag) => {
       const role = / class="(?:[^"]* )?c-([^" ]+)/.exec(tag)?.[1];
-      const own = role === undefined ? undefined : colors[role];
+      const own = role === undefined ? undefined : art.colors?.[role];
       return tag.replace(
         /\s(fill|stroke)="(#[0-9a-fA-F]{6})"/g,
         (_, name: string, c: string) =>
@@ -198,7 +305,10 @@ function layerContent(key: string, tint: string | undefined): string {
 function toSvg(n: DrawNode): string {
   switch (n.type) {
     case 'group': {
+      const own = art;
+      art = props.find((p) => p.id === n.actor)?.art ?? own;
       const inner = n.children.map(toSvg).join('');
+      art = own;
       let clip = '';
       let use = '';
       if (n.clip) {
@@ -228,7 +338,13 @@ function toSvg(n: DrawNode): string {
       return `<path ${attrs({ d: n.d, fill: n.fill ?? 'none', stroke: n.stroke, 'stroke-width': n.strokeWidth, 'stroke-linecap': n.lineCap, 'stroke-linejoin': n.lineJoin })}/>`;
     case 'ellipse': {
       const { fill } = n;
-      const shape = { cx: n.cx, cy: n.cy, rx: n.rx, ry: n.ry };
+      const shape = {
+        cx: n.cx,
+        cy: n.cy,
+        rx: n.rx,
+        ry: n.ry,
+        opacity: n.opacity,
+      };
       if (typeof fill === 'string')
         return `<ellipse ${attrs({ ...shape, fill })}/>`;
       const id = `c${ids++}`;
@@ -247,6 +363,7 @@ function toSvg(n: DrawNode): string {
 
 const times = o.at.split(',').map(Number);
 const drawings = times.map((t) => {
+  if (props.length > 0 || waves.length > 0) return withProps(t);
   const { frame, x, facing: side } = frameAt(t);
   const face = {
     talking: Number(o.talk) > 0,

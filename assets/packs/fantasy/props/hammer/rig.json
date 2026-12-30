@@ -40,6 +40,10 @@
       "angle": 90
     }
   ],
+  "hold": {
+    "pose": "up",
+    "angle": 20
+  },
   "colorSettings": [
     {
       "id": "head",

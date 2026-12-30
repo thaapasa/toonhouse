@@ -2,13 +2,14 @@
 // state of the editor, so it is not in the cartoon or in the undo history.
 import type { Scene } from '@toonhouse/model';
 
-/** Whether an actor of the scene has a face lane or a bubble lane. */
+/** Whether an actor of the scene has a face lane, a hand lane or a bubble lane. */
 export function hasLanes(scene: Scene, actorId: string): boolean {
   const actor = scene.actors.find((a) => a.id === actorId);
   if (!actor) return false;
   return Boolean(
     actor.talks?.length ||
     actor.expressions?.length ||
+    actor.arms?.length ||
     scene.bubbles?.some((b) => b.actorId === actorId),
   );
 }

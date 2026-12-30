@@ -1,5 +1,6 @@
-import type { ExpressionKind } from './cartoon.ts';
+import type { ExpressionKind, Hand } from './cartoon.ts';
 import type { Pt } from './geometry.ts';
+import type { HoldPose } from './rig.ts';
 
 /**
  * The body of a cutout character at one moment, in sheet pixels, y down. The
@@ -213,7 +214,39 @@ export interface JointedFrame extends CharacterFrameBase {
    * it has.
    */
   look?: { camera: boolean; since?: number };
+  /**
+   * What each arm does on top of the clip. Each layer goes over the ones
+   * before it, as far as its weight says.
+   */
+  arms?: Partial<Record<Hand, ArmLayer[]>>;
 }
+
+/** One thing that an arm does on top of the clip, in rig pixels. */
+export type ArmLayer =
+  | {
+      /**
+       * The hand reaches for `at`, a point from the ground point of the
+       * character. The body bends as far as the arm needs.
+       */
+      type: 'reach';
+      at: Pt;
+      weight: number;
+    }
+  | {
+      type: 'carry';
+      pose: HoldPose;
+      /** The direction of the handle in radians, clockwise from up. */
+      handle: number;
+      /** How far the prop goes below the hand. */
+      below: number;
+      weight: number;
+    }
+  | {
+      type: 'wave';
+      /** Seconds since the wave started. */
+      t: number;
+      length: number;
+    };
 
 export type ClipFrame =
   CutoutFrame | BirdFrame | RabbitFrame | JointedFrame | PropFrame;

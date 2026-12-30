@@ -145,6 +145,18 @@ one.
   face slides over the side view of the head, the drawing changes to the front
   view during a blink, and the face slides to its place. The body stays in the
   side view.
+- **Arm actions.** `arms` of an actor lists what its hands do apart from the
+  body: waves and holds. `drawJointed` first makes the pose of the clip and then
+  moves the arms on top of it, so an actor can wave or carry something in any
+  clip. To reach a prop, the body bends as far as the arm needs.
+- **Held props.** A held prop stays an actor of the scene, and only the holder
+  has the data of the hold. `sceneHolds` works out from the actions when each
+  prop changes hands, and `holdsAt` gives who has it at `t` and where it was put
+  last. Nothing is saved between the frames, so the user can jump to any moment.
+  The renderer draws the prop inside the drawing of its holder, in the slot of
+  the hand, so it gets the size, the direction, and the draw order of the
+  holder. `hold` in the rig of the prop chooses the pose of the arm. Only a prop
+  can be held, because two characters could hold each other in a circle.
 - **Skirts, cloaks and beards.** A skirt or a robe hangs from the hips, widens
   where a leg would stick out, and lies over the thighs of a sitting character.
   Other hanging cloth and hair is listed in `hanging` in the rig.
@@ -154,10 +166,11 @@ one.
 
 Bent parts cost more to draw than the others, since every point moves on each
 frame. In a production build with the processor slowed down to a quarter, three
-walking explorers took 14 ms for each frame, against 3 ms for three cutout
-characters. So keep the drawings of bent parts small, below 25 kB. The torso
-bends only when it leans more than a few degrees against the hips, and it is
-drawn as an ordinary part the rest of the time.
+walking explorers take 10 ms for each frame, against 3 ms for three cutout
+characters. Five characters with seven props take 14 ms. So keep the drawings of
+bent parts small, below 25 kB. The torso bends only when it leans more than a
+few degrees against the hips, and it is drawn as an ordinary part the rest of
+the time.
 
 ### Layers and draw order
 

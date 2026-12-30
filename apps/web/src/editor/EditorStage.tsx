@@ -104,6 +104,9 @@ const CORNER_BOX = 18;
 /** How far from a corner of the camera a finger still grabs it, in CSS pixels. */
 const CORNER_REACH = 24;
 
+/** The smallest box to tap around a choice, in CSS pixels. */
+const CHOICE_BOX = 44;
+
 /** Where a new bubble goes: on an actor, or free at a point. */
 export interface BubblePlace {
   at: Pt;
@@ -128,6 +131,12 @@ interface Props {
   frame: SceneFrame;
   /** Whether a tap adds a bubble. */
   bubbleTool: boolean;
+  /**
+   * The actors that the next tap chooses from, or null. A tap elsewhere gives
+   * null to `onChoose`.
+   */
+  choices: readonly string[] | null;
+  onChoose(actorId: string | null): void;
   walk: WalkEdit | null;
   /** Whether the next tap adds a point to the walk. */
   adding: boolean;
@@ -143,8 +152,11 @@ interface Props {
   onMoveBubble(id: string, at: Pt, run: EditRun): void;
   /** Moves the tip of the tail of a bubble, given as `Bubble.tailTip`. */
   onMoveTail(id: string, tip: Pt, run: EditRun): void;
-  /** Moves an actor by `d` from where it was when the drag started. */
-  onMoveActor(actorId: string, d: Pt, run: EditRun): void;
+  /**
+   * Moves an actor by `d` from where it was when the drag started, which takes
+   * it to `to`.
+   */
+  onMoveActor(actorId: string, d: Pt, to: Pt, run: EditRun): void;
   onAddPoint(at: Pt): void;
   onPickPoint(key: number): void;
   /** Moves the point with the key. */
@@ -175,6 +187,8 @@ interface Props {
   onTouch(): void;
   /** The toolbar of the selection, placed next to the selected actor. */
   toolbar: ReactNode;
+  /** The CSS pixels at the right edge that the properties pane covers. */
+  covered: number;
 }
 
 type Gesture =
@@ -246,6 +260,18 @@ interface Pinch {
 
 const insideBox = (b: Bounds, p: Pt) =>
   p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
+
+/** A box to tap around a choice, large enough for a finger. */
+function choiceBox(b: Bounds, unit: number): Bounds {
+  const width = Math.max(b.width + 12 * unit, CHOICE_BOX * unit);
+  const height = Math.max(b.height + 12 * unit, CHOICE_BOX * unit);
+  return {
+    x: b.x + (b.width - width) / 2,
+    y: b.y + (b.height - height) / 2,
+    width,
+    height,
+  };
+}
 
 const middle = (a: Pt, b: Pt): Pt => ({
   x: (a.x + b.x) / 2,
@@ -462,7 +488,15 @@ export function EditorStage(props: Props) {
       bubbleEl &&
       bubbles.find((b) => b.bubble.id === bubbleEl.getAttribute('data-bubble'));
     let g: Gesture;
-    if (props.bubbleTool) {
+    if (props.choices) {
+      const choice = target?.closest('[data-choice]');
+      g = {
+        type: 'tap',
+        start: client(e),
+        onTap: () =>
+          props.onChoose(choice?.getAttribute('data-choice') ?? null),
+      };
+    } else if (props.bubbleTool) {
       const id = actor?.getAttribute('data-actor');
       const p = id ? placed.find((a) => a.actor.id === id) : undefined;
       const anchor = id ? anchorOf(id) : null;
@@ -627,6 +661,7 @@ export function EditorStage(props: Props) {
       props.onMoveActor(
         g.id,
         { x: to.x - g.ground.x, y: to.y - g.ground.y },
+        to,
         g,
       );
     } else if (g.type === 'bubble') {
@@ -721,7 +756,11 @@ export function EditorStage(props: Props) {
     const gap = 10;
     const left = Math.min(
       Math.max((box.x - view.x + box.width / 2) * k - bar.width / 2, 8),
-      size.width - bar.width - 8,
+      // If the bar doesn't fit beside the pane, it goes under it.
+      Math.max(
+        size.width - bar.width - 8 - props.covered,
+        Math.min(8, size.width - bar.width - 8),
+      ),
     );
     const above = (box.y - view.y) * k - bar.height - gap;
     const below = (box.y - view.y + box.height) * k + gap;
@@ -854,6 +893,25 @@ export function EditorStage(props: Props) {
               strokeDasharray={`${6 * unit} ${5 * unit}`}
             />
           )}
+          {/* The largest first, so that a small prop is on top. */}
+          {props.choices &&
+            placed
+              .filter((p) => p.box && props.choices!.includes(p.actor.id))
+              .map((p) => ({ id: p.actor.id, box: choiceBox(p.box!, unit) }))
+              .sort(
+                (a, b) =>
+                  b.box.width * b.box.height - a.box.width * a.box.height,
+              )
+              .map(({ id, box }) => (
+                <rect
+                  key={id}
+                  data-choice={id}
+                  className="choice-box"
+                  {...box}
+                  rx={6 * unit}
+                  strokeWidth={2 * unit}
+                />
+              ))}
           {selectedBubble?.tip && (
             <circle
               data-tail

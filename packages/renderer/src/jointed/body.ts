@@ -11,6 +11,8 @@ export interface Body {
   leg: number;
   upperArm: number;
   forearm: number;
+  /** From the wrist to the tips of the fingers. */
+  hand: number;
   /** The height of the ankle when the sole is on the ground. */
   ankle: number;
   /** The points that the sole rolls on, against the ankle. */
@@ -48,6 +50,8 @@ export function bodyOf(rig: JointedRig): Body {
     leg: thigh + shin,
     upperArm: (rig.arm.elbow.y - rig.parts.arm.pivot.y) * arm,
     forearm: (rig.arm.wrist.y - rig.arm.elbow.y) * arm,
+    hand:
+      (rig.parts.hand.height - rig.parts.hand.pivot.y) * scaleOf(rig, 'hand').y,
     ankle: heel.y,
     heel,
     ball: sole(rig.foot.ball),

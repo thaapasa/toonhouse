@@ -99,6 +99,8 @@ function radial(id: string, fill: RadialGradient) {
 
 /** What the drawing gets the parts that bend from. */
 interface Art {
+  /** The prefix of the whole drawing. An actor in the hand of another has it. */
+  root: string;
   own: PartArt | undefined;
   actors: ReadonlyMap<string, PartArt> | undefined;
 }
@@ -113,7 +115,7 @@ function render(
     case 'group': {
       const clipId = node.clip ? `${prefix}-clip-${key}` : undefined;
       const inner =
-        node.actor === undefined ? prefix : actorPrefix(prefix, node.actor);
+        node.actor === undefined ? prefix : actorPrefix(art.root, node.actor);
       const innerArt =
         node.actor === undefined
           ? art
@@ -292,5 +294,13 @@ export function Drawing({
   art,
   actorArt,
 }: DrawingProps) {
-  return <>{render(node, prefix, idKey, { own: art, actors: actorArt })}</>;
+  return (
+    <>
+      {render(node, prefix, idKey, {
+        root: prefix,
+        own: art,
+        actors: actorArt,
+      })}
+    </>
+  );
 }

@@ -1,8 +1,8 @@
 // The timeline of a scene: a row for the camera, one for the time of day, one
 // for the weather and one for each actor, with the actions as blocks from
 // their start until the next action. An actor with talk spans or expressions
-// has a face lane under its row, and an actor with speech bubbles a bubble
-// lane under that. A chevron on the row of the actor collapses the actor, which
+// has a face lane under its row, one that holds props or waves has a hand lane,
+// and one with speech bubbles a bubble lane. A chevron on the row of the actor collapses the actor, which
 // hides its lanes, and a button beside the ruler collapses all actors. The free
 // bubbles have a row of their own at the end.
 //
@@ -18,6 +18,7 @@ import type { Background, CastMember } from '@toonhouse/model';
 import {
   type CastScene,
   clamp,
+  type Hold,
   sortedActions,
   walkTime,
 } from '@toonhouse/renderer';
@@ -32,6 +33,7 @@ import {
   CloudIcon,
   DeleteIcon,
   ExpressionIcon,
+  HoldIcon,
   PauseIcon,
   PlayIcon,
   PlusIcon,
@@ -45,6 +47,8 @@ import {
 import { useI18n } from '../i18n/index.tsx';
 import { kindOf } from '../library/index.ts';
 import { ActionBlocks } from './ActionBlocks.tsx';
+import type { ArmSelection } from './armEdit.ts';
+import { ARM_LINE, ArmLane, armLines } from './ArmLane.tsx';
 import type { BlockDrag } from './blockEdit.ts';
 import { BUBBLE_LINE, BubbleLane, bubbleLines } from './BubbleLane.tsx';
 import type { CameraDrag } from './cameraEdit.ts';
@@ -131,6 +135,19 @@ interface Props {
     run: EditRun,
   ): void;
   onExpressionDrag(actorId: string, id: string, t: number, run: EditRun): void;
+  /** The props in the hands of the actors, for the hand lanes. */
+  holds: readonly Hold[];
+  /** The selected arm action, if any. */
+  arm: ArmSelection | null;
+  /** Selects an arm action, and moves the playhead to `t`. */
+  onSelectArm(selection: ArmSelection, t: number): void;
+  onArmDrag(
+    actorId: string,
+    id: string,
+    part: BlockDrag,
+    t: number,
+    run: EditRun,
+  ): void;
   /** The actors whose lanes are hidden, also those of the other scenes. */
   collapsed: ReadonlySet<string>;
   /** Collapses the actors, or opens them if `on` is false. */
@@ -315,6 +332,45 @@ export function Timeline(props: Props) {
             onExpressionDrag={(id, at, run) => {
               dragMove(run);
               props.onExpressionDrag(actor.id, id, at, run);
+            }}
+            onDragDone={unfreeze}
+            pinches={pinches}
+            onCancel={revert}
+          />
+        </div>
+      </div>
+    );
+  };
+
+  /** The hand lane of an actor, if it holds something or waves. */
+  const armTrack = (actor: CastScene['actors'][number]) => {
+    const arms = actor.arms ?? [];
+    if (arms.length === 0) return null;
+    return (
+      <div key={`arms-${actor.id}`} className="track bubble-track">
+        <div className="track-label lane-label">
+          <HoldIcon size={16} />
+          <span>{tr('hands.title')}</span>
+        </div>
+        <div
+          className="lane bubble-lane"
+          style={{ width, height: armLines(arms).length * ARM_LINE }}
+          onClick={(e) => props.onSeek(timeAt(e, e.currentTarget))}
+        >
+          <ArmLane
+            actorId={actor.id}
+            arms={arms}
+            holds={props.holds}
+            names={actorNames}
+            duration={duration}
+            pps={pps}
+            fps={props.fps}
+            selected={props.arm}
+            onSelect={props.onSelectArm}
+            onSeek={props.onSeek}
+            onDrag={(id, part, at, run) => {
+              dragMove(run);
+              props.onArmDrag(actor.id, id, part, at, run);
             }}
             onDragDone={unfreeze}
             pinches={pinches}
@@ -671,6 +727,8 @@ export function Timeline(props: Props) {
               </div>,
               !collapsed &&
                 faceTrack(scene.actors.find((a) => a.id === row.actorId)!),
+              !collapsed &&
+                armTrack(scene.actors.find((a) => a.id === row.actorId)!),
               !collapsed && bubbleTrack(row.actorId),
             ];
           })}

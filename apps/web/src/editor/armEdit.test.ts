@@ -1,0 +1,192 @@
+import type {
+  Actor,
+  ArmAction,
+  Background,
+  Rig,
+  Scene,
+} from '@toonhouse/model';
+import { actorStateAt, castScene, sceneHolds } from '@toonhouse/renderer';
+import { describe, expect, it } from 'vitest';
+
+import testHills from '../../../../assets/fixtures/backgrounds/test-hills/background.json';
+import explorer from '../../../../assets/packs/fantasy/characters/explorer/rig.json';
+import lantern from '../../../../assets/packs/fantasy/props/lantern/rig.json';
+import {
+  armsOf,
+  canUseHand,
+  dragArm,
+  giveTo,
+  newWave,
+  pickUp,
+  type Place,
+  putDown,
+  setArmLength,
+  setPutPlace,
+} from './armEdit.ts';
+import { moveActor, removeActor } from './sceneEdit.ts';
+
+const place: Place = {
+  bg: testHills as Background,
+  rigOf: (a) => (a.kind === 'prop' ? lantern : explorer) as unknown as Rig,
+};
+const actor = (id: string, x: number, more: Partial<Actor> = {}): Actor => ({
+  id,
+  asset: { kind: 'character', id: 'explorer' },
+  at: { x, y: 900 },
+  facing: 1,
+  actions: [],
+  ...more,
+});
+const prop = (id: string, x: number): Actor => ({
+  ...actor(id, x),
+  asset: { kind: 'prop', id: 'lantern' },
+});
+const scene = (...actors: Actor[]): Scene => ({
+  id: 's',
+  background: 'b',
+  actors,
+});
+const cast = (s: Scene) => castScene(s, []);
+const holds = (s: Scene) => sceneHolds(cast(s).actors, place.rigOf);
+const ids = () => {
+  let n = 0;
+  return () => `n${n++}`;
+};
+const hold = (id: string, t: number, length?: number): ArmAction => ({
+  type: 'hold',
+  id,
+  t,
+  hand: 'near',
+  prop: 'p',
+  ...(length !== undefined && { length }),
+});
+
+describe('picking up', () => {
+  it('starts at the playhead if the prop is in reach', () => {
+    const s = scene(actor('a', 800), prop('p', 860));
+    const next = pickUp(cast(s), place, 'a', 'p', 2, ids())!.edit(s);
+    expect(next.actors[0]!.actions).toEqual([]);
+    expect(armsOf(next, 'a')).toMatchObject([
+      { type: 'hold', t: 2, prop: 'p', hand: 'near' },
+    ]);
+  });
+
+  it.each([200, 1500])('walks to a prop at %i first', (x) => {
+    const s = scene(actor('a', 800), prop('p', x));
+    const next = pickUp(cast(s), place, 'a', 'p', 2, ids())!.edit(s);
+    const [walk] = next.actors[0]!.actions;
+    const [arm] = armsOf(next, 'a');
+    expect(walk).toMatchObject({ t: 2, clip: 'walk' });
+    expect(arm!.t).toBeGreaterThan(2);
+    const there = actorStateAt(
+      cast(next).actors[0]!,
+      'jointed',
+      place.bg,
+      arm!.t,
+    );
+    expect(there.facing).toBe(x < 800 ? -1 : 1);
+    expect(Math.abs(there.at.x - x)).toBeLessThan(150);
+    expect(Math.sign(x - there.at.x)).toBe(there.facing);
+  });
+
+  it('turns to a prop right behind', () => {
+    const s = scene(actor('a', 800), prop('p', 760));
+    const next = pickUp(cast(s), place, 'a', 'p', 2, ids())!.edit(s);
+    const there = actorStateAt(cast(next).actors[0]!, 'jointed', place.bg, 6);
+    expect(there.facing).toBe(-1);
+    expect(there.at.x).toBeGreaterThan(780);
+  });
+
+  it('has the prop from the start at time 0, without a walk', () => {
+    const s = scene(actor('a', 800), prop('p', 1800));
+    const taken = pickUp(cast(s), place, 'a', 'p', 0, ids())!;
+    const next = taken.edit(s);
+    expect(taken.t).toBe(0);
+    expect(next.actors[0]!.actions).toEqual([]);
+    expect(holds(next)[0]!.grab).toBe(0);
+  });
+
+  it('takes the second prop with the other hand', () => {
+    const s = scene(
+      actor('a', 800, { arms: [hold('h', 0)] }),
+      prop('p', 800),
+      prop('q', 860),
+    );
+    const next = pickUp(cast(s), place, 'a', 'q', 2, ids())!.edit(s);
+    expect(armsOf(next, 'a')[1]!.hand).toBe('far');
+  });
+});
+
+describe('giving', () => {
+  it('ends the hold of the giver when the taker has the prop', () => {
+    const s = scene(
+      actor('a', 400, { arms: [hold('h', 0)] }),
+      actor('b', 1200),
+      prop('p', 0),
+    );
+    const next = giveTo(cast(s), place, holds(s)[0]!, 'b', 2, ids())!.edit(s);
+    const [first, second] = holds(next);
+    expect(first).toMatchObject({ given: true, end: second!.grab });
+    expect(second!.holder.id).toBe('b');
+    const at = (i: number) =>
+      actorStateAt(cast(next).actors[i]!, 'jointed', place.bg, second!.grab);
+    expect(at(1).at.x - at(0).at.x).toBeLessThan(260);
+    expect([at(0).facing, at(1).facing]).toEqual([1, -1]);
+  });
+});
+
+describe('arm actions', () => {
+  it('put the prop down from the playhead on', () => {
+    const down = putDown([hold('h', 1)], 'h', 4);
+    expect(down.arms[0]!.length).toBeCloseTo(3.8);
+    expect(down.t).toBeCloseTo(4.8);
+  });
+
+  it('wave with the hand that is free', () => {
+    const s = scene(actor('a', 0, { arms: [hold('h', 0)] }), prop('p', 0));
+    const wave = newWave(armsOf(s, 'a'), holds(s), 'a', 'w', 1)!;
+    expect(wave).toMatchObject({ hand: 'far', t: 1, length: 2 });
+    expect(newWave([wave], holds(s), 'a', 'x', 2)).toBeNull();
+  });
+
+  it('stop at the ones beside them when the user drags them', () => {
+    const arms = [hold('h', 1, 2), hold('k', 5)];
+    expect(dragArm(arms, 'h', 'block', 9)[0]!.t).toBeCloseTo(3, 3);
+    expect(dragArm(arms, 'h', 'end', 9)[0]!.length).toBeCloseTo(4, 3);
+    expect(dragArm(arms, 'k', 'block', 0)[1]!.t).toBeCloseTo(3, 3);
+    expect(dragArm(arms, 'h', 'start', 2)[0]).toMatchObject({
+      t: 2,
+      length: 1,
+    });
+  });
+
+  it('lose and get an end', () => {
+    const arms = setArmLength([hold('h', 1, 2)], 'h', undefined);
+    expect(arms[0]).not.toHaveProperty('length');
+    expect(setArmLength(arms, 'h', 5)[0]!.length).toBe(5);
+  });
+
+  it('do not change to a hand that is busy', () => {
+    const arms: ArmAction[] = [
+      hold('h', 1, 2),
+      { ...hold('k', 2, 2), hand: 'far' },
+    ];
+    expect(canUseHand(arms, arms[0]!, 'far')).toBe(false);
+    expect(canUseHand([arms[0]!], arms[0]!, 'far')).toBe(true);
+  });
+});
+
+describe('the actors of a hold', () => {
+  const s = scene(actor('a', 800, { arms: [hold('h', 1, 3)] }), prop('p', 860));
+
+  it('drop the hold when the prop goes', () => {
+    expect(removeActor(s, 'p').actors[0]).not.toHaveProperty('arms');
+    expect(removeActor(s, 'a').actors).toHaveLength(1);
+  });
+
+  it('take the place to put the prop with them', () => {
+    const put = setPutPlace(s, holds(s)[0]!, { x: 900, y: 910 });
+    const moved = moveActor(put.actors[0]!, { x: 10, y: 5 });
+    expect(moved.arms![0]).toMatchObject({ to: { x: 910, y: 915 } });
+  });
+});

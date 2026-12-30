@@ -906,6 +906,14 @@ button:disabled {
   pointer-events: none;
 }
 
+/* A prop or a character that the next tap can choose. */
+.choice-box {
+  fill: var(--accent);
+  fill-opacity: 0.12;
+  stroke: var(--accent);
+  cursor: pointer;
+}
+
 .walk-path polyline {
   fill: none;
   stroke: var(--accent);
@@ -1001,6 +1009,17 @@ button:disabled {
 .bar-button[aria-pressed='true'] {
   background: var(--accent);
   color: var(--on-accent);
+}
+
+/* Text in a toolbar, such as what to tap on the stage. */
+.bar-hint {
+  padding: 0 10px;
+  font-size: 14px;
+}
+
+.bar-group {
+  display: flex;
+  align-items: center;
 }
 
 @media (hover: hover) {
@@ -2193,6 +2212,16 @@ button:disabled {
   padding: 0 8px;
   border-color: #c77b8f;
   background: #f3c6d2;
+}
+
+/* A held prop or a wave in the hand lane of an actor. */
+.arm-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border-color: #b58a4a;
+  background: #f0d9ae;
 }
 
 /* The name of an expression after its mark in the face lane. */

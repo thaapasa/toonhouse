@@ -325,8 +325,8 @@ export const WalkIcon = () => (
   </Icon>
 );
 
-export const WaveIcon = () => (
-  <Icon>
+export const WaveIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
     <path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V11" />
     <path d="M11 10.5V4.5a1.5 1.5 0 0 1 3 0V11" />
     <path d="M14 11V6a1.5 1.5 0 0 1 3 0v6" />
@@ -370,6 +370,38 @@ export const DanceIcon = () => (
 );
 
 /** A face that looks straight out of the picture. */
+/** A fist around a handle. */
+export const HoldIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M12 9V2.5M12 21.5V18" />
+    <rect x="6" y="9" width="12" height="9" rx="3" />
+    <path d="M6.5 12H14M6.5 15H14" />
+  </Icon>
+);
+
+/** An arrow up from the ground into a hand. */
+export const PickUpIcon = () => (
+  <Icon>
+    <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />
+  </Icon>
+);
+
+/** An arrow down to the ground. */
+export const PutDownIcon = () => (
+  <Icon>
+    <path d="M12 4v12M7 11l5 5 5-5M4 20h16" />
+  </Icon>
+);
+
+/** An arrow from one actor to another. */
+export const GiveIcon = () => (
+  <Icon>
+    <circle cx="4.5" cy="12" r="2" />
+    <circle cx="19.5" cy="12" r="2" />
+    <path d="M8.5 12h7M12.5 9l3 3-3 3" />
+  </Icon>
+);
+
 export const LookIcon = () => (
   <Icon>
     <path d="M5 8c1-3.5 4-5 7-5s6 1.5 7 5v4c0 5-3.5 9-7 9s-7-4-7-9z" />

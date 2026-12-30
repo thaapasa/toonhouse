@@ -136,13 +136,13 @@ talking and the expressions of the actors are in [Faces](faces.md).
 What the characters can do is in [Characters](characters.md). These requirements
 apply only to the new characters that it describes.
 
-- [ ] User can give an actor an action for its arms, such as waving, apart from
+- [x] User can give an actor an action for its arms, such as waving, apart from
       the action of its body. The arm action has its own start and end, so the
       actor can start to wave in the middle of a walk.
-- [ ] User can make an actor pick up a prop of the scene, carry it and put it
+- [x] User can make an actor pick up a prop of the scene, carry it and put it
       down. The prop stays in the hand through the other actions of the actor,
       and stays where the actor puts it down.
-- [ ] User can make an actor give a prop to another actor.
+- [x] User can make an actor give a prop to another actor.
 - [ ] User can make an actor use a prop, such as sitting on a chair or drinking
       from a cup.
 - [ ] User can turn an actor to face the camera or to the side at any point on

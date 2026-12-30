@@ -4,6 +4,7 @@ import { CONTENT_LIMITS } from '@toonhouse/api';
 import type {
   Action,
   Actor,
+  ArmAction,
   CartoonContent,
   Pt,
   Scene,
@@ -85,10 +86,31 @@ export function updateActor(
   return actors === scene.actors ? scene : { ...scene, actors };
 }
 
-/** Removes an actor and the bubbles attached to it. */
+/** The actor with its arm actions, without the list if it is empty. */
+export function withArms(actor: Actor, arms: ArmAction[]): Actor {
+  const out = { ...actor };
+  if (arms.length) out.arms = arms;
+  else delete out.arms;
+  return out;
+}
+
+/**
+ * Removes an actor, the bubbles attached to it, and the actions of the arms
+ * that held it.
+ */
 export const removeActor = (scene: Scene, actorId: string): Scene => ({
   ...scene,
-  actors: scene.actors.filter((a) => a.id !== actorId),
+  actors: scene.actors
+    .filter((a) => a.id !== actorId)
+    .map((a) => {
+      const holds = (x: ArmAction) => x.type === 'hold' && x.prop === actorId;
+      return a.arms?.some(holds)
+        ? withArms(
+            a,
+            a.arms.filter((x) => !holds(x)),
+          )
+        : a;
+    }),
   ...(scene.bubbles && {
     bubbles: scene.bubbles.filter((b) => b.actorId !== actorId),
   }),
@@ -230,8 +252,8 @@ export const savedPoint = (p: Pt): Pt =>
 const shift = (p: Pt, d: Pt): Pt => savedPoint({ x: p.x + d.x, y: p.y + d.y });
 
 /**
- * Moves an actor and all of its walks by `d`, so that it stays under the
- * finger at any time of the scene.
+ * Moves an actor, all of its walks and the places where it puts props down by
+ * `d`, so that it stays under the finger at any time of the scene.
  */
 export const moveActor = (actor: Actor, d: Pt): Actor => ({
   ...actor,
@@ -239,6 +261,11 @@ export const moveActor = (actor: Actor, d: Pt): Actor => ({
   actions: actor.actions.map((a) =>
     a.path ? { ...a, path: a.path.map((p) => shift(p, d)) } : a,
   ),
+  ...(actor.arms && {
+    arms: actor.arms.map((a) =>
+      a.type === 'hold' && a.to ? { ...a, to: shift(a.to, d) } : a,
+    ),
+  }),
 });
 
 /** The sizes that the size buttons step through. */

@@ -6,11 +6,13 @@
 
 Usage, from the repo root:
   mise exec -- uv run --script assets/tools/jointed/sheet.py \
-    <folder of the character> <folder for the pictures> [body|motions|changes|faces|colors ...]
+    <folder of the character> <folder for the pictures> [body|motions|changes|holds|faces|colors ...]
 
   body.png     the side view, the head to the camera, and the bones, at a large size
   motions.png  one row for each clip
   changes.png  the moments after one clip changes to the next
+  holds.png    props in each hand while it walks, picking up a lantern, waving, and
+               a staff and a sword in the other clips
   faces.png    each expression in both views, at rest and talking, and the blinks
   colors.png   one row for each color setting
 """
@@ -109,6 +111,24 @@ def draw_changes():
     stack("changes", [["--script", c, "--at", times, *small] for c in changes])
 
 
+def draw_holds():
+    props = Path("assets/packs/fantasy/props")
+    # Raised blades and long staffs reach far outside the box of the body.
+    wide_body = f"--box={-0.5 * tall:.0f},{top - 0.6 * tall:.0f},{tall:.0f},{1.6 * tall:.0f}"
+    small = [wide_body, "--scale", "0.3"]
+    rows = []
+    for near, far in [("sword", "shield"), ("lantern", "torch"), ("staff", "bottle"), ("bread", "axe")]:
+        held = ["--hold", f"{props / near} near", "--hold", f"{props / far} far"]
+        rows.append(["--clip", "walk", "--at", "0,0.15,0.3,0.45,0.6,0.75,0.9,1.05", *held, *small])
+    pick = ["--hold", f"{props / 'lantern'} near 0.5 5", f"--prop-at={0.2 * tall:.0f},0"]
+    rows.append(["--clip", "idle", "--at", "0.4,0.7,1,1.3,1.6,2,4.4,4.8", *pick, *small])
+    rows.append(["--clip", "walk", "--at", "0.4,0.7,1,1.3,1.6,1.9,2.2,2.6", "--wave", "far 0.5 2.5", *small])
+    armed = ["--hold", f"{props / 'staff'} near", "--hold", f"{props / 'sword'} far"]
+    for clip in ("bow", "sit", "crouch", "dance"):
+        rows.append(["--clip", clip, "--at", "0,0.3,0.6,0.9,1.3,1.7,2,2.3", *armed, *small])
+    stack("holds", rows)
+
+
 def draw_faces():
     rows = []
     for view in ([], ["--camera"]):
@@ -162,7 +182,7 @@ def draw_colors():
 
 SHEETS = {
     "body": draw_body, "motions": draw_motions, "changes": draw_changes,
-    "faces": draw_faces, "colors": draw_colors,
+    "holds": draw_holds, "faces": draw_faces, "colors": draw_colors,
 }  # fmt: skip
 
 out.mkdir(parents=True, exist_ok=True)

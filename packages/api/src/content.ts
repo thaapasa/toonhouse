@@ -47,6 +47,8 @@ export const CONTENT_LIMITS = {
   bubbleLength: { min: 0.1, max: 86_400 },
   /** As short as a bubble, for the same reason. */
   talkLength: { min: 0.1, max: 86_400 },
+  /** As short as a bubble, for the same reason. */
+  armLength: { min: 0.1, max: 86_400 },
   /** The sizes of a bubble, in frame pixels. */
   bubbleWidth: { min: 0, max: 200_000 },
   /**
@@ -87,6 +89,7 @@ export const CONTENT_LIMITS = {
   bubbles: 10_000,
   talks: 10_000,
   expressions: 10_000,
+  armActions: 10_000,
   cameraEntries: 10_000,
   timeChanges: 10_000,
   weatherChanges: 10_000,
@@ -158,6 +161,29 @@ const Expression = z.looseObject({
   strength: range({ min: 0, max: MAX_EXPRESSION_STRENGTH }).exactOptional(),
 });
 
+const Hand = z.enum(['near', 'far']);
+
+const ArmAction = z.discriminatedUnion('type', [
+  z.looseObject({
+    type: z.literal('wave'),
+    id: Id,
+    t: Time,
+    hand: Hand,
+    length: range(L.armLength),
+  }),
+  z.looseObject({
+    type: z.literal('hold'),
+    id: Id,
+    t: Time,
+    hand: Hand,
+    prop: Id,
+    length: range(L.armLength).exactOptional(),
+    grip: Id.exactOptional(),
+    pose: z.enum(['up', 'front', 'hang', 'staff']).exactOptional(),
+    to: Point.exactOptional(),
+  }),
+]);
+
 const Actor = z.looseObject({
   id: Id,
   asset: Asset,
@@ -168,6 +194,7 @@ const Actor = z.looseObject({
   actions: z.array(Action).max(L.actions),
   talks: z.array(TalkSpan).max(L.talks).exactOptional(),
   expressions: z.array(Expression).max(L.expressions).exactOptional(),
+  arms: z.array(ArmAction).max(L.armActions).exactOptional(),
 });
 
 const Color = z.string().regex(/^#[0-9a-fA-F]{6}$/);

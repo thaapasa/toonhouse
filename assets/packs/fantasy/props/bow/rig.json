@@ -32,6 +32,10 @@
       "angle": 270
     }
   ],
+  "hold": {
+    "pose": "up",
+    "angle": 0
+  },
   "colorSettings": [
     {
       "id": "wood",

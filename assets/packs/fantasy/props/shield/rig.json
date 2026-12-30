@@ -32,6 +32,10 @@
       "angle": 0
     }
   ],
+  "hold": {
+    "pose": "front",
+    "coversHand": true
+  },
   "colorSettings": [
     {
       "id": "field",

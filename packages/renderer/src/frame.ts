@@ -13,6 +13,7 @@ import type {
   Clip,
   ClipKind,
   Face,
+  Hand,
   Matrix,
   Pt,
   Rig,
@@ -45,10 +46,13 @@ import {
   type DrawNode,
   drawRig,
   partBounds,
+  type RigDrawing,
   type RigOutline,
 } from './draw.ts';
 import { faceAt } from './faces.ts';
-import { clamp, transformPoint } from './math.ts';
+import { type Hold, holdsAt, sceneHolds } from './hold.ts';
+import type { ArmLayers, HeldProp } from './jointed/arms.ts';
+import { clamp, multiply, transformPoint } from './math.ts';
 import { type ActorState, actorStateAt, walkArrival } from './scene.ts';
 import { type SkyWeather, skyWeatherAt } from './skyDraw.ts';
 
@@ -88,13 +92,20 @@ export interface PlacedActor {
   state: ActorState;
   /** The talking and the expression. A prop has a face too, but doesn't draw it. */
   face: Face;
-  drawing: SceneActor;
+  drawing: SceneActor | null;
   /** The pivot points of the drawing, in the pixels of the actor. */
   rigOutline: RigOutline;
   /** The box around the drawing, in the pixels of the background frame. */
   box: Bounds | null;
   /** Where the attached bubbles of the actor go from. */
   anchor: BubbleAnchor;
+  /**
+   * The hold that has the prop. The drawing of the holder has the prop in it,
+   * and `drawing` is null.
+   */
+  hold: Hold | null;
+  /** The hold that put the prop where it stands, or null if it is at its start. */
+  putBy: Hold | null;
 }
 
 /**
@@ -137,7 +148,11 @@ function placeActor(
   t: number,
   wind: number,
   state: ActorState = actorStateAt(actor, rig.kind, bg, t),
-): PlacedActor {
+  hands: {
+    arms?: ArmLayers | undefined;
+    held?: Partial<Record<Hand, HeldProp>> | undefined;
+  } = {},
+): PlacedActor & { drawing: SceneActor; heldAt: RigDrawing['held'] } {
   const kind = rig.kind;
   const clip = clipOf(kind, state.clip);
   const clipFrame = clip.frameAt(timeInClip(state.clipT, clip));
@@ -145,14 +160,19 @@ function placeActor(
     clipFrame.kind === 'prop'
       ? inWind(clipFrame, wind)
       : clipFrame.kind === 'jointed'
-        ? { ...clipFrame, ...state.jointed }
+        ? {
+            ...clipFrame,
+            ...state.jointed,
+            ...(hands.arms && { arms: hands.arms }),
+          }
         : clipFrame;
   const { colors: choice, scale } = actor.settings;
   const colors = presetColors(rig, choice);
   const face = faceAt(actor, bubbles, t);
-  const { node, rigOutline } = drawRig(colorRig(rig, colors), frame, {
+  const { node, rigOutline, held } = drawRig(colorRig(rig, colors), frame, {
     facing: state.facing,
     face,
+    ...(hands.held && { held: hands.held }),
   });
   const { at } = state;
   const s = actorScaleAt(bg, at.y) * scale;
@@ -180,7 +200,120 @@ function placeActor(
       size: s,
       head: { x: at.x + head.x * s, y: at.y + head.y * s },
     },
+    hold: null,
+    putBy: null,
+    heldAt: held,
   };
+}
+
+/** A prop in a hand. `m` maps the pixels of the prop to the frame. */
+function placeHeld(
+  prop: PlacedActor,
+  hold: Hold,
+  m: Matrix,
+  holderFacing: 1 | -1,
+): PlacedActor {
+  const { node } = prop.drawing!;
+  const own = partBounds(node);
+  const corners = own
+    ? [own.x, own.x + own.width].flatMap((x) =>
+        [own.y, own.y + own.height].map((y) => transformPoint(m, { x, y })),
+      )
+    : [];
+  const x = Math.min(...corners.map((c) => c.x));
+  const y = Math.min(...corners.map((c) => c.y));
+  const at = transformPoint(m, { x: 0, y: 0 });
+  return {
+    ...prop,
+    state: {
+      ...prop.state,
+      at,
+      facing: (prop.state.facing * holderFacing) as 1 | -1,
+    },
+    drawing: null,
+    box: own && {
+      x,
+      y,
+      width: Math.max(...corners.map((c) => c.x)) - x,
+      height: Math.max(...corners.map((c) => c.y)) - y,
+    },
+    anchor: {
+      at,
+      size: Math.hypot(m[0], m[1]),
+      head: transformPoint(m, headPoint({ node, rigOutline: prop.rigOutline })),
+    },
+    hold,
+  };
+}
+
+/** The actors of a scene at `t`, with the props in the hands that hold them. */
+function placeActors(
+  scene: CastScene,
+  bg: Background,
+  library: Library,
+  t: number,
+  wind: number,
+): PlacedActor[] {
+  const rigOf = (asset: ActorAsset) => library.rig(asset);
+  const bubbles = scene.bubbles ?? [];
+  const holds = sceneHolds(scene.actors, rigOf);
+  const at = holdsAt(holds, rigOf, bg, t);
+  const inHands = new Map<string, { prop: PlacedActor; hold: Hold }>();
+  const out = new Map<string, PlacedActor>();
+  // The props first, since the drawings of their holders need them.
+  for (const actor of scene.actors) {
+    const rig = rigOf(actor.asset);
+    if (rig?.kind !== 'prop') continue;
+    const hold = at.of(actor.id);
+    if (!hold) {
+      const { at: place, facing } = at.rest(actor);
+      const standing = { ...actor, at: place, facing };
+      const state = actorStateAt(standing, rig.kind, bg, t);
+      out.set(actor.id, {
+        ...placeActor(actor, rig, bg, bubbles, t, wind, state),
+        putBy: at.putBy(actor.id) ?? null,
+      });
+      continue;
+    }
+    const state = {
+      ...actorStateAt(actor, rig.kind, bg, t),
+      at: { x: 0, y: 0 },
+      // As the holder sees it. The holder turns it with itself.
+      facing: at.side(hold),
+    };
+    // A held prop has no shadow, because it doesn't stand on the ground.
+    const bare = { ...rig };
+    delete bare.shadow;
+    const prop = placeActor(actor, bare, bg, bubbles, t, wind, state);
+    inHands.set(actor.id, { prop: { ...prop, rig }, hold });
+  }
+  for (const actor of scene.actors) {
+    const rig = rigOf(actor.asset);
+    if (!rig || rig.kind === 'prop') continue;
+    const held: Partial<Record<Hand, HeldProp>> = {};
+    const own = [...inHands.values()].filter(
+      (h) => h.hold.holder.id === actor.id,
+    );
+    for (const { prop, hold } of own) {
+      held[hold.action.hand] = at.held(hold, prop.drawing!.node);
+    }
+    const placed = placeActor(actor, rig, bg, bubbles, t, wind, undefined, {
+      arms: at.arms(actor),
+      ...(own.length > 0 && { held }),
+    });
+    out.set(actor.id, placed);
+    for (const { prop, hold } of own) {
+      const m = placed.heldAt?.[hold.action.hand];
+      if (!m) continue;
+      const { at: p, size } = placed.anchor;
+      const toFrame = multiply([size, 0, 0, size, p.x, p.y], m);
+      out.set(
+        prop.actor.id,
+        placeHeld(prop, hold, toFrame, placed.state.facing),
+      );
+    }
+  }
+  return scene.actors.flatMap((a) => out.get(a.id) ?? []);
 }
 
 /** What the editor shows for a point of a walk. */
@@ -256,12 +389,7 @@ export function sceneFrame(
   options: { pop?: boolean; ground?: boolean } = {},
 ): SceneFrame {
   const sky = skyWeatherAt(scene, bg, t);
-  const actors = scene.actors.flatMap((actor) => {
-    const rig = library.rig(actor.asset);
-    return rig
-      ? [placeActor(actor, rig, bg, scene.bubbles ?? [], t, sky.weather.wind)]
-      : [];
-  });
+  const actors = placeActors(scene, bg, library, t, sky.weather.wind);
   const byId = new Map(scene.actors.map((a) => [a.id, a]));
   const free = library.backgroundFont(scene.background);
   const camera = cameraAt(scene, bg, t);
@@ -284,7 +412,7 @@ export function sceneFrame(
   let node = drawScene(
     bg,
     camera,
-    actors.map((p) => p.drawing),
+    actors.flatMap((p) => p.drawing ?? []),
     sky,
   );
   if (options.ground) {

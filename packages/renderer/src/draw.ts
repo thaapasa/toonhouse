@@ -3,6 +3,7 @@
 import type {
   ClipFrame,
   Face,
+  Hand,
   Matrix,
   PartId,
   Pt,
@@ -11,6 +12,7 @@ import type {
 
 import { drawBird } from './bird.ts';
 import { drawCutout } from './cutout.ts';
+import type { HeldProp } from './jointed/arms.ts';
 import { drawJointed } from './jointed/index.ts';
 import { IDENTITY, multiply } from './math.ts';
 import { drawProp } from './prop.ts';
@@ -147,6 +149,8 @@ export interface RigOutline {
 export interface RigDrawing {
   node: DrawNode;
   rigOutline: RigOutline;
+  /** Where the props in the hands are, from their own pixels. */
+  held?: Partial<Record<Hand, Matrix>>;
 }
 
 export interface DrawOptions {
@@ -154,6 +158,8 @@ export interface DrawOptions {
   facing: 1 | -1;
   /** The talking and the expression of a character, `RESTING_FACE` if not set. */
   face?: Face;
+  /** The props in the hands of a jointed character. */
+  held?: Partial<Record<Hand, HeldProp>>;
 }
 
 /**
@@ -193,13 +199,14 @@ export interface Bounds {
 /**
  * The box around the parts of a drawing, or null if it has none. The drawn
  * limbs and the shadow don't count, so this is a little smaller than what
- * shows.
+ * shows. The box of a character doesn't count the props that it holds.
  */
 export function partBounds(node: DrawNode): Bounds | null {
   const xs: number[] = [];
   const ys: number[] = [];
   const visit = (n: DrawNode, m: Matrix) => {
     if (n.type === 'group') {
+      if (n.actor !== undefined) return;
       const g = n.transform ? multiply(m, n.transform) : m;
       n.children.forEach((c) => visit(c, g));
     } else if (n.type === 'part') {

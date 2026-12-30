@@ -1,5 +1,6 @@
 export type { Camera, SceneActor } from './background.ts';
 export {
+  actorScaleAt,
   clampCamera,
   drawScene,
   groundDepth,
@@ -101,6 +102,20 @@ export {
 } from './faces.ts';
 export type { Library, PlacedActor, SceneFrame, WalkPreview } from './frame.ts';
 export { actorKind, sceneFrame, walkPreview } from './frame.ts';
+export type { Hold } from './hold.ts';
+export {
+  gripOfHold,
+  gripsOf,
+  hasArms,
+  holdOf,
+  holdPose,
+  holdsAt,
+  REACH_TIME,
+  reachOf,
+  sceneHolds,
+  sortedArms,
+} from './hold.ts';
+export type { HeldProp } from './jointed/arms.ts';
 export { clamp } from './math.ts';
 export type { DrawEntry } from './order.ts';
 export { defaultDrawOrder, drawOrder } from './order.ts';

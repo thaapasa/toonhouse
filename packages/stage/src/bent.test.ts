@@ -21,14 +21,15 @@ const node = (
   ...more,
 });
 const still = node((x, y) => [x, y]);
+/** The points of the path as x and y in turn, in the units of the grid. */
 const numbers = (d: string) =>
-  d.match(/-?\d+/g)!.map((n) => Number(n) * BENT_UNIT);
+  [...parsePath(d).points].map((n) => n * BENT_UNIT);
 
 describe('bent paths', () => {
   it('stay as they are when the corners stay', () => {
     const d = bentPath(parsePath('M10 20l20 0v30h-20z'), still);
     expect(d.startsWith('M100 200')).toBe(true);
-    expect(d.endsWith('Z')).toBe(true);
+    expect(d.endsWith('z')).toBe(true);
     expect(Math.max(...numbers(d))).toBe(50);
   });
 
@@ -46,7 +47,8 @@ describe('bent paths', () => {
       bentPath(parsePath('M10 40L10 90'), lean),
     );
     expect([x0, y0]).toEqual([10, 40]);
-    expect(rest.slice(-2)).toEqual([50, 90]);
+    expect(rest.at(-2)).toBeCloseTo(50);
+    expect(rest.at(-1)).toBeCloseTo(90);
   });
 
   it('throw on an unknown command', () => {

@@ -826,9 +826,31 @@ export interface PropRig extends RigBase {
   shadow?: { rx: number; ry: number };
   /**
    * Where a character can hold the prop. The first grip is the default. A prop
-   * without grips can't be held.
+   * without grips is held in the middle.
    */
   grips?: PropGrip[];
+  /** How a character carries the prop, in front of it if not set. */
+  hold?: PropHold;
+}
+
+/**
+ * How an arm carries a prop: `up` with the handle in a raised fist, as a sword
+ * or a torch, `front` in front of the body, `hang` down from the hand, as a
+ * lantern, and `staff` upright with its end on the ground.
+ */
+export type HoldPose = 'up' | 'front' | 'hang' | 'staff';
+
+export interface PropHold {
+  pose: HoldPose;
+  /**
+   * Where the working end of the prop points while it is carried, in degrees
+   * clockwise from up, for a character that faces right. If not set, a prop
+   * that is held `up` leans forward, a `staff` points up, and the others stay
+   * as they are drawn.
+   */
+  angle?: number;
+  /** Whether the prop covers the hand, as a shield does. */
+  coversHand?: boolean;
 }
 
 /** A point of a prop that a hand closes around. */

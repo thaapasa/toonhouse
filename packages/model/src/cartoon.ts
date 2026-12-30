@@ -1,5 +1,6 @@
 import type { Pt } from './geometry.ts';
 import type { ClipId } from './pose.ts';
+import type { HoldPose } from './rig.ts';
 import type { SceneSky, SceneWeather } from './sky.ts';
 
 /**
@@ -142,7 +143,61 @@ export interface Actor {
    * until the next one, and the order doesn't matter, only the times.
    */
   expressions?: Expression[];
+  /**
+   * What the arms do apart from the actions of the body, such as holding a
+   * prop. The arm actions of the same hand and type don't overlap, and the
+   * order doesn't matter. Only the jointed characters use them.
+   */
+  arms?: ArmAction[];
 }
+
+/**
+ * A hand by its side in the picture. The near hand is in front of the body and
+ * the far one behind it, whichever way the actor faces.
+ */
+export type Hand = 'near' | 'far';
+
+interface ArmActionBase {
+  /** Unique within the arm actions of its actor. */
+  id: string;
+  /** When the arm starts to move, in seconds from the start of the scene. */
+  t: number;
+  hand: Hand;
+}
+
+/** An arm that waves while the body does something else. */
+export interface WaveAction extends ArmActionBase {
+  type: 'wave';
+  /** How long the arm waves, in seconds. */
+  length: number;
+}
+
+/**
+ * An actor that picks up a prop, carries it and puts it down. If the action
+ * starts at 0, the actor has the prop from the start. If another hand takes the
+ * prop before the end, the actor gives it to that hand.
+ */
+export interface HoldAction extends ArmActionBase {
+  type: 'hold';
+  /** The id of the actor that is the prop. */
+  prop: string;
+  /**
+   * How long the action takes with the picking up and the putting down, in
+   * seconds. Without it, the actor holds the prop until the scene ends.
+   */
+  length?: number;
+  /** The id of the grip of the prop, the first grip that suits if not set. */
+  grip?: string;
+  /** How the arm carries the prop, as the prop says if not set. */
+  pose?: HoldPose;
+  /**
+   * Where the ground point of the prop goes when the actor puts it down, on
+   * the ground layer, in frame pixels. In front of the actor if not set.
+   */
+  to?: Pt;
+}
+
+export type ArmAction = WaveAction | HoldAction;
 
 /** How the face of an actor looks from `t` until its next expression. */
 export interface Expression {

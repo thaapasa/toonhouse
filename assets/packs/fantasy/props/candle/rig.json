@@ -64,6 +64,10 @@
       "angle": 0
     }
   ],
+  "hold": {
+    "pose": "up",
+    "angle": 0
+  },
   "colorSettings": [
     {
       "id": "wax",

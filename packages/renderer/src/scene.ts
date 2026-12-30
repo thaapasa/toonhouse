@@ -536,6 +536,7 @@ export function minSceneLength(scene: Scene): number {
       ...a.actions,
       ...(a.talks ?? []),
       ...(a.expressions ?? []),
+      ...(a.arms ?? []),
     ]),
     ...(scene.bubbles ?? []),
     ...(scene.camera?.entries ?? []),
@@ -547,7 +548,7 @@ export function minSceneLength(scene: Scene): number {
 
 /**
  * The length of a scene in seconds. It is the length that the user has set,
- * or else a few seconds after the last action, bubble or expression starts
+ * or else a few seconds after the last action, arm action, bubble or expression starts
  * or ends, in whole seconds, and at least `MIN_SCENE_LENGTH`. `kindOf` gives
  * the rig kind of an actor.
  *
@@ -578,6 +579,8 @@ export function sceneLength(
   }
   for (const actor of scene.actors) {
     for (const e of actor.expressions ?? []) end = Math.max(end, e.t);
+    for (const a of actor.arms ?? [])
+      end = Math.max(end, a.t + (a.length ?? 0));
   }
   const talkEnd = Math.max(
     0,

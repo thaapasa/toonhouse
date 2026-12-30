@@ -40,6 +40,10 @@
       "angle": 101
     }
   ],
+  "hold": {
+    "pose": "up",
+    "angle": 20
+  },
   "colorSettings": [
     {
       "id": "blade",

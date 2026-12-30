@@ -32,6 +32,9 @@
       "angle": 0
     }
   ],
+  "hold": {
+    "pose": "hang"
+  },
   "colorSettings": [
     {
       "id": "pouch",

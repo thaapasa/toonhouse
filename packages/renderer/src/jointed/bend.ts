@@ -66,6 +66,32 @@ export class Bend {
     return a;
   }
 
+  /**
+   * The offset `u`, or less on the inner side of a tight bend. Points farther
+   * in than the center of the bend would cross each other, so a wide cloth
+   * gathers into a crease there instead.
+   */
+  gathered(u: number, v: number): number {
+    let out = u;
+    let before = this.start;
+    for (const j of this.joints) {
+      // The turn for each pixel in the middle of the joint, where it is most.
+      const turn = (0.75 * (j.angle - before)) / j.soft;
+      before = j.angle;
+      if (u * turn >= 0) continue;
+      const room = 0.98 / Math.abs(turn);
+      const part = Math.abs(u) / room;
+      // Most of it stays as it is, and the rest gets closer and closer.
+      if (part <= 0.7) continue;
+      const limited =
+        Math.sign(u) * room * (0.7 + 0.3 * Math.tanh((part - 0.7) / 0.3));
+      const away = Math.abs(v - j.at) / j.soft;
+      const near = lerp(limited, u, smoothstep(0.5, 1.5, away));
+      if (Math.abs(near) < Math.abs(out)) out = near;
+    }
+    return out;
+  }
+
   at(u: number, v: number): Pt {
     const f = v / STEP - this.first;
     const i = clamp(Math.floor(f), 0, this.points.length - 2);

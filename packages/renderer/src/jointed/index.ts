@@ -1,5 +1,6 @@
 // Draws a jointed rig: a person with drawn limbs and clothes that bend.
 import type {
+  Hand,
   Hanging,
   HeadTurn,
   JointedFrame,
@@ -13,8 +14,19 @@ import type {
 import type { DrawNode, DrawOptions, RigDrawing } from '../draw.ts';
 import { partNode, placed, rigOutline } from '../drawKit.ts';
 import { RESTING_FACE } from '../faces.ts';
-import { add, clamp, deg, lerp, rotate, smoothstep, sub } from '../math.ts';
+import {
+  add,
+  clamp,
+  deg,
+  lerp,
+  multiply,
+  rotate,
+  scaling,
+  smoothstep,
+  sub,
+} from '../math.ts';
 import { arrange, layered, type SlotDrawing } from '../order.ts';
+import { bentToReach, heldMatrix, holdingHand, layeredArm } from './arms.ts';
 import { Bend, bentNode, xAt } from './bend.ts';
 import { blendedPose } from './blend.ts';
 import {
@@ -26,7 +38,7 @@ import {
   scaleOf,
 } from './body.ts';
 import { faceNodes, lookAt, openness } from './face.ts';
-import type { Arm, BodyPose } from './motions.ts';
+import type { BodyPose } from './motions.ts';
 import { clipLength } from './time.ts';
 import type { Foot } from './walk.ts';
 
@@ -63,12 +75,12 @@ const HEAD_CELLS = 10;
 export function drawJointed(
   rig: JointedRig,
   frame: JointedFrame,
-  { facing, face = RESTING_FACE }: DrawOptions,
+  { facing, face = RESTING_FACE, held }: DrawOptions,
 ): RigDrawing {
   const body = bodyOf(rig);
   const { motion, cycle } = frame.pose;
   const { play } = frame;
-  const pose = blendedPose(body, {
+  const clipPose = blendedPose(body, {
     motion,
     t: cycle * clipLength(motion),
     since: play?.since ?? Infinity,
@@ -76,6 +88,7 @@ export function drawJointed(
     travel: play?.travel ?? 0,
     ...(play?.before && { before: play.before }),
   });
+  const pose = bentToReach(rig, body, clipPose, frame.arms);
   const look = lookAt(frame.look?.camera ?? false, frame.look?.since);
   const { parts } = rig;
   const open = openness(rig, face);
@@ -146,35 +159,58 @@ export function drawJointed(
       rigid(parts.foot.pivot, l.ankle, l.pitch, scaleOf(rig, 'foot')),
     );
 
-  const armNear = armBend(
-    rig,
-    body,
-    pose.armNear,
-    torso(rig.torso.shoulderNear),
-  );
-  const armFar = armBend(
-    rig,
-    body,
-    pose.armFar,
-    torso(rig.torso.shoulderFar),
-    rig.hips.far.y,
-  );
+  const armAt = (side: Hand, shoulder: Pt, ground: number) =>
+    armBend(
+      rig,
+      body,
+      layeredArm(
+        rig,
+        body,
+        pose,
+        side === 'near' ? pose.armNear : pose.armFar,
+        shoulder,
+        ground,
+        side,
+        frame.arms?.[side] ?? [],
+      ),
+      shoulder,
+    );
+  const armNear = armAt('near', torso(rig.torso.shoulderNear), 0);
+  const armFar = armAt('far', torso(rig.torso.shoulderFar), rig.hips.far.y);
   const arm = (a: ArmBend) =>
     piece('arm', a.place, {
       bent: [1, rowsOf(parts.arm.height, scaleOf(rig, 'arm').y)],
     });
-  const hand = (a: ArmBend, open: number): SlotDrawing => {
-    const id = open > 0 ? 'handOpen' : 'hand';
+  const flip = scaling(facing, 1);
+  const heldAt: NonNullable<RigDrawing['held']> = {};
+  const hand = (a: ArmBend, side: Hand): SlotDrawing => {
+    const prop = held?.[side];
+    const open = prop ? 0 : a.open;
+    const id = prop ? holdingHand(rig) : open > 0 ? 'handOpen' : 'hand';
     const scale = scaleOf(rig, id);
-    return piece(
+    const drawn = piece(
       id,
       rigid(
-        parts[id].pivot,
+        parts[id]!.pivot,
         a.wrist,
-        a.hand + deg(rig.hands[id].angle),
+        a.hand + deg(rig.hands[id]?.angle ?? 0),
         open > 0 ? { x: scale.x * lerp(0.45, 1, open), y: scale.y } : scale,
       ),
     );
+    if (!prop) return drawn;
+    const at = heldMatrix(rig, prop, a, sway);
+    heldAt[side] = multiply(flip, at);
+    const node: DrawNode = {
+      type: 'group',
+      actor: prop.actor,
+      transform: at,
+      children: [prop.node],
+    };
+    // The prop goes with the hand in the draw order of the character.
+    return {
+      ...drawn,
+      nodes: prop.coversHand ? [...drawn.nodes, node] : [node, ...drawn.nodes],
+    };
   };
 
   // The head.
@@ -203,7 +239,7 @@ export function drawJointed(
   const cloakAt = rig.torso.cloak && torso(rig.torso.cloak);
   const skirt = parts.skirt && rig.skirt;
   const character = arrange(rig, {
-    handFar: hand(armFar, pose.armFar.open),
+    handFar: hand(armFar, 'far'),
     armFar: arm(armFar),
     footFar: foot(far),
     legFar: leg(far),
@@ -243,7 +279,7 @@ export function drawJointed(
         },
       ],
     },
-    handNear: hand(armNear, pose.armNear.open),
+    handNear: hand(armNear, 'near'),
     armNear: arm(armNear),
   });
 
@@ -288,6 +324,7 @@ export function drawJointed(
       ],
       facing,
     ),
+    ...(held && { held: heldAt }),
   };
 }
 
@@ -424,23 +461,19 @@ interface ArmBend {
   elbow: Pt;
   wrist: Pt;
   hand: number;
+  open: number;
+  /** How far a wave turned what the hand holds. */
+  turned: number;
+  slip: number;
 }
 
 function armBend(
   rig: JointedRig,
   body: Body,
-  arm: Arm,
+  arm: ReturnType<typeof layeredArm>,
   shoulder: Pt,
-  ground = 0,
 ): ArmBend {
-  let { upper, fore } = arm;
-  if (arm.reach) {
-    const { at, weight } = arm.reach;
-    const target = sub({ x: at.x, y: at.y + ground }, shoulder);
-    const [u, f] = limbAngles(target, body.upperArm, body.forearm, -1);
-    upper = lerp(upper, u, weight);
-    fore = lerp(fore, f, weight);
-  }
+  const { upper, fore } = arm;
   const { pivot, height } = rig.parts.arm;
   const scale = scaleOf(rig, 'arm');
   const bend = new Bend(
@@ -460,6 +493,9 @@ function armBend(
     elbow: add(shoulder, bend.at(0, body.upperArm)),
     wrist: add(shoulder, bend.at(0, body.upperArm + body.forearm)),
     hand: arm.hand,
+    open: arm.open,
+    turned: arm.turned,
+    slip: arm.slip,
   };
 }
 
@@ -595,10 +631,8 @@ function skirtPlace(
     // Points past the edge, such as the outline, move as far as the edge.
     const part = Math.abs(side) < 1 ? 1 : clamp(u / side, 0, 1);
     const fall = v > body.thigh ? body.thigh + (v - body.thigh) * squeeze : v;
-    return add(
-      pose.hip,
-      bend.at(u * tight(side, v) + extraAt(list, v) * part, fall),
-    );
+    const across = u * tight(side, v) + extraAt(list, v) * part;
+    return add(pose.hip, bend.at(bend.gathered(across, fall), fall));
   };
 }
 

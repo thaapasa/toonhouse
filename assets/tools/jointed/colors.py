@@ -9,7 +9,7 @@ It reads `redraw/presets.json`, which has the settings in the order of the app:
 The first preset is the drawing as it is, with the colors of `redraw/roles.json`.
 The others give their color to each of the roles. A color comes from the list
 below by its name, or after a `=`. If a role has a `-shadow` role, that one gets
-a darker color. Skin also colors the blush and the lower lip.
+a darker color, and a `-light` role gets a lighter one. Skin also colors the blush and the lower lip.
 """
 
 import colorsys
@@ -98,6 +98,8 @@ def main(folder):
                 colors[role] = color
                 if f"{role}-shadow" in drawn:
                     colors[f"{role}-shadow"] = color and shadow(color, setting)
+                if f"{role}-light" in drawn:
+                    colors[f"{role}-light"] = color and mix(color, "#ffffff", 0.5)
                 if role == "skin":
                     if "blush" in drawn:
                         colors["blush"] = color and mix(color, "#e0603c", 0.16)

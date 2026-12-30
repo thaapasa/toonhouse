@@ -108,7 +108,7 @@ describe('scene frame', () => {
       library,
       0,
     ).actors[0]!;
-    expect(p.drawing.scale).toBe(2);
+    expect(p.drawing!.scale).toBe(2);
     expect(p.colors).toMatchObject(red.colors);
   });
 

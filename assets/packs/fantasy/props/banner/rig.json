@@ -58,6 +58,9 @@
       "angle": 0
     }
   ],
+  "hold": {
+    "pose": "staff"
+  },
   "colorSettings": [
     {
       "id": "wood",

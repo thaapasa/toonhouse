@@ -166,6 +166,13 @@ export const v2 = {
           ],
         },
         {
+          id: 'c0a1b2c3-1c2d-4e3f-9a4b-5c6d7e8f9a0b',
+          asset: { kind: 'prop', id: 'fantasy/lantern' },
+          at: { x: 780, y: 985 },
+          facing: 1,
+          actions: [],
+        },
+        {
           id: '9b1c2d3e-d0c1-4cbd-9fe2-6bad0cedf0fd',
           asset: {
             kind: 'character',
@@ -176,6 +183,52 @@ export const v2 = {
             y: 980,
           },
           facing: 1,
+          arms: [
+            {
+              id: '1c0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 0,
+              hand: 'near',
+              type: 'hold',
+              prop: 'c0a1b2c3-1c2d-4e3f-9a4b-5c6d7e8f9a0b',
+              length: 4,
+              grip: 'ring',
+              pose: 'hang',
+              to: { x: 820.5, y: 985 },
+            },
+            {
+              id: '2c0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 5,
+              hand: 'far',
+              type: 'hold',
+              prop: 'c0a1b2c3-1c2d-4e3f-9a4b-5c6d7e8f9a0b',
+              length: 2,
+              pose: 'front',
+            },
+            {
+              id: '3c0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 8,
+              hand: 'near',
+              type: 'hold',
+              prop: 'c0a1b2c3-1c2d-4e3f-9a4b-5c6d7e8f9a0b',
+              length: 2,
+              pose: 'up',
+            },
+            {
+              id: '4c0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 11,
+              hand: 'near',
+              type: 'hold',
+              prop: 'c0a1b2c3-1c2d-4e3f-9a4b-5c6d7e8f9a0b',
+              pose: 'staff',
+            },
+            {
+              id: '5c0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 1,
+              hand: 'far',
+              type: 'wave',
+              length: 1.5,
+            },
+          ],
           actions: [
             {
               id: '1b0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',

@@ -160,7 +160,15 @@ for something else or too vague.
 - **Pivot point**: the point where a bone joins its parent and turns. Not:
   joint, anchor.
 - **Grip point**: the point of a prop where a hand holds it, and the point of a
-  hand that goes there. The rigs have them, but holding a prop is planned.
+  hand that goes there.
+- **Arm action**: an action for one hand of a jointed character, next to the
+  action of its body. It is either a wave or a hold. The hand lane of the actor
+  on the timeline shows it.
+- **Hold**: the arm action in which an actor picks up a prop, carries it, and
+  puts it down or gives it to another actor. The actor is the **holder**.
+- **Near hand**, **far hand**: the hand on the side of the viewer, and the hand
+  on the other side of the body. Not: left hand, right hand, because they swap
+  places when the actor turns around.
 - **Character view**: the side that a character is drawn from, such as the side
   view or the front view. For now, only the head of a jointed character has a
   front view. Not: the view of the camera.

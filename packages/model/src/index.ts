@@ -9,6 +9,7 @@ export type {
   Actor,
   ActorAsset,
   ActorSettings,
+  ArmAction,
   Bubble,
   BubbleBorder,
   BubbleFontId,
@@ -21,9 +22,12 @@ export type {
   ColorChoice,
   Expression,
   ExpressionKind,
+  Hand,
+  HoldAction,
   Scene,
   SceneCamera,
   TalkSpan,
+  WaveAction,
 } from './cartoon.ts';
 export {
   CARTOON_VERSION,
@@ -36,6 +40,7 @@ export {
 export { talkActionsToSpans } from './converters.ts';
 export type { Matrix, Pt } from './geometry.ts';
 export type {
+  ArmLayer,
   BirdFrame,
   BirdPose,
   Clip,
@@ -70,6 +75,7 @@ export type {
   EyeFace,
   Hanging,
   HeadTurn,
+  HoldPose,
   JointedFace,
   JointedFrontFace,
   JointedHand,
@@ -82,6 +88,7 @@ export type {
   PatternKind,
   PropBone,
   PropGrip,
+  PropHold,
   PropRig,
   PropSway,
   RabbitHead,
