@@ -1,4 +1,6 @@
+import { CONTENT_LIMITS } from '@toonhouse/api';
 import type {
+  Action,
   Actor,
   ArmAction,
   Background,
@@ -60,6 +62,19 @@ const hold = (id: string, t: number, length?: number): ArmAction => ({
   prop: 'p',
   ...(length !== undefined && { length }),
 });
+const act = (id: string, t: number, more: Partial<Action> = {}): Action => ({
+  id,
+  t,
+  clip: 'dance',
+  ...more,
+});
+const stateAt = (s: Scene, i: number, t: number) =>
+  actorStateAt(cast(s).actors[i]!, 'jointed', place.bg, t);
+const pick = (s: Scene, propId: string, t: number, id: string) =>
+  pickUp(cast(s), place, 'a', propId, t, () => `${id}${count++}`)!.edit(s);
+let count = 0;
+const times = (s: Scene, i = 0) =>
+  s.actors[i]!.actions.toSorted((a, b) => a.t - b.t).map((a) => a.id);
 
 describe('picking up', () => {
   it('starts at the playhead if the prop is in reach', () => {
@@ -115,9 +130,106 @@ describe('picking up', () => {
     const next = pickUp(cast(s), place, 'a', 'q', 2, ids())!.edit(s);
     expect(armsOf(next, 'a')[1]!.hand).toBe('far');
   });
+
+  it('takes a prop with the hand that is free after the walk', () => {
+    const far = scene(actor('a', 400), prop('p', 1600), prop('q', 1650));
+    for (const [first, second] of [
+      ['p', 'q'],
+      ['q', 'p'],
+    ] as const) {
+      const next = pick(pick(far, first, 2, 'x'), second, 2, 'y');
+      const [one, two] = armsOf(next, 'a');
+      expect(one!.hand).not.toBe(two!.hand);
+      expect(holds(next).map((h) => h.end)).toEqual([Infinity, Infinity]);
+    }
+  });
+
+  it('moves the later actions to after the walk, in the same order', () => {
+    const s = scene(
+      actor('a', 300, {
+        actions: [act('old', 0), act('d', 4), act('e', 5), act('z', 60)],
+      }),
+      prop('p', 1200),
+    );
+    const next = pick(s, 'p', 2, 'w');
+    const { grab } = holds(next)[0]!;
+    const byId = new Map(next.actors[0]!.actions.map((a) => [a.id, a.t]));
+    expect(times(next)).toEqual([
+      'old',
+      expect.stringMatching(/^w/),
+      'd',
+      'e',
+      'z',
+    ]);
+    expect(byId.get('d')).toBeCloseTo(grab, 3);
+    expect(byId.get('e')! - byId.get('d')!).toBeCloseTo(1, 3);
+    // The hand is at the prop when it takes it.
+    expect(Math.abs(stateAt(next, 0, grab).at.x - 1200)).toBeLessThan(150);
+  });
+
+  it('leaves the later actions if the walk ends before them', () => {
+    const s = scene(
+      actor('a', 800, { actions: [act('z', 60)] }),
+      prop('p', 1200),
+    );
+    expect(pick(s, 'p', 2, 'w').actors[0]!.actions[0]!.t).toBe(60);
+  });
+
+  it('keeps an action at the playhead', () => {
+    const s = scene(
+      actor('a', 800, { actions: [act('d', 2)] }),
+      prop('p', 1200),
+    );
+    expect(times(pick(s, 'p', 2, 'w'))).toHaveLength(2);
+  });
+
+  it('moves a later pickup with its walk', () => {
+    const s = scene(actor('a', 400), prop('p', 1600), prop('q', 900));
+    const next = pick(pick(s, 'p', 4, 'x'), 'q', 2, 'y');
+    for (const h of holds(next))
+      expect(
+        Math.abs(stateAt(next, 0, h.grab).at.x - h.prop.at.x),
+      ).toBeLessThan(150);
+    expect(holds(next).map((h) => h.prop.id)).toEqual(['q', 'p']);
+  });
+
+  it('makes a scene with a set length longer if the actions move', () => {
+    const s = {
+      ...scene(actor('a', 300, { actions: [act('d', 4)] }), prop('p', 1200)),
+      length: 5,
+    };
+    const next = pick(s, 'p', 2, 'w');
+    const moved = next.actors[0]!.actions.find((a) => a.id === 'd')!.t - 4;
+    expect(next.length).toBeCloseTo(5 + moved, 3);
+  });
 });
 
 describe('giving', () => {
+  it('keeps the prop in the hand until the taker has it', () => {
+    const s = scene(
+      actor('a', 400, { arms: [hold('h', 0, 5.8)] }),
+      actor('b', 1200),
+      prop('p', 0),
+    );
+    const next = giveTo(cast(s), place, holds(s)[0]!, 'b', 3, ids())!.edit(s);
+    const [first, second] = holds(next);
+    expect(second!.grab).toBeGreaterThan(5.8);
+    expect(first).toMatchObject({ given: true, end: second!.grab });
+  });
+
+  it('moves the later actions of the giver', () => {
+    const s = scene(
+      actor('a', 400, { arms: [hold('h', 0)], actions: [act('d', 4)] }),
+      actor('b', 1200),
+      prop('p', 0),
+    );
+    const next = giveTo(cast(s), place, holds(s)[0]!, 'b', 2, ids())!.edit(s);
+    expect(next.actors[0]!.actions.find((a) => a.id === 'd')!.t).toBeCloseTo(
+      holds(next)[1]!.grab,
+      3,
+    );
+  });
+
   it('ends the hold of the giver when the taker has the prop', () => {
     const s = scene(
       actor('a', 400, { arms: [hold('h', 0)] }),
@@ -158,6 +270,24 @@ describe('arm actions', () => {
       t: 2,
       length: 1,
     });
+  });
+
+  it('never get shorter than the server saves', () => {
+    const { min } = CONTENT_LIMITS.armLength;
+    const arms = [hold('h', 0), hold('k', 0), hold('l', 0.05, 0.1)];
+    const parts = ['block', 'start', 'end'] as const;
+    const edited = [
+      ...arms.map((a) => setArmLength(arms, a.id, 0)),
+      ...arms.map((a) => putDown(arms, a.id, 0).arms),
+      ...arms.flatMap((a) =>
+        parts.flatMap((part) =>
+          [0, 0.04, 0.07, 3].map((t) => dragArm(arms, a.id, part, t)),
+        ),
+      ),
+    ];
+    for (const { length } of edited.flat())
+      if (length !== undefined) expect(length).toBeGreaterThanOrEqual(min);
+    expect(setArmLength(arms, 'h', 5)[0]!.length).toBe(min);
   });
 
   it('lose and get an end', () => {

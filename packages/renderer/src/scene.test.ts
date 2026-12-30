@@ -200,6 +200,21 @@ describe('actor state', () => {
   });
 });
 
+describe('the changes before a clip', () => {
+  it('go back only as far as the blend uses them', () => {
+    const clips = ['dance', 'idle'] as const;
+    const actions = Array.from({ length: 40 }, (_, i) => ({
+      id: `${i}`,
+      t: i + 1,
+      clip: clips[i % 2]!,
+    }));
+    const a = actor(actions);
+    const { play } = actorStateAt(a, 'jointed', flat, 40.5).jointed!;
+    expect(play!.before!.before).toBeDefined();
+    expect(play!.before!.before!.before).toBeUndefined();
+  });
+});
+
 describe('a walk on the ground', () => {
   const far = { x: 20000, y: 700 };
   const moving = (kind: ClipKind) =>

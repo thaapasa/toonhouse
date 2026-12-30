@@ -21,7 +21,7 @@ import { bubbleEnd } from './bubbles/bubble.ts';
 import { cameraEntryEnd } from './camera.ts';
 import type { CastActor, CastScene } from './cast.ts';
 import { clipOf, restClip } from './clips/index.ts';
-import { BLEND_TIME } from './jointed/blend.ts';
+import { BLEND_DEPTH, BLEND_TIME } from './jointed/blend.ts';
 import { changeEnd } from './sky.ts';
 
 /** The frames a second that the editor, the player and export step by. */
@@ -371,12 +371,20 @@ function stretchAt(
 const travelOf = (s: Stretch, kind: ClipKind) =>
   s.moving ? clipSpeed(clipOf(kind, s.state.clip)) * s.speed : 0;
 
-/** What a jointed character did before the clip of `s`, to blend from. */
-function momentBefore(s: Stretch, kind: ClipKind): JointedMoment | undefined {
-  const last = s.before?.();
+/**
+ * What a jointed character did before the clip of `s`, to blend from. It goes
+ * only `depth` changes back, because the blend doesn't use the ones before.
+ */
+function momentBefore(
+  s: Stretch,
+  kind: ClipKind,
+  depth = BLEND_DEPTH,
+): JointedMoment | undefined {
+  const last = depth > 0 ? s.before?.() : undefined;
   if (!last) return undefined;
   const since = s.started - last.started;
-  const before = since < BLEND_TIME ? momentBefore(last, kind) : undefined;
+  const before =
+    since < BLEND_TIME ? momentBefore(last, kind, depth - 1) : undefined;
   return {
     motion: last.state.clip,
     t: last.state.clipT,

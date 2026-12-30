@@ -15,6 +15,7 @@ import type {
   WaveAction,
 } from '@toonhouse/model';
 import {
+  actorEnd,
   actorScaleAt,
   actorStateAt,
   type CastActor,
@@ -22,6 +23,7 @@ import {
   clamp,
   type Hold,
   holdsAt,
+  minSceneLength,
   REACH_TIME,
   reachOf,
   sceneHolds,
@@ -31,10 +33,12 @@ import {
 import {
   type BlockDrag,
   MIN_BLOCK_LENGTH,
+  NEW_BLOCK_LENGTH,
   newBlockLength,
   TIME_STEP,
 } from './blockEdit.ts';
 import {
+  SAME_TIME,
   savedPoint,
   savedTime,
   startAction,
@@ -44,6 +48,10 @@ import {
 } from './sceneEdit.ts';
 
 const L = CONTENT_LIMITS;
+
+/** A length that the server saves. */
+const savedLength = (length: number) =>
+  clamp(savedTime(length), L.armLength.min, L.armLength.max);
 
 /** What the user has selected in the hand lane of an actor. */
 export interface ArmSelection {
@@ -95,10 +103,24 @@ export const heldBy = (
     .filter((h) => h.holder.id === actorId && h.action.t <= t && t < h.end)
     .reverse();
 
-/** A hand that holds nothing at `t`, the near one first. */
-function freeHand(holds: readonly Hold[], actorId: string, t: number): Hand {
-  const busy = heldBy(holds, actorId, t).map((h) => h.action.hand);
-  return busy.includes('near') && !busy.includes('far') ? 'far' : 'near';
+/**
+ * A hand that holds nothing from `t` on for `length` seconds, the near one
+ * first. If neither is free that long, it is the one that is free longer,
+ * because the next hold of the same hand ends a hold.
+ */
+function freeHand(
+  holds: readonly Hold[],
+  actorId: string,
+  t: number,
+  length = Infinity,
+): Hand {
+  const freeFor = (hand: Hand) => {
+    const own = holds.filter(
+      (h) => h.holder.id === actorId && h.action.hand === hand && h.end > t,
+    );
+    return Math.min(length, ...own.map((h) => Math.max(0, h.action.t - t)));
+  };
+  return freeFor('far') > freeFor('near') ? 'far' : 'near';
 }
 
 /** How far in front of an actor a thing is good to take, in legs. */
@@ -132,23 +154,108 @@ function walkTo(
   return { path: [to], to };
 }
 
-/** Adds the walk at `t`, if any. Gives when the actor gets there too. */
+/** The actions of the body and the arms of an actor. */
+type Doings = Pick<CastActor, 'actions' | 'arms'>;
+
+/**
+ * Adds a walk at `t` that ends with the actor reaching for something. The
+ * actions and the holds that would start before the hand gets there move to
+ * start after it, in the same order. Otherwise they would stop the walk, or
+ * the actor would take their props from somewhere else. The ones after them
+ * move as far as they need. The start of a wave and the end of a hold move
+ * with the action that they are in.
+ */
 function withWalk(
-  scene: Scene,
   actor: CastActor,
   place: Place,
   t: number,
   id: string,
-  walk: { path: Pt[] } | null,
-): { scene: Scene; t: number } {
-  if (!walk) return { scene, t };
-  const action: Action = { id, t, clip: 'walk', path: walk.path };
-  const actions = startAction(actor.actions, action);
-  const time = walkTime({ ...actor, actions }, 'jointed', place.bg, action);
-  return {
-    scene: updateActions(scene, actor.id, (a) => startAction(a, action)),
-    t: savedTime(t + (time ?? 0)),
+  path: Pt[],
+): Doings & { t: number; shift: number } {
+  const walk: Action = { id, t, clip: 'walk', path };
+  const isLater = (a: Action) => a.t >= t - SAME_TIME;
+  const placed = [...actor.actions.filter((a) => !isLater(a)), walk];
+  const time = walkTime(
+    { ...actor, actions: placed },
+    'jointed',
+    place.bg,
+    walk,
+  );
+  const start = savedTime(t + (time ?? 0));
+  const later: { id: string; t: number; body?: Action }[] = [
+    ...actor.actions
+      .filter(isLater)
+      .map((body) => ({ id: body.id, t: body.t, body })),
+    ...(actor.arms ?? []).filter((a) => a.type === 'hold' && a.t > t),
+  ].sort((a, b) => a.t - b.t);
+
+  const moved: { id: string; from: number; to: number }[] = [];
+  // When the body has nothing more to do, or null if its clip goes on.
+  let bodyEnd: number | null = start + REACH_TIME;
+  let armsEnd = bodyEnd;
+  for (const item of later) {
+    const last = moved.at(-1);
+    let earliest = last ? last.to + item.t - last.from : armsEnd;
+    if (bodyEnd !== null)
+      earliest = Math.min(earliest, Math.max(bodyEnd, armsEnd));
+    if (earliest <= item.t) break;
+    const to = savedTime(earliest);
+    moved.push({ id: item.id, from: item.t, to });
+    if (item.body) {
+      placed.push({ ...item.body, t: to });
+      const end = actorEnd({ ...actor, actions: placed }, 'jointed', place.bg);
+      bodyEnd = end > to ? end : null;
+    } else armsEnd = to + REACH_TIME;
+  }
+  const first = later[moved.length];
+  const shiftAt = (at: number) => {
+    const last = moved.findLast((m) => m.from <= at);
+    return last && !(first && first.t <= at) ? last.to - last.from : 0;
   };
+  const newStart = new Map(moved.map((m) => [m.id, m.to]));
+  const arms = actor.arms?.map((a): ArmAction => {
+    const from = newStart.get(a.id) ?? savedTime(a.t + shiftAt(a.t));
+    // A wave keeps its length, and a hold ends where it did in the actions.
+    if (a.type === 'wave') return { ...a, t: from };
+    if (a.length === undefined) return { ...a, t: from };
+    const end = a.t + a.length;
+    const by = end + shiftAt(end) - from;
+    return { ...a, t: from, length: savedLength(by) };
+  });
+  return {
+    actions: [
+      ...actor.actions.map((a) => ({ ...a, t: newStart.get(a.id) ?? a.t })),
+      walk,
+    ],
+    ...(arms && { arms }),
+    t: start,
+    shift: first
+      ? 0
+      : Math.max(0, ...moved.slice(-1).map((m) => m.to - m.from)),
+  };
+}
+
+/** The actor with other actions. */
+const withDoings = <T extends Doings>(actor: T, { actions, arms }: Doings) => ({
+  ...actor,
+  actions,
+  ...(arms && { arms }),
+});
+
+/**
+ * Makes a scene with a set length long enough for a hold that starts at `t`,
+ * and for the actions that moved by `shift` seconds.
+ */
+function fitLength(scene: Scene, t: number, shift: number): Scene {
+  if (scene.length === undefined) return scene;
+  const length = Math.max(
+    scene.length + shift,
+    minSceneLength(scene),
+    t + REACH_TIME,
+  );
+  return length > scene.length
+    ? { ...scene, length: savedTime(length) }
+    : scene;
 }
 
 /** The latest time that an arm action can start. */
@@ -161,6 +268,20 @@ interface Taken {
   /** When the hand has the prop. */
   t: number;
 }
+
+/** The holds of a scene after an actor gets other actions. */
+const holdsWith = (
+  scene: CastScene,
+  place: Place,
+  actor: CastActor,
+  doings: Doings | null,
+) =>
+  sceneHolds(
+    doings
+      ? scene.actors.map((a) => (a === actor ? withDoings(a, doings) : a))
+      : scene.actors,
+    place.rigOf,
+  );
 
 /**
  * The actor picks up a prop at `t`, or walks to it first if it is too far. At
@@ -180,7 +301,6 @@ export function pickUp(
   if (!actor || !prop) return null;
   const holds = sceneHolds(scene.actors, place.rigOf);
   const at = holdsAt(holds, place.rigOf, place.bg, t);
-  const hand = freeHand(holds, actorId, t);
   const from = at.of(propId);
   if (from && from.holder.id !== actorId)
     return giveTo(scene, place, from, actorId, t, newId);
@@ -202,24 +322,34 @@ export function pickUp(
       apart: 1,
     });
   }
-  const start = withWalk(scene, actor, place, t, ids.walk, walk).t;
+  const walked = walk && withWalk(actor, place, t, ids.walk, walk.path);
+  const start = walked?.t ?? t;
   const hold: HoldAction = {
     id: ids.hold,
     t: start,
-    hand,
+    hand: freeHand(holdsWith(scene, place, actor, walked), actorId, start),
     type: 'hold',
     prop: propId,
   };
   return {
-    edit: (s) =>
-      updateArms(
-        withWalk(s, actor, place, t, ids.walk, walk).scene,
+    edit(s) {
+      const next = updateArms(
+        walked ? updateActor(s, actorId, (a) => withDoings(a, walked)) : s,
         actorId,
         (arms) => [...arms, hold],
-      ),
+      );
+      return walked ? fitLength(next, start, walked.shift) : next;
+    },
     selection: { actorId, id: hold.id },
     t: start > 0 ? start + REACH_TIME : 0,
   };
+}
+
+/** A hold without an end. */
+function endless(hold: HoldAction): HoldAction {
+  const rest = { ...hold };
+  delete rest.length;
+  return rest;
 }
 
 /** The holder gives its prop to another actor at `t`, and walks there first. */
@@ -246,12 +376,13 @@ export function giveTo(
     y: level ? null : there.y,
     apart: 1.8,
   });
-  const start = withWalk(scene, giver, place, t, ids.walk, walk).t;
+  const walked = walk && withWalk(giver, place, t, ids.walk, walk.path);
+  const start = walked?.t ?? t;
   const hold: HoldAction = {
     id: ids.hold,
     // At 0 the taker would have it from the start.
     t: Math.max(start, TIME_STEP),
-    hand: freeHand(sceneHolds(scene.actors, place.rigOf), takerId, start),
+    hand: freeHand(holdsWith(scene, place, giver, walked), takerId, start),
     type: 'hold',
     prop: from.prop.id,
   };
@@ -259,18 +390,35 @@ export function giveTo(
   const end = walk?.to ?? here;
   const state = actorStateAt(taker, 'jointed', place.bg, start);
   const side = end.x > state.at.x ? 1 : -1;
-  const turn =
-    state.facing !== side && state.clip === 'idle'
-      ? { path: [savedPoint({ x: state.at.x + 2 * side, y: state.at.y })] }
-      : null;
+  const turns =
+    state.facing !== side &&
+    state.clip === 'idle' &&
+    !taker.actions.some((a) => Math.abs(a.t - start) <= SAME_TIME);
+  const turn: Action = {
+    id: ids.turn,
+    t: start,
+    clip: 'walk',
+    path: [savedPoint({ x: state.at.x + 2 * side, y: state.at.y })],
+  };
+  const grab = hold.t + REACH_TIME;
   return {
-    edit: (s) => {
-      const walked = withWalk(s, giver, place, t, ids.walk, walk).scene;
-      const turned = withWalk(walked, taker, place, start, ids.turn, turn);
-      return updateArms(turned.scene, takerId, (arms) => [...arms, hold]);
+    edit(s) {
+      let next = walked
+        ? updateActor(s, giver.id, (a) => withDoings(a, walked))
+        : s;
+      // The giver keeps the prop until the taker has it.
+      next = updateArms(next, giver.id, (arms) =>
+        updateHold(arms, from.action.id, (h) =>
+          h.length !== undefined && h.t + h.length < grab ? endless(h) : h,
+        ),
+      );
+      if (turns)
+        next = updateActions(next, takerId, (a) => startAction(a, turn));
+      next = updateArms(next, takerId, (arms) => [...arms, hold]);
+      return walked ? fitLength(next, hold.t, walked.shift) : next;
     },
     selection: { actorId: takerId, id: hold.id },
-    t: hold.t + REACH_TIME,
+    t: grab,
   };
 }
 
@@ -285,9 +433,7 @@ export function putDown(
 ): { arms: ArmAction[]; t: number } {
   let end = t;
   const next = updateHold(arms, id, (h) => {
-    const length = savedTime(
-      clamp(t - h.t + REACH_TIME, L.armLength.min, L.armLength.max),
-    );
+    const length = savedLength(t - h.t + REACH_TIME);
     end = h.t + length;
     return { ...h, length };
   });
@@ -312,7 +458,7 @@ export function newWave(
   t: number,
 ): WaveAction | null {
   const at = savedTime(Math.min(t, lastStart));
-  const hand = freeHand(holds, actorId, at);
+  const hand = freeHand(holds, actorId, at, NEW_BLOCK_LENGTH);
   const waves = arms.filter(
     (a): a is WaveAction => a.type === 'wave' && a.hand === hand,
   );
@@ -324,6 +470,10 @@ export function newWave(
  * The arm actions after the user drags a part of the action `id` to `t`: the
  * whole action, its start or its end. It stops at the ones beside it. A hold
  * without an end gets one when the user drags its end.
+ *
+ * Two holds of a hand can start so close to each other that the shortest length
+ * doesn't fit between them. The first one then goes on past the start of the
+ * second, which ends it anyway.
  */
 export function dragArm(
   arms: readonly ArmAction[],
@@ -343,15 +493,16 @@ export function dragArm(
   const { length } = action;
   let next: ArmAction;
   if (part === 'end') {
-    const end = clamp(t, action.t + MIN_BLOCK_LENGTH, hi);
-    next = { ...action, length: savedTime(end - action.t) };
+    const end = Math.min(t, hi);
+    next = { ...action, length: savedLength(end - action.t) };
   } else if (part === 'start') {
     const end = length === undefined ? hi : action.t + length;
-    const at = savedTime(clamp(t, lo, Math.max(lo, end - MIN_BLOCK_LENGTH)));
+    const last = end - MIN_BLOCK_LENGTH;
+    const at = last < lo ? action.t : savedTime(clamp(t, lo, last));
     next = {
       ...action,
       t: at,
-      ...(length !== undefined && { length: savedTime(end - at) }),
+      ...(length !== undefined && { length: savedLength(end - at) }),
     };
   } else {
     const last = hi - (length ?? MIN_BLOCK_LENGTH);
@@ -369,11 +520,7 @@ export function setArmLength(
   const action = arms.find((a) => a.id === id);
   if (!action) return [...arms];
   if (length !== undefined) return dragArm(arms, id, 'end', action.t + length);
-  return updateHold(arms, id, (h) => {
-    const rest = { ...h };
-    delete rest.length;
-    return rest;
-  });
+  return updateHold(arms, id, endless);
 }
 
 /** Whether the hand of an action has no other action of the type over it. */

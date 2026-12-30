@@ -28,7 +28,7 @@ const DT = 1 / 120;
  * How many changes back a blend looks. Each one doubles the work, and more
  * than two changes within the time of a blend are hard to see.
  */
-const DEPTH = 2;
+export const BLEND_DEPTH = 2;
 
 export interface Playing {
   motion: ClipId;
@@ -41,7 +41,11 @@ export interface Playing {
 }
 
 /** The pose of a motion as the scene plays it, blended from the one before. */
-export function blendedPose(body: Body, p: Playing, depth = DEPTH): BodyPose {
+export function blendedPose(
+  body: Body,
+  p: Playing,
+  depth = BLEND_DEPTH,
+): BodyPose {
   const pose = motionPose(body, p.motion, p.t);
   const { before, since } = p;
   if (!before || since >= BLEND_TIME || depth === 0) return pose;

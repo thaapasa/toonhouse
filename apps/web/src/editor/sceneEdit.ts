@@ -18,7 +18,7 @@ import { randomUuid } from './uuid.ts';
 const L = CONTENT_LIMITS;
 
 /** Two actions closer than this in seconds start at the same time. */
-const SAME_TIME = 1e-6;
+export const SAME_TIME = 1e-6;
 
 export const newId = randomUuid;
 

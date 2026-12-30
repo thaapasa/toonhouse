@@ -1194,7 +1194,8 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
               bubbleTool={bubbleTool}
               frame={frame}
               choices={
-                !hands || hands.mode === 'menu'
+                // An undo can take away the actor.
+                !hands || !handActor || hands.mode === 'menu'
                   ? null
                   : hands.mode === 'pick'
                     ? propsToPick(

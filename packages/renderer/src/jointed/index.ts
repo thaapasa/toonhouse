@@ -621,6 +621,8 @@ function skirtPlace(
   const free = -(pose.hip.y + bend.at(0, body.thigh).y);
   const below = length - body.thigh;
   const squeeze = below > 0 ? Math.min(1, Math.max(free, 1) / below) : 1;
+  // The direction from the middle of the thighs to the top of the lap.
+  const up = rotate({ x: 1, y: 0 }, over);
   return (p) => {
     const v = (p.y - pivot.y) * scale.y;
     const u = (p.x - pivot.x) * scale.x;
@@ -632,7 +634,17 @@ function skirtPlace(
     const part = Math.abs(side) < 1 ? 1 : clamp(u / side, 0, 1);
     const fall = v > body.thigh ? body.thigh + (v - body.thigh) * squeeze : v;
     const across = u * tight(side, v) + extraAt(list, v) * part;
-    return add(pose.hip, bend.at(bend.gathered(across, fall), fall));
+    const at = bend.at(bend.gathered(across, fall), fall);
+    if (lap === 0 || u <= 0 || v >= body.thigh) return add(pose.hip, at);
+    // The crease at the hips pulls the front edge below the top of the thigh,
+    // so the cloth rises there until it covers the thigh.
+    const height = at.x * up.x + at.y * up.y;
+    const short = Math.max(0, skirt.legRoom * part - height);
+    const near =
+      smoothstep(-0.1 * body.thigh, 0, v) *
+      (1 - smoothstep(0.45 * body.thigh, 0.8 * body.thigh, v));
+    const rise = short * lap * near;
+    return add(pose.hip, { x: at.x + up.x * rise, y: at.y + up.y * rise });
   };
 }
 

@@ -122,6 +122,7 @@ export { defaultDrawOrder, drawOrder } from './order.ts';
 export type { ActorState } from './scene.ts';
 export {
   actionSpeed,
+  actorEnd,
   actorStateAt,
   clipStartOf,
   FPS,
