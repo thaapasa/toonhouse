@@ -316,7 +316,24 @@ export function BackgroundView(props: Props) {
             <rect width={bg.width} height={bg.height} />
           </clipPath>
           <g clipPath={`url(#${prefix}-frame)`}>
-            <Drawing node={node} prefix={prefix} />
+            <Drawing
+              node={node}
+              prefix={prefix}
+              actorArt={
+                guest
+                  ? new Map([
+                      [
+                        guest.actor.id,
+                        {
+                          sources: guest.parts,
+                          colors: guest.colors,
+                          patterns: guest.patterns,
+                        },
+                      ],
+                    ])
+                  : undefined
+              }
+            />
             {perspective && horizon && (
               <line
                 className="background-horizon"

@@ -77,7 +77,8 @@ export function tintNode(node: DrawNode, tint: string): DrawNode {
   switch (node.type) {
     case 'group':
       return { ...node, children: node.children.map((c) => tintNode(c, tint)) };
-    case 'part': {
+    case 'part':
+    case 'bent': {
       const t = partTint(node.tint ? m(node.tint) : tint);
       return isWhite(t) ? node : { ...node, tint: t };
     }
@@ -88,6 +89,13 @@ export function tintNode(node: DrawNode, tint: string): DrawNode {
         ...(node.stroke !== undefined && { stroke: m(node.stroke) }),
       };
     case 'ellipse':
+      return {
+        ...node,
+        fill:
+          typeof node.fill === 'string'
+            ? m(node.fill)
+            : { ...node.fill, color: m(node.fill.color) },
+      };
     case 'text':
       return { ...node, fill: m(node.fill) };
     case 'rect':

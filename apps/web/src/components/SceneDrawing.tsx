@@ -18,6 +18,7 @@ import {
 import {
   actorPrefix,
   Drawing,
+  type PartArt,
   type PartSources,
   PartSymbols,
 } from '@toonhouse/stage';
@@ -67,16 +68,18 @@ export function SceneDrawing(props: {
   const skySources = loadedSources(SKY_FILES);
   const actors: { id: string; sources: PartSources; paint: string }[] = [];
   const waiting = new Set<string>();
+  const actorArt = new Map<string, PartArt>();
   for (const { actor, colors, patterns } of frame.actors) {
     const asset = rigAsset(actor.asset);
     const sources = asset && loadedSources(asset.files);
-    if (sources)
+    if (sources) {
       actors.push({
         id: actor.id,
         sources,
         paint: JSON.stringify({ colors, patterns }),
       });
-    else waiting.add(actor.id);
+      actorArt.set(actor.id, { sources, colors, patterns });
+    } else waiting.add(actor.id);
   }
   const node = leaveOut(frame.node, waiting);
   const view = props.offstage
@@ -98,7 +101,7 @@ export function SceneDrawing(props: {
         <rect {...(props.offstage ?? view)} />
       </clipPath>
       <g clipPath={`url(#${prefix}-frame)`}>
-        <Drawing node={node} prefix={prefix} />
+        <Drawing node={node} prefix={prefix} actorArt={actorArt} />
       </g>
       {props.offstage && (
         // A shade over what is outside the view of the camera, with a hole for

@@ -62,6 +62,7 @@ import {
   setClip,
   setClipStart,
   setLength,
+  setLook,
   setSpeed,
   updateAction,
   updateActions,
@@ -485,6 +486,29 @@ function ActionSection(props: Props & { actor: CastActor; action: Action }) {
         unit="%"
         onChange={(v) => editAction((a) => setClipStart(a, v / 100))}
       />
+      {kind === 'jointed' && (
+        <div className="pane-row">
+          <span>{tr('properties.look')}</span>
+          <div
+            className="segmented"
+            role="group"
+            aria-label={tr('properties.look')}
+          >
+            {[false, true].map((camera) => (
+              <button
+                key={String(camera)}
+                type="button"
+                aria-pressed={(action.look === 'camera') === camera}
+                onClick={() => editAction((a) => setLook(a, camera))}
+              >
+                {tr(
+                  camera ? 'properties.lookCamera' : 'properties.lookForward',
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       {moves && (
         <WalkPath
           {...props}

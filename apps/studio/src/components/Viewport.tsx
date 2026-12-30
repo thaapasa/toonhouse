@@ -24,6 +24,8 @@ const MARK_SPACING = 81;
 
 export interface ViewOptions {
   bones: boolean;
+  /** The face of a jointed character looks at the camera. */
+  camera: boolean;
   ground: boolean;
   facing: 1 | -1;
   zoom: number;
@@ -50,6 +52,8 @@ interface Props {
    * size of a screen pixel and the visible area.
    */
   overlay?: ((px: number, box: Box) => ReactNode) | undefined;
+  /** Whether the character can look at the camera. */
+  hasLook?: boolean;
 }
 
 export function useSize() {
@@ -81,6 +85,7 @@ export function Viewport({
   onView,
   fitHeight = CHARACTER_HEIGHT,
   overlay,
+  hasLook = false,
 }: Props) {
   const { tr } = useI18n();
   const [ref, { width, height }] = useSize();
@@ -147,6 +152,16 @@ export function Viewport({
           <FlipIcon />
           {tr('flip')}
         </button>
+        {hasLook && (
+          <button
+            type="button"
+            aria-pressed={view.camera}
+            title={tr('lookHint')}
+            onClick={() => onView({ ...view, camera: !view.camera })}
+          >
+            {tr('look')}
+          </button>
+        )}
       </div>
       <div className="toolbar toolbar-right">
         <button
@@ -205,7 +220,11 @@ export function Viewport({
                 strokeWidth={2 * px}
               />
             ))}
-          <Drawing node={drawing.node} prefix={prefix} />
+          <Drawing
+            node={drawing.node}
+            prefix={prefix}
+            art={{ sources: parts, colors, patterns }}
+          />
           {view.bones && (
             <g className="bones">
               {drawing.rigOutline.bones.map((chain, i) => (

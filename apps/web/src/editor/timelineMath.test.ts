@@ -97,6 +97,27 @@ describe('middle points', () => {
   });
 });
 
+describe('a clip that plays once', () => {
+  const bow = clipOf('jointed', 'bow').duration;
+  const a: Action = { id: 'b', t: 1, clip: 'bow' };
+  const r: TimelineRow = { ...row([a]), kind: 'jointed' };
+
+  it('has one middle point, where it ends', () => {
+    expect(midPoints(a, r, 100, 100)).toEqual([1 + bow]);
+    expect(midPoints(a, r, 1 + bow / 2, 100)).toEqual([]);
+  });
+
+  it('fills the progress strip once', () => {
+    const opts = { pps: 10, height: 8, walk: undefined, loop: 2, once: true };
+    expect(progressPoints({ ...opts, length: 5 })).toEqual([
+      [0, 8],
+      [20, 0],
+      [20, 8],
+      [50, 8],
+    ]);
+  });
+});
+
 describe('snapping', () => {
   it('snaps to a close target, on a whole frame', () => {
     expect(snapToTargets(2.04, [2.0333], 100, 30)).toBeCloseTo(61 / 30);

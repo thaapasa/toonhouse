@@ -11,6 +11,7 @@ import type {
 
 import { drawBird } from './bird.ts';
 import { drawCutout } from './cutout.ts';
+import { drawJointed } from './jointed/index.ts';
 import { IDENTITY, multiply } from './math.ts';
 import { drawProp } from './prop.ts';
 import { drawRabbit } from './rabbit.ts';
@@ -44,6 +45,16 @@ export interface VerticalGradient {
   stops: readonly GradientStop[];
 }
 
+/**
+ * A color that fades from the middle of an ellipse to its edge, such as a soft
+ * shadow. `at` goes from 0 in the middle to 1 at the edge.
+ */
+export interface RadialGradient {
+  type: 'radial';
+  color: string;
+  stops: readonly { at: number; opacity: number }[];
+}
+
 export type DrawNode =
   | {
       type: 'group';
@@ -74,6 +85,24 @@ export type DrawNode =
        */
       tint?: string;
     }
+  | {
+      /**
+       * A layer of a part whose paths bend. The grid of `columns` by `rows`
+       * cells lies evenly over the box of the part. `corners` says where its
+       * corners go, as x and y in turn, row by row. The app moves each point
+       * of the paths between the corners around it.
+       */
+      type: 'bent';
+      part: PartId;
+      layer?: string;
+      width: number;
+      height: number;
+      columns: number;
+      rows: number;
+      corners: readonly number[];
+      /** As the tint of a part. */
+      tint?: string;
+    }
   | ({ type: 'path'; d: string } & PathStyle)
   | {
       type: 'ellipse';
@@ -81,7 +110,7 @@ export type DrawNode =
       cy: number;
       rx: number;
       ry: number;
-      fill: string;
+      fill: string | RadialGradient;
       opacity?: number;
     }
   | {
@@ -145,6 +174,9 @@ export function drawRig(
   if (rig.kind === 'rabbit' && frame.kind === 'rabbit') {
     return drawRabbit(rig, frame, options);
   }
+  if (rig.kind === 'jointed' && frame.kind === 'jointed') {
+    return drawJointed(rig, frame, options);
+  }
   if (rig.kind === 'prop' && frame.kind === 'prop') {
     return drawProp(rig, frame, options);
   }
@@ -180,6 +212,13 @@ export function partBounds(node: DrawNode): Bounds | null {
       ] as const) {
         xs.push(t[0] * x + t[2] * y + t[4]);
         ys.push(t[1] * x + t[3] * y + t[5]);
+      }
+    } else if (n.type === 'bent') {
+      for (let i = 0; i < n.corners.length; i += 2) {
+        const x = n.corners[i]!;
+        const y = n.corners[i + 1]!;
+        xs.push(m[0] * x + m[2] * y + m[4]);
+        ys.push(m[1] * x + m[3] * y + m[5]);
       }
     }
   };

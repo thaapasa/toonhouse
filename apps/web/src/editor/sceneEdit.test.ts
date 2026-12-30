@@ -27,6 +27,7 @@ import {
   savedPoint,
   setClip,
   setLength,
+  setLook,
   setSpeed,
   startAction,
   stepSize,
@@ -170,6 +171,11 @@ describe('properties', () => {
   it('leaves the speed out when it is the normal speed', () => {
     expect(setSpeed(action, 1.5).speed).toBe(1.5);
     expect('speed' in setSpeed({ ...action, speed: 2 }, 1)).toBe(false);
+  });
+
+  it('leaves the look out when the face looks forward', () => {
+    expect(setLook(action, true).look).toBe('camera');
+    expect(setLook(setLook(action, true), false)).toEqual(action);
   });
 
   it('gives a path to an action whose new clip moves', () => {

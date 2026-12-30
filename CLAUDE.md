@@ -22,7 +22,11 @@ them again.
   `MISE_ENV=art mise exec -- linocut`: make graphics. The last one needs
   `MISE_ENV=art mise install` first. Read [assets/CLAUDE.md](assets/CLAUDE.md)
   before you use them. To make an animated character, follow
-  [assets/cutout-toons.md](assets/cutout-toons.md).
+  [assets/cutout-toons.md](assets/cutout-toons.md), or
+  [assets/jointed-characters.md](assets/jointed-characters.md) for the people of
+  the fantasy pack.
+- `pnpm render-rig`: draws a picture of a jointed character in any clip, time,
+  face or color, to check it.
 - `pnpm font-metrics`: saves the widths of the letters of the bubble fonts for
   the renderer. Run it after changing a font in `assets/fonts/`.
 

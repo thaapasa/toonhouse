@@ -258,6 +258,13 @@ export function setSpeed(action: Action, speed: number): Action {
   return v === 1 ? rest : { ...rest, speed: v };
 }
 
+/** Turns the face to the camera during an action, or back. */
+export function setLook(action: Action, camera: boolean): Action {
+  const rest = { ...action };
+  delete rest.look;
+  return camera ? { ...rest, look: 'camera' } : rest;
+}
+
 /** Changes the clip of an action. A clip that moves gets a path if it has none. */
 export const setClip = (
   action: Action,

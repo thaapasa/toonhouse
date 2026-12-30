@@ -1,10 +1,8 @@
 import type { RoleColors, RolePatterns } from '@toonhouse/model';
 import { useMemo } from 'react';
 
+import type { PartSources } from './bent.ts';
 import { type Box, patternTile, tileGrid } from './patterns.ts';
-
-/** The SVG text of each layer of the rig parts, by `layerKey`. */
-export type PartSources = Record<string, string>;
 
 interface ParsedPart {
   id: string;

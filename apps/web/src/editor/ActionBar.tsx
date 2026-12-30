@@ -17,6 +17,7 @@ import {
   DeleteIcon,
   EditIcon,
   ExpressionIcon,
+  LookIcon,
   PlusIcon,
   RemoveActionIcon,
   RemovePointIcon,
@@ -56,6 +57,8 @@ interface Props {
    */
   face?:
     { onTalk?: (() => void) | undefined; onExpression(): void } | undefined;
+  /** The button that turns the face to the camera, for the rigs that can. */
+  look?: { on: boolean; onToggle(): void } | undefined;
   walk?: WalkTools | undefined;
   /** Removes the action selected on the timeline. */
   onRemoveAction?: (() => void) | undefined;
@@ -106,6 +109,16 @@ export function ActionBar(props: Props) {
             <ExpressionIcon kind="happy" />
           </IconButton>
         </>
+      )}
+      {props.look && (
+        <IconButton
+          className="bar-button"
+          label="face.lookAtCamera"
+          pressed={props.look.on}
+          onClick={props.look.onToggle}
+        >
+          <LookIcon />
+        </IconButton>
       )}
       {props.walk && (
         <>

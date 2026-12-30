@@ -306,7 +306,15 @@ export function PieceView(props: Props) {
             colors={props.colors}
             patterns={props.patterns}
           />
-          <Drawing node={props.drawing.node} prefix={`${prefix}-preview`} />
+          <Drawing
+            node={props.drawing.node}
+            prefix={`${prefix}-preview`}
+            art={{
+              sources: parts,
+              colors: props.colors,
+              patterns: props.patterns,
+            }}
+          />
         </svg>
       </div>
     </div>

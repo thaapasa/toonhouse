@@ -139,6 +139,7 @@ import {
   savedPoint,
   savedTime,
   setLength,
+  setLook,
   startAction,
   stepSize,
   updateAction,
@@ -516,6 +517,30 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     if (moves) startNewWalk(action.id, run);
   };
 
+  /**
+   * Turns the face of an actor to the camera or back in its action at the
+   * current time. An actor without one gets an action that stands.
+   */
+  const toggleLook = (actorId: string, action: Action | null) => {
+    if (action) {
+      const look = action.look !== 'camera';
+      editScene((s) =>
+        updateActions(s, actorId, (list) =>
+          updateAction(list, action.id, (a) => setLook(a, look)),
+        ),
+      );
+      return;
+    }
+    const added: Action = {
+      id: newId(),
+      t: Math.min(now(), CONTENT_LIMITS.time),
+      clip: 'idle',
+      look: 'camera',
+    };
+    select({ actorId, actionId: added.id });
+    editScene((s) => updateActions(s, actorId, (a) => startAction(a, added)));
+  };
+
   /** Adds a talk span for the actor at the current time and selects it. */
   const addTalk = (actorId: string) => {
     const span = newTalk(talksOf(scene, actorId), newId(), now());
@@ -792,6 +817,14 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
                     setPicking(id);
                   },
                 }
+          }
+          look={
+            kind === 'jointed'
+              ? {
+                  on: state.action?.look === 'camera',
+                  onToggle: () => toggleLook(id, state.action),
+                }
+              : undefined
           }
           walk={
             walk

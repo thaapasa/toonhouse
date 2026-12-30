@@ -111,6 +111,7 @@ export function App() {
   const [speed, setSpeed] = useState(1);
   const [view, setView] = useState<ViewOptions>({
     bones: false,
+    camera: false,
     ground: true,
     facing: 1,
     zoom: 1,
@@ -154,7 +155,11 @@ export function App() {
     loop,
     speed,
   });
-  const frame = clip.frameAt(playback.t);
+  const clipFrame = clip.frameAt(playback.t);
+  const frame =
+    clipFrame.kind === 'jointed' && view.camera
+      ? { ...clipFrame, look: { camera: true } }
+      : clipFrame;
   const colorChoice = colorChoices[characterId] ?? NO_CHOICE;
   const roleColors = useMemo(
     () => presetColors(rig, colorChoice),
@@ -206,9 +211,8 @@ export function App() {
   if (background && guestAsset && guestRig) {
     const gClips = clipsFor(guestRig.kind);
     const gClip = gClips.find((c) => c.id === clipId) ?? gClips[0]!;
-    const clipFrame = gClip.frameAt(playback.t % gClip.duration);
-    const gFrame =
-      clipFrame.kind === 'prop' ? inWind(clipFrame, weather.wind) : clipFrame;
+    const still = gClip.frameAt(playback.t % gClip.duration);
+    const gFrame = still.kind === 'prop' ? inWind(still, weather.wind) : still;
     guest = {
       actor: {
         id: guestAsset.id,
@@ -454,6 +458,7 @@ export function App() {
               travel={'travel' in frame ? frame.travel : 0}
               view={view}
               onView={setView}
+              hasLook={rig.kind === 'jointed'}
               fitHeight={propBounds ? -propBounds.y : undefined}
               overlay={
                 selected?.type === 'attachment' ? attachmentOverlay : undefined

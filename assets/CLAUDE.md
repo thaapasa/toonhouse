@@ -12,8 +12,10 @@ generating images with AI, redrawing them as SVG and checking the result.
   draws the moon and the stars in code.
 - `work/`: scratch files from generating and tracing. Git ignores it.
 
-To make an animated 2D character, follow [cutout-toons.md](cutout-toons.md). It
-builds on the steps below.
+To make an animated person for the fantasy pack, follow
+[jointed-characters.md](jointed-characters.md). For a cutout character, such as
+those of the Sunny pack, follow [cutout-toons.md](cutout-toons.md). Both build
+on the steps below.
 
 ## Asset packs
 

@@ -208,6 +208,11 @@ export interface Action {
    * from 0 to 1, 0 if not set.
    */
   clipStart?: number;
+  /**
+   * Where the head of a character looks during the action. If not set, it
+   * faces the same way as the body. Only the jointed characters use it.
+   */
+  look?: 'camera';
 }
 
 /**

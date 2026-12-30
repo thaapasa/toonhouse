@@ -166,6 +166,41 @@ export const v2 = {
           ],
         },
         {
+          id: '9b1c2d3e-d0c1-4cbd-9fe2-6bad0cedf0fd',
+          asset: {
+            kind: 'character',
+            id: 'fantasy/explorer',
+          },
+          at: {
+            x: 700,
+            y: 980,
+          },
+          facing: 1,
+          actions: [
+            {
+              id: '1b0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 0,
+              clip: 'sit',
+              look: 'camera',
+            },
+            {
+              id: '2b0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 3,
+              clip: 'bow',
+            },
+            {
+              id: '3b0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 6,
+              clip: 'crouch',
+            },
+            {
+              id: '4b0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 8,
+              clip: 'dance',
+            },
+          ],
+        },
+        {
           id: '0b1c2d3e-d0c1-4cbd-9fe2-6bad0cedf0fc',
           asset: {
             kind: 'character',

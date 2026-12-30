@@ -9,6 +9,8 @@ import type {
   Clip,
   ClipId,
   ClipKind,
+  JointedFrame,
+  JointedMoment,
   Pt,
   Scene,
 } from '@toonhouse/model';
@@ -19,6 +21,7 @@ import { bubbleEnd } from './bubbles/bubble.ts';
 import { cameraEntryEnd } from './camera.ts';
 import type { CastActor, CastScene } from './cast.ts';
 import { clipOf, restClip } from './clips/index.ts';
+import { BLEND_TIME } from './jointed/blend.ts';
 import { changeEnd } from './sky.ts';
 
 /** The frames a second that the editor, the player and export step by. */
@@ -52,6 +55,11 @@ export interface ActorState {
   clipT: number;
   /** The action that goes on at the moment, if any. */
   action: Action | null;
+  /**
+   * How the clip plays and where the head looks. Only a jointed character has
+   * them, because the other kinds change from clip to clip at once.
+   */
+  jointed?: Pick<JointedFrame, 'play' | 'look'>;
 }
 
 /** How far a clip has moved its rig at `t` within one loop, in rig pixels. */
@@ -245,6 +253,157 @@ function walkAlong(
   return { at, facing, arrived: spent };
 }
 
+/** The state of an actor, with how it got there. */
+interface Stretch {
+  state: ActorState;
+  /** When the clip of the state started. */
+  started: number;
+  /** Which way the actor faced then. */
+  startFacing: 1 | -1;
+  speed: number;
+  /** Whether the actor moves along a path. */
+  moving: boolean;
+  /** What the actor did right before the clip started. */
+  before: (() => Stretch) | null;
+}
+
+/** What an actor does at time `t`, if it has only the sorted `actions`. */
+function stretchAt(
+  actor: CastActor,
+  actions: readonly Action[],
+  kind: ClipKind,
+  bg: Background,
+  t: number,
+): Stretch {
+  let at = actor.at;
+  let facing = actor.facing;
+  for (let i = 0; i < actions.length; i++) {
+    const action = actions[i]!;
+    if (action.t > t) break;
+    const next = actions[i + 1];
+    // The action goes on at `t` unless the next one has started by then.
+    const current = !next || next.t > t;
+    const until = current ? t : next.t;
+    const clip = clipOf(kind, action.clip);
+    const elapsed = until - action.t;
+    const speed = actionSpeed(action);
+    const startAt = at;
+    const before =
+      action.t > 0
+        ? () => stretchAt(actor, actions.slice(0, i), kind, bg, action.t)
+        : null;
+    /** The actor in the clip of the action, `time` seconds after it starts. */
+    const playing = (
+      place: Pick<ActorState, 'at' | 'facing'>,
+      time: number,
+      startFacing: 1 | -1,
+      moving: boolean,
+    ): Stretch => ({
+      state: {
+        ...place,
+        clip: clip.id,
+        clipT: clipTime(action, clip.duration, time),
+        action,
+      },
+      started: action.t,
+      startFacing,
+      speed,
+      moving,
+      before,
+    });
+    /** The actor at rest after the action ends by itself, after `time`. */
+    const resting = (
+      place: Pick<ActorState, 'at' | 'facing'>,
+      time: number,
+      last: () => Stretch,
+    ): Stretch => ({
+      state: {
+        ...place,
+        clip: restClip(kind).id,
+        clipT: elapsed - time,
+        action,
+      },
+      started: action.t + time,
+      startFacing: place.facing,
+      speed: 1,
+      moving: false,
+      before: last,
+    });
+    if (clipSpeed(clip) > 0 && action.path?.length) {
+      const path = action.path;
+      const along = (distance: number) =>
+        walkAlong(bg, actor, startAt, path, facing, distance);
+      const walk = along(walkedAt(clip, action, elapsed));
+      const startFacing = along(0).facing;
+      at = walk.at;
+      facing = walk.facing;
+      if (current) {
+        const place = { at, facing };
+        // At the last point, the actor finishes its step in place, and then
+        // it stands still until its next action.
+        const arrived =
+          walk.arrived === null ? null : timeToWalk(clip, action, walk.arrived);
+        return arrived === null || elapsed < arrived
+          ? playing(place, elapsed, startFacing, true)
+          : resting(place, arrived, () =>
+              playing(place, arrived, startFacing, true),
+            );
+      }
+    } else if (current) {
+      const place = { at, facing };
+      const length = ((1 - clipStartOf(action)) * clip.duration) / speed;
+      return clip.loops || elapsed < length
+        ? playing(place, elapsed, facing, false)
+        : resting(place, length, () => playing(place, length, facing, false));
+    }
+  }
+  return {
+    state: { at, facing, clip: restClip(kind).id, clipT: t, action: null },
+    started: -Infinity,
+    startFacing: facing,
+    speed: 1,
+    moving: false,
+    before: null,
+  };
+}
+
+/** How fast an actor moves forward, in rig pixels a second. */
+const travelOf = (s: Stretch, kind: ClipKind) =>
+  s.moving ? clipSpeed(clipOf(kind, s.state.clip)) * s.speed : 0;
+
+/** What a jointed character did before the clip of `s`, to blend from. */
+function momentBefore(s: Stretch, kind: ClipKind): JointedMoment | undefined {
+  const last = s.before?.();
+  if (!last) return undefined;
+  const since = s.started - last.started;
+  const before = since < BLEND_TIME ? momentBefore(last, kind) : undefined;
+  return {
+    motion: last.state.clip,
+    t: last.state.clipT,
+    speed: last.speed,
+    travel: travelOf(last, kind),
+    turned: last.state.facing !== s.startFacing,
+    since,
+    ...(before && { before }),
+  };
+}
+
+/** Where the head looks at `t`, and how long ago that changed. */
+function lookOf(
+  actions: readonly Action[],
+  current: Action | null,
+  t: number,
+): NonNullable<JointedFrame['look']> {
+  const at = (i: number) => actions[i]?.look === 'camera';
+  let i = current ? actions.indexOf(current) : -1;
+  const camera = at(i);
+  while (i >= 0 && at(i - 1) === camera) i--;
+  const changed = actions[i]?.t;
+  return changed === undefined || changed <= 0
+    ? { camera }
+    : { camera, since: t - changed };
+}
+
 /**
  * Where an actor is and what it does at time `t`. `kind` is the rig kind of
  * the actor, which sets its clips.
@@ -255,52 +414,23 @@ export function actorStateAt(
   bg: Background,
   t: number,
 ): ActorState {
-  let at = actor.at;
-  let facing = actor.facing;
   const actions = sortedActions(actor.actions);
-  for (let i = 0; i < actions.length; i++) {
-    const action = actions[i]!;
-    if (action.t > t) break;
-    const next = actions[i + 1];
-    // The action goes on at `t` unless the next one has started by then.
-    const current = !next || next.t > t;
-    const until = current ? t : next.t;
-    const clip = clipOf(kind, action.clip);
-    const elapsed = until - action.t;
-    if (clipSpeed(clip) > 0 && action.path?.length) {
-      const walk = walkAlong(
-        bg,
-        actor,
-        at,
-        action.path,
-        facing,
-        walkedAt(clip, action, elapsed),
-      );
-      at = walk.at;
-      facing = walk.facing;
-      if (current) {
-        // At the last point, the actor finishes its step in place, and then
-        // it stands still until its next action.
-        const arrived =
-          walk.arrived === null ? null : timeToWalk(clip, action, walk.arrived);
-        if (arrived === null || elapsed < arrived) {
-          const clipT = clipTime(action, clip.duration, elapsed);
-          return { at, facing, clip: clip.id, clipT, action };
-        }
-        return {
-          at,
-          facing,
-          clip: restClip(kind).id,
-          clipT: elapsed - arrived,
-          action,
-        };
-      }
-    } else if (current) {
-      const clipT = clipTime(action, clip.duration, elapsed);
-      return { at, facing, clip: clip.id, clipT, action };
-    }
-  }
-  return { at, facing, clip: restClip(kind).id, clipT: t, action: null };
+  const s = stretchAt(actor, actions, kind, bg, t);
+  if (kind !== 'jointed') return s.state;
+  const since = t - s.started;
+  const before = since < BLEND_TIME ? momentBefore(s, kind) : undefined;
+  return {
+    ...s.state,
+    jointed: {
+      play: {
+        since,
+        speed: s.speed,
+        travel: travelOf(s, kind),
+        ...(before && { before }),
+      },
+      look: lookOf(actions, s.state.action, t),
+    },
+  };
 }
 
 /** An actor as it gets to a point of its walk. */
@@ -377,7 +507,8 @@ export function walkTime(
 
 /**
  * When the last action of an actor ends by itself: when the last walk gets
- * to its last point, or else when the last action starts.
+ * to its last point or a clip that plays once ends, or else when the last
+ * action starts.
  */
 export function actorEnd(
   actor: CastActor,
@@ -387,7 +518,11 @@ export function actorEnd(
   const actions = sortedActions(actor.actions);
   const last = actions.at(-1);
   if (!last) return 0;
-  return last.t + (walkTime(actor, kind, bg, last) ?? 0);
+  const clip = clipOf(kind, last.clip);
+  const once = clip.loops
+    ? 0
+    : ((1 - clipStartOf(last)) * clip.duration) / actionSpeed(last);
+  return last.t + (walkTime(actor, kind, bg, last) ?? once);
 }
 
 /**

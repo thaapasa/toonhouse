@@ -128,14 +128,18 @@ export function browOf(face: EyeFace): BrowFace {
 
 /** A drawn eye with the defaults for the fields that the rig doesn't set. */
 export type FullDrawnEye = Required<
-  Omit<DrawnEye, 'grow' | 'reach' | 'offset' | 'scale' | 'pupilOffset'>
-> & {
-  grow: Pt;
-  reach: Pt;
-  offset: Pt;
-  scale: Pt;
-  pupilOffset: Pt;
-};
+  Omit<
+    DrawnEye,
+    'grow' | 'reach' | 'offset' | 'scale' | 'pupilOffset' | 'iris' | 'glint'
+  >
+> &
+  Pick<DrawnEye, 'iris' | 'glint'> & {
+    grow: Pt;
+    reach: Pt;
+    offset: Pt;
+    scale: Pt;
+    pupilOffset: Pt;
+  };
 
 /**
  * The drawn eye of a face, with defaults for the fields that the rig doesn't

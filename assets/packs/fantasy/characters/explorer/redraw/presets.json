@@ -1,0 +1,83 @@
+{
+  "skin": {
+    "roles": ["skin"],
+    "presets": ["tan", "pale", "light", "olive", "brown", "dark-brown", "deep"]
+  },
+  "hair": {
+    "roles": ["hair"],
+    "presets": [
+      "espresso",
+      "black",
+      "brown",
+      "auburn",
+      "red",
+      "blond",
+      "gray",
+      "white",
+      "blue"
+    ]
+  },
+  "eyes": {
+    "roles": ["iris"],
+    "presets": [
+      "brown",
+      "dark-brown",
+      "hazel",
+      "green",
+      "blue",
+      "gray",
+      "violet"
+    ]
+  },
+  "jacket": {
+    "roles": ["jacket"],
+    "presets": [
+      "blue",
+      "red",
+      "forest",
+      "ochre",
+      "purple",
+      "brown",
+      "charcoal",
+      "cream"
+    ]
+  },
+  "scarf": {
+    "roles": ["scarf"],
+    "presets": [
+      "red",
+      "orange",
+      "yellow",
+      "green",
+      "blue",
+      "purple",
+      "white",
+      "black"
+    ]
+  },
+  "shirt": {
+    "roles": ["shirt"],
+    "presets": ["cream", "white", "light-blue", "green", "red", "charcoal"]
+  },
+  "trousers": {
+    "roles": ["trousers"],
+    "presets": [
+      "khaki",
+      "brown",
+      "olive",
+      "navy",
+      "gray",
+      "burgundy",
+      "black",
+      "cream"
+    ]
+  },
+  "boots": {
+    "roles": ["boot"],
+    "presets": ["brown", "black", "tan", "burgundy", "forest", "gray"]
+  },
+  "outline": {
+    "roles": ["outline"],
+    "presets": ["black", "dark-brown", "charcoal", "navy", "plum"]
+  }
+}

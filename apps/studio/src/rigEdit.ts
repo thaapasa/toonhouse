@@ -3,7 +3,14 @@
 // joins it, such as where a bone of a prop joins its parent, and the pivot of
 // each piece. It also changes the rest angles of
 // some pieces and the draw order.
-import type { ClipFrame, PartId, Pt, Rig, RigPart } from '@toonhouse/model';
+import type {
+  ClipFrame,
+  JointedRig,
+  PartId,
+  Pt,
+  Rig,
+  RigPart,
+} from '@toonhouse/model';
 import {
   clamp,
   defaultDrawOrder,
@@ -20,7 +27,7 @@ export type RigTarget =
 export interface Attachment {
   /** The name of the pivot point in the rig outline of the drawing. */
   joint: string;
-  group: 'torso' | 'body' | 'ears' | 'bones';
+  group: 'torso' | 'body' | 'ears' | 'bones' | 'arm' | 'leg';
   /** The key in the group, or the bone id for the bones of a prop. */
   key: string;
   /** The piece that the point is on, in its pixels. */
@@ -44,6 +51,7 @@ export function attachments(rig: Rig): Attachment[] {
         : [];
     });
   }
+  if (rig.kind === 'jointed') return jointedAttachments(rig);
   const group = rig.kind === 'cutout' ? 'torso' : 'body';
   const list: Attachment[] = BODY_POINTS.map((key) => ({
     joint: key,
@@ -58,6 +66,27 @@ export function attachments(rig: Rig): Attachment[] {
     );
   }
   return list;
+}
+
+/** The joints of the body and of the near arm and leg of a jointed character. */
+function jointedAttachments(rig: JointedRig): Attachment[] {
+  const on = (
+    joint: string,
+    group: 'torso' | 'arm' | 'leg',
+    key: string = joint,
+  ): Attachment => ({ joint, group, key, piece: group });
+  return [
+    on('neck', 'torso'),
+    on('shoulderNear', 'torso'),
+    on('shoulderFar', 'torso'),
+    ...(rig.torso.cloak ? [on('cloak', 'torso')] : []),
+    on('elbowNear', 'arm', 'elbow'),
+    on('wristNear', 'arm', 'wrist'),
+    // Without a leg piece, these points are on no piece.
+    ...(rig.parts.leg
+      ? [on('kneeNear', 'leg', 'knee'), on('ankleNear', 'leg', 'ankle')]
+      : []),
+  ];
 }
 
 type PointGroups = Record<string, Record<string, Pt>>;

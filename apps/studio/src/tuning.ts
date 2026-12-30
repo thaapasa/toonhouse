@@ -2,7 +2,7 @@
 // part, the length, the width and the outline of the limbs, the motion
 // settings of a cutout rig, and the face data. See `faceTuning.ts` for the
 // face.
-import type { Rig } from '@toonhouse/model';
+import type { JointedRig, Rig } from '@toonhouse/model';
 import { HIP_HEIGHT } from '@toonhouse/renderer';
 
 export type TuneGroup =
@@ -47,8 +47,23 @@ const limb = (
   range: Range,
 ): TuneField => ({ id, path, group: 'limbs', ...range });
 
+/** A part can have one size, or one along x and one along y. */
+function jointedSizes(rig: JointedRig): TuneField[] {
+  return Object.entries(rig.scales).flatMap(([part, s]) =>
+    (typeof s === 'number' ? [[]] : [['x'], ['y']]).map((axis): TuneField => ({
+      id: ['scale', part, ...axis].join('.'),
+      path: ['scales', part, ...axis],
+      group: 'sizes',
+      ...SCALE,
+      min: 0.02,
+      step: 0.002,
+    })),
+  );
+}
+
 function sizeFields(rig: Rig): TuneField[] {
   if (!('scales' in rig)) return [];
+  if (rig.kind === 'jointed') return jointedSizes(rig);
   const scales: Record<string, number | undefined> = rig.scales;
   // The scales that a rig may leave out, after the scale they come after,
   // and their fallbacks.
@@ -105,6 +120,22 @@ function limbFields(rig: Rig): TuneField[] {
   }
 }
 
+/** The lengths of the bends and the body of a jointed character. */
+function jointedFields(rig: Rig): TuneField[] {
+  if (rig.kind !== 'jointed') return [];
+  const BEND: Range = { min: 4, max: 160, step: 1 };
+  const POINT: Range = { min: -200, max: 200, step: 0.5 };
+  return [
+    limb('hips.waist.x', ['hips', 'waist', 'x'], POINT),
+    limb('hips.waist.y', ['hips', 'waist', 'y'], POINT),
+    limb('hips.far.x', ['hips', 'far', 'x'], POINT),
+    limb('hips.far.y', ['hips', 'far', 'y'], POINT),
+    limb('hips.bend', ['hips', 'bend'], BEND),
+    limb('arm.bend', ['arm', 'bend'], BEND),
+    limb('leg.bend', ['leg', 'bend'], BEND),
+  ];
+}
+
 function motionFields(rig: Rig): TuneField[] {
   if (rig.kind !== 'cutout') return [];
   const motion = (key: string, range: Range, fallback: number): TuneField => ({
@@ -125,6 +156,7 @@ function motionFields(rig: Rig): TuneField[] {
 export const tuneFields = (rig: Rig): TuneField[] => [
   ...sizeFields(rig),
   ...limbFields(rig),
+  ...jointedFields(rig),
   ...motionFields(rig),
 ];
 

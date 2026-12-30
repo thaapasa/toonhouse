@@ -189,8 +189,8 @@ export interface LidState {
   tilt: number;
 }
 
-/** The width of the lash line of a closed eye. */
-const LASH_WIDTH = 5;
+/** The line along the lid if the face doesn't set one. */
+const LASH = { width: 5, sag: 5 };
 
 /** How far a slanted lid edge drops at the front end at `tilt` 1, against the height of the eye. */
 const LID_TILT = 0.35;
@@ -232,7 +232,7 @@ export function lashLine(
   const { cx, rx } = face.eye;
   // The line stops just inside the eye ellipse.
   const half = rx - 1;
-  const sag = 3 + closed * 5;
+  const sag = 3 + closed * (face.lash ?? LASH).sag;
   return `M${fmt(cx - half)} ${fmt(y - 1 - slant)}Q${fmt(cx)} ${fmt(y + sag)} ${fmt(cx + half)} ${fmt(y - 1 + slant)}`;
 }
 
@@ -281,7 +281,8 @@ export function eyeLids(
   // The lash line grows in as the lid comes down, so that it doesn't pop in
   // over the eye.
   const lash =
-    LASH_WIDTH * clamp01(Math.max(state.upper, Math.abs(state.tilt)) * 8);
+    (face.lash ?? LASH).width *
+    clamp01(Math.max(state.upper, Math.abs(state.tilt)) * 8);
   if (lash > 0.2) {
     nodes.push({
       type: 'path',
@@ -384,7 +385,13 @@ export function eyeNodes(
   face: EyeFace,
   blink: number,
   shape: ExpressionShape,
-  colors: { lid: string; line: string; eye: string; pupil: string },
+  colors: {
+    lid: string;
+    line: string;
+    eye: string;
+    pupil: string;
+    iris?: string;
+  },
 ): DrawNode[] {
   const eye = drawnEyeOf(face);
   const lidNodes = eyeLids(face, lidState(blink, shape), colors);
@@ -411,11 +418,29 @@ export function eyeNodes(
               type: 'group',
               transform: pupilTransform(eye, shape),
               children: [
+                ...(eye.iris && colors.iris
+                  ? [
+                      {
+                        type: 'path',
+                        d: eye.iris,
+                        fill: colors.iris,
+                      } satisfies DrawNode,
+                    ]
+                  : []),
                 {
                   type: 'path',
                   d: eye.pupil,
                   fill: colors.pupil,
                 },
+                ...(eye.glint
+                  ? [
+                      {
+                        type: 'path',
+                        d: eye.glint,
+                        fill: colors.eye,
+                      } satisfies DrawNode,
+                    ]
+                  : []),
               ],
             },
           ],

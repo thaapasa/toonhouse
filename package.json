@@ -16,6 +16,7 @@
     "build": "pnpm -r --if-present build",
     "generate-image": "node scripts/generate-image.ts",
     "render-svg": "node scripts/render-svg.ts",
+    "render-rig": "node scripts/render-rig.ts",
     "font-metrics": "node scripts/font-metrics.ts",
     "web": "pnpm --filter @toonhouse/web dev",
     "studio": "pnpm --filter @toonhouse/studio dev",

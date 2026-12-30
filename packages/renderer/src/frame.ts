@@ -10,6 +10,7 @@ import type {
   Background,
   Bubble,
   BubbleFontId,
+  Clip,
   ClipKind,
   Face,
   Matrix,
@@ -47,7 +48,7 @@ import {
   type RigOutline,
 } from './draw.ts';
 import { faceAt } from './faces.ts';
-import { transformPoint } from './math.ts';
+import { clamp, transformPoint } from './math.ts';
 import { type ActorState, actorStateAt, walkArrival } from './scene.ts';
 import { type SkyWeather, skyWeatherAt } from './skyDraw.ts';
 
@@ -118,9 +119,11 @@ export interface SceneFrame {
   bubbleNode: DrawNode;
 }
 
-/** The time in a clip, looped. Every clip loops for now. */
-const loop = (t: number, duration: number) =>
-  duration > 0 ? ((t % duration) + duration) % duration : 0;
+/** The time in one loop of a clip. A clip that plays once stays at its end. */
+const timeInClip = (t: number, { duration, loops }: Clip) => {
+  if (duration <= 0) return 0;
+  return loops ? ((t % duration) + duration) % duration : clamp(t, 0, duration);
+};
 
 /**
  * An actor in the state `state` at `t`. A prop sways more in a stronger `wind`, so that its clip
@@ -137,8 +140,13 @@ function placeActor(
 ): PlacedActor {
   const kind = rig.kind;
   const clip = clipOf(kind, state.clip);
-  const clipFrame = clip.frameAt(loop(state.clipT, clip.duration));
-  const frame = clipFrame.kind === 'prop' ? inWind(clipFrame, wind) : clipFrame;
+  const clipFrame = clip.frameAt(timeInClip(state.clipT, clip));
+  const frame =
+    clipFrame.kind === 'prop'
+      ? inWind(clipFrame, wind)
+      : clipFrame.kind === 'jointed'
+        ? { ...clipFrame, ...state.jointed }
+        : clipFrame;
   const { colors: choice, scale } = actor.settings;
   const colors = presetColors(rig, choice);
   const face = faceAt(actor, bubbles, t);

@@ -101,6 +101,8 @@ export function AssetList(props: Props) {
 /** The thumbnail shows the head: a square of this size around a point above the neck. */
 const THUMB_SIZE = 460;
 const THUMB_ABOVE_NECK = 120;
+/** A jointed character has a smaller head for its height. */
+const JOINTED_THUMB = 0.5;
 
 function Thumbnail({ character }: { character: Character }) {
   const prefix = `thumb-${character.id}`;
@@ -121,14 +123,19 @@ function Thumbnail({ character }: { character: Character }) {
       x: 0,
       y: -THUMB_SIZE,
     };
-    const half = THUMB_SIZE / 2;
-    viewBox = `${-half} ${neck.y - THUMB_ABOVE_NECK - half} ${THUMB_SIZE} ${THUMB_SIZE}`;
+    const k = character.rig.kind === 'jointed' ? JOINTED_THUMB : 1;
+    const size = k * THUMB_SIZE;
+    viewBox = `${-size / 2} ${neck.y - k * THUMB_ABOVE_NECK - size / 2} ${size} ${size}`;
   }
   return (
     <span className="thumb">
       <svg viewBox={viewBox} aria-hidden="true">
         <PartSymbols prefix={prefix} sources={character.parts} />
-        <Drawing node={node} prefix={prefix} />
+        <Drawing
+          node={node}
+          prefix={prefix}
+          art={{ sources: character.parts }}
+        />
       </svg>
     </span>
   );

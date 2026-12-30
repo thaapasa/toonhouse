@@ -2,9 +2,13 @@ import type { Matrix, PartId } from '@toonhouse/model';
 import type {
   ClipShape,
   DrawNode,
+  RadialGradient,
   VerticalGradient,
 } from '@toonhouse/renderer';
 import type { CSSProperties, ReactNode } from 'react';
+
+import { bentShapes, type PartArt } from './bent.ts';
+import { BENT_UNIT } from './paths.ts';
 
 const matrix = (m: Matrix | undefined) =>
   m
@@ -78,14 +82,44 @@ function gradient(id: string, fill: VerticalGradient) {
   );
 }
 
-function render(node: DrawNode, prefix: string, key: string): ReactNode {
+function radial(id: string, fill: RadialGradient) {
+  return (
+    <radialGradient id={id}>
+      {fill.stops.map((s, i) => (
+        <stop
+          key={i}
+          offset={s.at}
+          stopColor={fill.color}
+          stopOpacity={s.opacity}
+        />
+      ))}
+    </radialGradient>
+  );
+}
+
+/** What the drawing gets the parts that bend from. */
+interface Art {
+  own: PartArt | undefined;
+  actors: ReadonlyMap<string, PartArt> | undefined;
+}
+
+function render(
+  node: DrawNode,
+  prefix: string,
+  key: string,
+  art: Art,
+): ReactNode {
   switch (node.type) {
     case 'group': {
       const clipId = node.clip ? `${prefix}-clip-${key}` : undefined;
       const inner =
         node.actor === undefined ? prefix : actorPrefix(prefix, node.actor);
+      const innerArt =
+        node.actor === undefined
+          ? art
+          : { ...art, own: art.actors?.get(node.actor) };
       const children = node.children.map((c, i) =>
-        render(c, inner, `${key}-${i}`),
+        render(c, inner, `${key}-${i}`, innerArt),
       );
       const clipped = clipId ? (
         <g clipPath={`url(#${clipId})`}>{children}</g>
@@ -115,6 +149,36 @@ function render(node: DrawNode, prefix: string, key: string): ReactNode {
           transform={matrix(node.transform)}
         />
       );
+    case 'bent': {
+      if (!art.own) return null;
+      const shapes = bentShapes(node, layerKey(node.part, node.layer), art.own);
+      return (
+        <g key={key} transform={`scale(${BENT_UNIT})`}>
+          {shapes.map((s, i) => {
+            const path = (
+              <path
+                key={i}
+                d={s.d}
+                fill={s.fill ?? 'none'}
+                stroke={s.stroke}
+                strokeWidth={s.strokeWidth}
+                opacity={s.opacity}
+              />
+            );
+            if (!s.clip) return path;
+            const id = `${prefix}-clip-${key}-${i}`;
+            return (
+              <g key={i} clipPath={`url(#${id})`}>
+                <clipPath id={id}>
+                  <path d={s.clip} />
+                </clipPath>
+                {path}
+              </g>
+            );
+          })}
+        </g>
+      );
+    }
     case 'path':
       return (
         <path
@@ -129,18 +193,28 @@ function render(node: DrawNode, prefix: string, key: string): ReactNode {
           strokeDasharray={node.dash?.join(' ')}
         />
       );
-    case 'ellipse':
-      return (
+    case 'ellipse': {
+      const id = `${prefix}-fill-${key}`;
+      const ellipse = (fill: string) => (
         <ellipse
           key={key}
           cx={node.cx}
           cy={node.cy}
           rx={node.rx}
           ry={node.ry}
-          fill={node.fill}
+          fill={fill}
           opacity={node.opacity}
         />
       );
+      return typeof node.fill === 'string' ? (
+        ellipse(node.fill)
+      ) : (
+        <g key={key}>
+          {radial(id, node.fill)}
+          {ellipse(`url(#${id})`)}
+        </g>
+      );
+    }
     case 'text':
       return (
         <text
@@ -201,9 +275,22 @@ export interface DrawingProps {
    * the same part symbols need different ones.
    */
   idKey?: string;
+  /**
+   * The SVG texts and the colors of the drawn character. The parts that bend
+   * need them, and they don't show without them. `PartSymbols` gets the same.
+   */
+  art?: PartArt | undefined;
+  /** The same for each actor of a scene, by the actor id. */
+  actorArt?: ReadonlyMap<string, PartArt> | undefined;
 }
 
 /** Draws renderer output as SVG elements, for use inside an `<svg>`. */
-export function Drawing({ node, prefix, idKey = 'n' }: DrawingProps) {
-  return <>{render(node, prefix, idKey)}</>;
+export function Drawing({
+  node,
+  prefix,
+  idKey = 'n',
+  art,
+  actorArt,
+}: DrawingProps) {
+  return <>{render(node, prefix, idKey, { own: art, actors: actorArt })}</>;
 }

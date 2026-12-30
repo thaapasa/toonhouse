@@ -55,6 +55,7 @@ describe('library rigs', () => {
     });
 
     it('ends where it starts when it loops', () => {
+      if (rig.kind === 'jointed' || !clip.loops) return;
       const a = clip.frameAt(0);
       const b = clip.frameAt(clip.duration);
       const pa = numbers(a.pose);
@@ -64,6 +65,18 @@ describe('library rigs', () => {
         'blink' in a ? a.blink : 0,
         6,
       );
+    });
+
+    // The pose of a jointed frame has no angles, so this compares the drawing.
+    it('ends in the pose that it starts in', () => {
+      if (rig.kind !== 'jointed') return;
+      const at = (t: number) => {
+        const frame = clip.frameAt(t);
+        if ('blink' in frame) frame.blink = 0;
+        return numbers(drawRig(rig, frame, { facing: 1 }));
+      };
+      const end = at(clip.duration - 1e-7);
+      at(0).forEach((v, i) => expect(end[i]).toBeCloseTo(v, 1));
     });
 
     it('draws finite numbers at every frame', () => {

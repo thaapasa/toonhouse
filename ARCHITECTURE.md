@@ -116,6 +116,49 @@ the strength of the wind and where the gusts are, so it works on every prop.
 
 A clip works on the rigs of one kind only.
 
+### Jointed characters
+
+The people of the fantasy pack have a rig kind of their own, `jointed`. The
+cutout characters keep their rig, their clips and their look, because saved
+cartoons use them. Read
+[assets/jointed-characters.md](assets/jointed-characters.md) for how to make
+one.
+
+- **Bent parts.** The arm and the leg are one drawing each, hanging straight
+  down. The renderer gives a bent part as a `bent` node: a grid over the drawing
+  with the new place of each corner. `packages/stage` moves the points of the
+  SVG paths with the grid and draws the paths in the colors of the actor. The
+  renderer doesn't read the SVG files, so it stays pure and small. A browser
+  can't bend a `<use>` of a symbol, and an SVG filter that could is slow on an
+  iPad.
+- **Clips.** The characters have different proportions, so a clip gives only the
+  motion and the time in it. `drawJointed` makes the pose from the lengths of
+  the rig. The walk plans where each foot stands on the ground and bends the leg
+  to reach it, so the feet don't slide on any body.
+- **Changes between clips.** The scene tells the renderer what the actor did
+  before the clip and how long ago. For the first moments the pose keeps what is
+  left of the old place and speed, and each foot moves with a step. This is a
+  function of the time only, so the user can still jump to any moment.
+- **Clips that play once.** `bow` has `loops: false`. If the action lasts longer
+  than the clip, the actor stands in `idle` until the action ends.
+- **Looking at the camera.** An action with `look: 'camera'` turns the head. The
+  face slides over the side view of the head, the drawing changes to the front
+  view during a blink, and the face slides to its place. The body stays in the
+  side view.
+- **Skirts, cloaks and beards.** A skirt or a robe hangs from the hips, widens
+  where a leg would stick out, and lies over the thighs of a sitting character.
+  Other hanging cloth and hair is listed in `hanging` in the rig.
+- **Shadow.** A jointed character has a soft shadow under each foot, an ellipse
+  with a color that fades towards its edge. The other characters don't get one,
+  because saved cartoons must look as before.
+
+Bent parts cost more to draw than the others, since every point moves on each
+frame. In a production build with the processor slowed down to a quarter, three
+walking explorers took 14 ms for each frame, against 3 ms for three cutout
+characters. So keep the drawings of bent parts small, below 25 kB. The torso
+bends only when it leans more than a few degrees against the hips, and it is
+drawn as an ordinary part the rest of the time.
+
 ### Layers and draw order
 
 Each part has a main layer, the `svg` of the part in `rig.json`, and it can list

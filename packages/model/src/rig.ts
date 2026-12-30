@@ -239,6 +239,13 @@ export interface DrawnEye {
   shape: string;
   /** The pupil, or the iris with the pupil, as a closed path at rest. */
   pupil: string;
+  /**
+   * The colored ring around the pupil, as a closed path in the `iris` color,
+   * drawn under the pupil. If not set, the eye has only the pupil.
+   */
+  iris?: string;
+  /** The light in the eye, as a closed path in the `eye` color, over the pupil. */
+  glint?: string;
   /** The middle of the pupil at rest. It grows around this point. */
   pupilAt: Pt;
   /**
@@ -294,6 +301,12 @@ export interface EyeFace {
   eyeClip?: string;
   /** Where the lids meet when the eye is closed. */
   shutY: number;
+  /**
+   * The line along the edge of the upper lid: its width, and how far its
+   * middle hangs down when the eye is shut. The default fits the pixels of a
+   * traced head, so a head with more pixels needs higher values.
+   */
+  lash?: { width: number; sag: number };
   /**
    * The eye that the renderer draws. The heads have no eyes of their own, and
    * the heads of cutouts and rabbits have no mouths either.
@@ -584,6 +597,217 @@ export interface RabbitHead extends EyeFace {
   };
 }
 
+export type JointedPartId =
+  | 'head'
+  | 'headFront'
+  | 'torso'
+  | 'skirt'
+  | 'cloak'
+  | 'arm'
+  | 'leg'
+  | 'foot'
+  | 'hand'
+  | 'handOpen'
+  | 'handHold';
+
+/**
+ * A jointed character: a person with drawn arms, legs and clothes that bend.
+ * The sleeve and the trouser leg are one piece each, drawn hanging straight
+ * down, and the renderer bends their paths at the elbow and the knee. The far
+ * arm, leg, hand and foot reuse the pieces of the near ones.
+ *
+ * The points on a piece are in the pixels of the piece. The lengths and the
+ * points of the body are in rig pixels, the unit of the drawing.
+ */
+export interface JointedRig extends RigBase {
+  kind: 'jointed';
+  /**
+   * The pivot of each part is the joint that it hangs from: the neck of the
+   * heads, the waist of the torso, the hip of the skirt and the leg, the clasp
+   * of the cloak, the shoulder, the ankle and the wrist.
+   *
+   * `headFront` faces the camera. The heads have no eyes, brows or mouth,
+   * because the renderer draws them. `skirt` is what hangs from the hips over
+   * the legs, such as a surcoat or the lower part of a robe. `handHold` is a
+   * fist around a handle.
+   */
+  parts: Record<
+    'head' | 'headFront' | 'torso' | 'arm' | 'foot' | 'hand' | 'handOpen',
+    RigPart
+  > &
+    Partial<Record<'skirt' | 'cloak' | 'leg' | 'handHold', RigPart>>;
+  /**
+   * Rig pixels for each pixel of a part, or apart along x and y, such as to
+   * make a sleeve thinner. 1 for a part that is not set.
+   */
+  scales: Partial<Record<JointedPartId, number | Pt>>;
+  torso: {
+    neck: Pt;
+    shoulderNear: Pt;
+    shoulderFar: Pt;
+    /** Where the cloak hangs from. */
+    cloak?: Pt;
+  };
+  hips: {
+    /** The pivot of the torso against the near hip joint, in rig pixels. */
+    waist: Pt;
+    /** The far hip joint and the ground under the far foot, against the near. */
+    far: Pt;
+    /** The length of the bend at the waist, in rig pixels. */
+    bend: number;
+  };
+  /** The joints along the arm, below its pivot, the shoulder. */
+  arm: { elbow: Pt; wrist: Pt; bend: number };
+  /** The joints along the leg, below its pivot, the hip. */
+  leg: JointedLeg;
+  /** The points of the sole that the foot rolls on. */
+  foot: { heel: Pt; ball: Pt };
+  hands: {
+    hand: JointedHand;
+    handOpen: JointedHand;
+    handHold?: JointedHand;
+  };
+  skirt?: JointedSkirt;
+  /**
+   * The cloth and the hair that hang from their part, by the part and the
+   * layer, such as `cloak`, `head.beard` or `headFront.beard`.
+   */
+  hanging?: Record<string, Hanging>;
+  colors: {
+    outline: string;
+    skin: string;
+    /** Lines drawn on the face: the lash line and the mouth. */
+    line: string;
+    /** The eyebrows, `line` if not set. */
+    brow?: string;
+    /** The white of the eye. */
+    eye: string;
+    iris: string;
+    pupil: string;
+    lid: string;
+    /** The lower lip. */
+    lip: string;
+    /** The inside of the open mouth. */
+    mouth: string;
+    tongue: string;
+    teeth: string;
+  };
+  /** Brightness of the far arm and leg, from 0 to 1. */
+  farShade: number;
+  /** The soft shadow under each foot. */
+  shadow: { rx: number; ry: number };
+  /** The face of the side view, on `head`. */
+  face: JointedFace;
+  /** The face that looks at the camera, on `headFront`. */
+  faceFront: JointedFrontFace;
+  /** How the face slides over the head as it turns to the camera. */
+  turn: Record<'side' | 'front', HeadTurn>;
+}
+
+/**
+ * The joints along the leg piece. For a rig without a leg piece, such as under
+ * a robe, they are in rig pixels from the hip.
+ */
+export interface JointedLeg {
+  knee: Pt;
+  ankle: Pt;
+  /** The length of the bend at the knee, in rig pixels. */
+  bend: number;
+}
+
+/** How a hand piece fits the end of the arm. */
+export interface JointedHand {
+  /**
+   * The turn of the piece that makes it hang straight down, in degrees. 180
+   * for a hand that is drawn with the fingers up.
+   */
+  angle: number;
+  /** Where the hand holds a prop, in the pixels of the piece. */
+  grip?: {
+    at: Pt;
+    /**
+     * The direction of the handle through the hand in degrees, clockwise. 0
+     * when the handle points up in the piece.
+     */
+    angle: number;
+  };
+}
+
+/**
+ * A skirt, a robe or the lower part of a coat. It hangs down from the hips
+ * when the character bows, lies over the thighs when it sits, and gets as wide
+ * as the legs need when it walks.
+ */
+export interface JointedSkirt {
+  /** The edges at rest, each from the hips to the hem. */
+  back: [Pt, Pt];
+  front: [Pt, Pt];
+  /** Half the width of a leg under the cloth with some room, in rig pixels. */
+  legRoom: number;
+}
+
+/** How a cloth or hair hangs from its part. */
+export interface Hanging {
+  /** Where it starts to hang free, in the pixels of the part. */
+  from: Pt;
+  /** The free end. */
+  to: Pt;
+  /**
+   * How much the free end turns to straight down when the part turns, from 0
+   * for stiff to 1 for loose.
+   */
+  hang: number;
+  /** How far the free end swings with the steps, in degrees. */
+  sway?: number;
+  /** How far the free end goes back in a walk, in degrees. */
+  trail?: number;
+  /** How far it moves down when the mouth is open, for a beard, in rig pixels. */
+  talk?: number;
+}
+
+/** The mouth of a jointed character, in head pixels. */
+export interface JointedMouth {
+  /** The back corner in the side view, and the left corner in the front view. */
+  back: Pt;
+  /** The lips in the side view, and the right corner in the front view. */
+  front: Pt;
+  /** Control point of the line between the lips. */
+  control: Pt;
+  /** How far the lower lip drops when the mouth is fully open. */
+  openDepth: number;
+  /** How far the corners move up at `smile` 1. A fifth of the width if not set. */
+  smile?: number;
+  lineWidth: number;
+  /** How thick the lower lip is in the middle. No drawn lip if not set. */
+  lip?: number;
+}
+
+/** The parts of the side view of the face that are drawn in code. */
+export interface JointedFace extends EyeFace {
+  mouth: JointedMouth;
+}
+
+/** The parts of a face to the camera that are drawn in code. */
+export interface JointedFrontFace {
+  /**
+   * The eye on the left and on the right in the picture. The nose is the
+   * front of both, so an angry brow turns down towards the nose.
+   */
+  eyes: [EyeFace, EyeFace];
+  mouth: JointedMouth;
+}
+
+/**
+ * The ellipse of the face on a head, and how far it slides towards the other
+ * view before the drawings change, in head pixels.
+ */
+export interface HeadTurn {
+  at: Pt;
+  rx: number;
+  ry: number;
+  slide: number;
+}
+
 /**
  * A prop that stands in a scene, such as a tree or a bush: a small tree of
  * bones, each with a part. The pivot of the part of the root bone is the
@@ -600,6 +824,24 @@ export interface PropRig extends RigBase {
    */
   bones: PropBone[];
   shadow?: { rx: number; ry: number };
+  /**
+   * Where a character can hold the prop. The first grip is the default. A prop
+   * without grips can't be held.
+   */
+  grips?: PropGrip[];
+}
+
+/** A point of a prop that a hand closes around. */
+export interface PropGrip {
+  /** A kebab-case name, unique within the rig, such as `handle`. */
+  id: string;
+  /** The point in the hand, in the pixels of the part of the root bone. */
+  at: Pt;
+  /**
+   * The direction of the handle in degrees, clockwise. 0 when the handle
+   * points up in the drawing.
+   */
+  angle: number;
 }
 
 /** A bone of a prop, with the part that it carries. */
@@ -631,10 +873,11 @@ export interface PropSway {
   squash?: number;
 }
 
-export type Rig = CutoutRig | BirdRig | RabbitRig | PropRig;
+export type Rig = CutoutRig | BirdRig | RabbitRig | JointedRig | PropRig;
 export type RigKind = Rig['kind'];
 /**
  * A part of any rig. The parts of a prop have the names that its rig gives
  * them, so this is any string.
  */
-export type PartId = RigPartId | BirdPartId | RabbitPartId | (string & {});
+export type PartId =
+  RigPartId | BirdPartId | RabbitPartId | JointedPartId | (string & {});

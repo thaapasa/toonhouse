@@ -1,0 +1,35 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "boot",
+      "color": "#a05c20"
+    },
+    {
+      "name": "boot-shadow",
+      "color": "#74400f"
+    },
+    {
+      "name": "boot-sole",
+      "color": "#20a040"
+    },
+    {
+      "name": "boot-welt",
+      "color": "#20c0c0"
+    },
+    {
+      "name": "sock",
+      "color": "#5030e0"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

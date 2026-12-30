@@ -257,16 +257,18 @@ const middle = (a: Pt, b: Pt): Pt => ({
  * the part symbols that `SceneDrawing` makes for the actor on the stage.
  */
 function PreviewDrawing({ preview }: { preview: WalkPreview }) {
-  const { actor } = preview.placed;
+  const { actor, colors, patterns } = preview.placed;
   const files = rigAsset(actor.asset)?.files;
   useSources(files ? [files] : []);
-  if (!files || !loadedSources(files)) return null;
+  const sources = files && loadedSources(files);
+  if (!sources) return null;
   return (
     <g className="walk-preview">
       <Drawing
         node={preview.node}
         prefix={actorPrefix(PREFIX, actor.id)}
         idKey="preview"
+        art={{ sources, colors, patterns }}
       />
     </g>
   );

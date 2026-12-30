@@ -165,7 +165,58 @@ export interface PropFrame extends FrameBase {
   pose: PropPose;
 }
 
-export type ClipFrame = CutoutFrame | BirdFrame | RabbitFrame | PropFrame;
+/**
+ * The motion of a jointed character at one moment. The characters have
+ * different proportions, so the clip gives only the motion and the time in it,
+ * and the renderer makes the pose for the body of the rig.
+ */
+export interface JointedPose {
+  motion: ClipId;
+  /** The time in the clip, as a part of one loop from 0 to 1. */
+  cycle: number;
+}
+
+/**
+ * What a jointed character did right before it changed to another clip, so
+ * that the renderer can blend the end of the old motion into the new one.
+ */
+export interface JointedMoment {
+  motion: ClipId;
+  /** The time in the clip at the change, in seconds. */
+  t: number;
+  /** How fast the clip played. */
+  speed: number;
+  /** How fast the character moved forward, in rig pixels a second. */
+  travel: number;
+  /** Whether the character turned around at the change. */
+  turned: boolean;
+  /** How long the motion had gone on, and what came before it, if recent. */
+  since: number;
+  before?: JointedMoment;
+}
+
+/** What a clip of a jointed character gives for one moment. */
+export interface JointedFrame extends CharacterFrameBase {
+  kind: 'jointed';
+  pose: JointedPose;
+  /** How the clip plays in the scene. A clip on its own leaves this out. */
+  play?: {
+    /** Seconds since the clip started. */
+    since: number;
+    speed: number;
+    /** How fast the character moves forward, in rig pixels a second. */
+    travel: number;
+    before?: JointedMoment;
+  };
+  /**
+   * Whether the head faces the camera, and the seconds since that changed, if
+   * it has.
+   */
+  look?: { camera: boolean; since?: number };
+}
+
+export type ClipFrame =
+  CutoutFrame | BirdFrame | RabbitFrame | JointedFrame | PropFrame;
 /** The rig kinds, which clips work on. */
 export type ClipKind = ClipFrame['kind'];
 
@@ -179,6 +230,10 @@ export const CLIP_IDS = [
   'hop',
   'lookout',
   'rustle',
+  'bow',
+  'sit',
+  'crouch',
+  'dance',
 ] as const;
 
 export type ClipId = (typeof CLIP_IDS)[number];
@@ -189,6 +244,10 @@ export interface Clip<F extends ClipFrame = ClipFrame> {
   kind: F['kind'];
   /** Length in seconds. A looping clip ends where it starts. */
   duration: number;
+  /**
+   * A clip that doesn't loop plays once, and then the actor goes back to its
+   * rest clip.
+   */
   loops: boolean;
   /**
    * For a clip that moves, the seconds between the moments when the rig is

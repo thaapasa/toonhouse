@@ -1,5 +1,9 @@
 # Making a cutout toon
 
+To make a new person, follow [jointed-characters.md](jointed-characters.md)
+instead. Those characters bend at the joints and can look at the camera. This
+guide is for the characters of the older packs, which keep the `cutout` rig.
+
 This guide describes how to make a 2D character that walks, waves, talks, blinks
 and shows expressions, in the same way as the boy in the 2D motion prototype.
 Follow it to make a new character in the style of an asset pack. Read

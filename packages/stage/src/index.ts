@@ -1,3 +1,5 @@
+export type { PartArt, PartSources } from './bent.ts';
+export { bentShapes } from './bent.ts';
 export type { DrawingProps } from './Drawing.tsx';
 export { actorPrefix, Drawing, layerKey, partId } from './Drawing.tsx';
 export {
@@ -8,8 +10,9 @@ export {
   rigSources,
   skySources,
 } from './library.ts';
-export type { PartSources, PartSymbolsProps } from './PartSymbols.tsx';
+export type { PartSymbolsProps } from './PartSymbols.tsx';
 export { PartSymbols } from './PartSymbols.tsx';
+export { BENT_UNIT } from './paths.ts';
 export { patternIcon } from './patterns.ts';
 export type { Playback, PlaybackOptions } from './usePlayback.ts';
 export { usePlayback } from './usePlayback.ts';

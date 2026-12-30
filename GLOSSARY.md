@@ -148,17 +148,22 @@ for something else or too vague.
   crown.
 - **Rig**: the structure of a character or a prop. It is a tree of bones joined
   at pivot points, with a part on each bone. Not: skeleton.
-- **Rig kind**: the type of a rig: `cutout`, `bird`, `rabbit` or `prop`. A clip
-  works on the rigs of one kind only.
-- **Jointed rig**: a planned rig kind, `jointed`, for people with drawn upper
-  and lower arms and legs, a bend at the waist, and a side view and a front
-  view.
+- **Rig kind**: the type of a rig: `cutout`, `bird`, `rabbit`, `jointed` or
+  `prop`. A clip works on the rigs of one kind only.
+- **Jointed rig**: a rig of the kind `jointed`, for people with drawn arms and
+  legs that bend at the elbow and the knee, a bend at the waist, and a head that
+  can look at the camera. A **jointed character** has a rig of this kind.
+- **Bent part**: a part of a jointed rig whose drawing bends, such as a sleeve
+  at the elbow or a robe over the knees. Not: rubber hose, which is a line
+  without a drawing.
 - **Bone**: one link in the tree of a rig. It turns at its pivot point.
 - **Pivot point**: the point where a bone joins its parent and turns. Not:
   joint, anchor.
-- **Grip point**: the point of a prop where a hand holds it. Planned.
+- **Grip point**: the point of a prop where a hand holds it, and the point of a
+  hand that goes there. The rigs have them, but holding a prop is planned.
 - **Character view**: the side that a character is drawn from, such as the side
-  view or the front view. Planned. Not: the view of the camera.
+  view or the front view. For now, only the head of a jointed character has a
+  front view. Not: the view of the camera.
 - **Ground point**: the point of a character or a prop that stands on the
   ground, usually under the feet. If the size of an actor changes, its ground
   point stays in place. Not: pivot point, which belongs to a bone.

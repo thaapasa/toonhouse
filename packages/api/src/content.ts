@@ -114,6 +114,7 @@ const Action = z.looseObject({
   path: z.array(Point).max(L.pathPoints).exactOptional(),
   speed: range(L.speed).exactOptional(),
   clipStart: range({ min: 0, max: 1 }).exactOptional(),
+  look: z.literal('camera').exactOptional(),
 });
 
 /** The id of a library asset: its pack and its name, such as `sunny/oak`. */

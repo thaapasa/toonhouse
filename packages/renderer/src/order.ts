@@ -86,6 +86,31 @@ function slots(rig: Rig): Slot[] {
         { id: 'frontLegNear', parts: [] },
         { id: 'pawNear', parts: ['paw'] },
       ];
+    case 'jointed':
+      return [
+        { id: 'handFar', parts: ['hand', 'handOpen'], far: true },
+        { id: 'armFar', parts: ['arm'], far: true },
+        { id: 'footFar', parts: ['foot'], far: true },
+        ...(rig.parts.leg
+          ? [{ id: 'legFar', parts: ['leg'], far: true } satisfies Slot]
+          : []),
+        { id: 'footNear', parts: ['foot'] },
+        ...(rig.parts.leg
+          ? [{ id: 'legNear', parts: ['leg'] } satisfies Slot]
+          : []),
+        ...(rig.parts.skirt
+          ? [{ id: 'skirt', parts: ['skirt'] } satisfies Slot]
+          : []),
+        { id: 'torso', parts: ['torso'] },
+        ...(rig.parts.cloak
+          ? [{ id: 'cloak', parts: ['cloak'] } satisfies Slot]
+          : []),
+        { id: 'head', parts: ['head', 'headFront'] },
+        // The eyes, the brows and the mouth.
+        { id: 'face', parts: [] },
+        { id: 'handNear', parts: ['hand', 'handOpen'] },
+        { id: 'armNear', parts: ['arm'] },
+      ];
     case 'prop':
       return rig.bones.map((b) => ({ id: b.id, parts: [b.part] }));
   }

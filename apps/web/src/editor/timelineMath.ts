@@ -91,7 +91,8 @@ export const anchoredScroll = (
 
 /**
  * The middle points of an action up to `until`: where its walk gets to the
- * last point, or else where its clip starts each new loop. Loops that are
+ * last point, or else where its clip starts each new loop. A clip that plays
+ * once has one, where it ends. Loops that are
  * closer than `MIN_MARK_GAP` at `pps` pixels a second have none.
  */
 export function midPoints(
@@ -102,11 +103,13 @@ export function midPoints(
 ): number[] {
   const walk = row.walkTimes.get(a.id);
   if (walk !== undefined) return a.t + walk <= until ? [a.t + walk] : [];
-  const loop = clipOf(row.kind, a.clip).duration / actionSpeed(a);
+  const clip = clipOf(row.kind, a.clip);
+  const loop = clip.duration / actionSpeed(a);
   if (loop <= 0 || loop * pps < MIN_MARK_GAP) return [];
   // An action that starts in the middle of its clip gets to the next loop
   // sooner.
   const first = a.t + (1 - clipStartOf(a)) * loop;
+  if (!clip.loops) return first <= until ? [first] : [];
   const points: number[] = [];
   for (let k = 0; first + k * loop <= until + 1e-6 && k < 1000; k++)
     points.push(first + k * loop);
@@ -137,7 +140,7 @@ export function snapToTargets(
 /**
  * The outline of the progress strip of an action that is `length` seconds
  * long, as points in CSS pixels with `height` at the bottom. A looping clip
- * rises once for each loop of `loop` seconds, and a walk rises once over the
+ * rises once for each loop of `loop` seconds, or only once with `once`, and a walk rises once over the
  * `walk` seconds that it walks and is empty after that.
  */
 export function progressPoints(opts: {
@@ -148,8 +151,10 @@ export function progressPoints(opts: {
   loop: number;
   /** Where in its first loop the clip starts, from 0 to 1. */
   phase?: number;
+  /** The clip plays once, and the strip is empty after that. */
+  once?: boolean;
 }): [number, number][] {
-  const { length, pps, height, walk, loop, phase = 0 } = opts;
+  const { length, pps, height, walk, loop, phase = 0, once } = opts;
   const y = (f: number) => height * (1 - f);
   const points: [number, number][] = [[0, height]];
   if (walk !== undefined) {
@@ -160,7 +165,8 @@ export function progressPoints(opts: {
   } else if (loop > 0) {
     // The first loop starts part of the way up.
     if (phase > 0) points.push([0, y(phase)]);
-    for (let s = -phase * loop; s < length - 1e-9; s += loop) {
+    const last = once ? Math.min(length, (1 - phase) * loop) : length;
+    for (let s = -phase * loop; s < last - 1e-9; s += loop) {
       const e = Math.min(s + loop, length);
       points.push([e * pps, y((e - s) / loop)], [e * pps, height]);
     }

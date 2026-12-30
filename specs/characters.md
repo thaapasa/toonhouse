@@ -62,7 +62,7 @@ new kind of rig. The characters that the library has now keep the clips and the
 side view that they have. The user can use old and new characters in the same
 scene.
 
-- [ ] The characters that the library has now stay in the library, and the saved
+- [x] The characters that the library has now stay in the library, and the saved
       cartoons that use them look and play as before.
 - [ ] The editor offers an action only for the characters that can do it, such
       as picking up a prop. The reason: an old character has no parts or clips
@@ -71,7 +71,7 @@ scene.
       down, crouching and picking something up.
 - [ ] A clip can play once and hold its last pose, such as when a character sits
       down and stays seated.
-- [ ] A character moves smoothly from one clip to the next in a short moment,
+- [x] A character moves smoothly from one clip to the next in a short moment,
       instead of jumping to the new pose.
 - [ ] A character can bend at the waist. Long clothes, such as a dress or a
       robe, hang down from the hips when it bows, instead of tipping up behind
@@ -90,7 +90,7 @@ scene.
       should.
 - [ ] A prop that can be held has one or more grip points, so that every
       character holds it in a natural way.
-- [ ] A character has a soft shadow on the ground under its feet, so that it
+- [x] A character has a soft shadow on the ground under its feet, so that it
       doesn't seem to float.
 
 ## Views
@@ -99,10 +99,10 @@ Every character is drawn from the side now. The new characters get a front view
 too. The first step is to turn only the head to the camera, on a body that is
 drawn from the side, because it needs much less artwork than a whole front view.
 
-- [ ] A character can turn its head to the camera while its body stays in the
+- [x] A character can turn its head to the camera while its body stays in the
       side view, such as to talk to the audience.
 - [ ] A character can face the camera with its whole body.
-- [ ] A head that faces the camera shows both eyes and the whole mouth.
+- [x] A head that faces the camera shows both eyes and the whole mouth.
 - [ ] A character has the same colors, clothes and proportions in every view, so
       that it looks like the same character. A color preset works in every view.
 - [ ] A character blinks, talks and shows every expression in every view.

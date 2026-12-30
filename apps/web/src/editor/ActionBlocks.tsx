@@ -51,12 +51,14 @@ export function ActionBlocks(props: {
     const end = Math.min(actions[i + 1]?.t ?? props.duration, props.duration);
     const color = CLIP_COLORS[a.clip];
     const width = Math.max((end - a.t) * props.pps - 2, 6);
+    const clip = clipOf(props.row.kind, a.clip);
     const points = progressPoints({
       length: end - a.t,
       pps: props.pps,
       height: STRIP,
       walk: props.row.walkTimes.get(a.id),
-      loop: clipOf(props.row.kind, a.clip).duration / actionSpeed(a),
+      loop: clip.duration / actionSpeed(a),
+      once: !clip.loops,
       phase: clipStartOf(a),
     });
     return (

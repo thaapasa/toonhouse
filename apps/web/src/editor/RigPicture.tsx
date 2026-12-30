@@ -48,7 +48,11 @@ export const RigPicture = memo(function RigPicture(props: {
             colors={colors}
             patterns={patterns}
           />
-          <Drawing node={node} prefix={props.prefix} />
+          <Drawing
+            node={node}
+            prefix={props.prefix}
+            art={{ sources, colors, patterns }}
+          />
         </>
       )}
     </svg>

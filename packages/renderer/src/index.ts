@@ -68,6 +68,7 @@ export type {
   DrawOptions,
   GradientStop,
   PathStyle,
+  RadialGradient,
   RigDrawing,
   RigOutline,
   VerticalGradient,

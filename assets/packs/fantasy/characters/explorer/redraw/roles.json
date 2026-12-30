@@ -1,0 +1,22 @@
+{
+  "outline": "#1a100c",
+  "skin": ["#f1b274", "#f1b274"],
+  "skin-shadow": ["#cf8f58", "#b06a30"],
+  "blush": ["#eea46d", "#e060a0"],
+  "hair": ["#38251c", "#8030b0"],
+  "hair-shadow": ["#241610", "#50107a"],
+  "jacket": "#2c7ac8",
+  "jacket-shadow": "#0a4d98",
+  "shirt": "#f7ebc8",
+  "shirt-shadow": "#d6c08e",
+  "scarf": "#dc342d",
+  "scarf-shadow": "#a32622",
+  "trousers": "#c49e67",
+  "trousers-shadow": "#94713f",
+  "belt": "#5b3220",
+  "boot": "#a05c20",
+  "boot-shadow": "#74400f",
+  "boot-sole": ["#4a3024", "#20a040"],
+  "boot-welt": ["#6a4630", "#20c0c0"],
+  "sock": ["#4a3046", "#5030e0"]
+}

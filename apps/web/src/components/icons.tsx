@@ -334,6 +334,51 @@ export const WaveIcon = () => (
   </Icon>
 );
 
+export const BowIcon = () => (
+  <Icon>
+    <circle cx="18" cy="8.5" r="2" />
+    <path d="M9 11c1.5-3 4-4 6.5-3.5" />
+    <path d="M9 11l.5 5L9 21M9 11l-2 5v5" />
+    <path d="M13.5 8.5v5" />
+  </Icon>
+);
+
+export const SitIcon = () => (
+  <Icon>
+    <circle cx="9" cy="4" r="2" />
+    <path d="M9 7v7h6v7" />
+    <path d="M9 9.5l5 1.5" />
+    <path d="M5 17h6M5 17v4M11 17v4" />
+  </Icon>
+);
+
+export const CrouchIcon = () => (
+  <Icon>
+    <circle cx="14" cy="6" r="2" />
+    <path d="M12.5 8.5L8 15.5l7-1-2 6.5" />
+    <path d="M12.5 9.5l6 5" />
+  </Icon>
+);
+
+export const DanceIcon = () => (
+  <Icon>
+    <circle cx="12" cy="4.5" r="2" />
+    <path d="M12 7.5v6" />
+    <path d="M12 9L6.5 7.5 5 3.5M12 9l5 2.5L20 8" />
+    <path d="M12 13.5l-4 3 1 4.5M12 13.5l4 2.5-1 5" />
+  </Icon>
+);
+
+/** A face that looks straight out of the picture. */
+export const LookIcon = () => (
+  <Icon>
+    <path d="M5 8c1-3.5 4-5 7-5s6 1.5 7 5v4c0 5-3.5 9-7 9s-7-4-7-9z" />
+    <circle cx="9.2" cy="11" r="1.1" fill="currentColor" />
+    <circle cx="14.8" cy="11" r="1.1" fill="currentColor" />
+    <path d="M9.5 16c1.5 1 3.5 1 5 0" />
+  </Icon>
+);
+
 /** An open mouth with the sound coming out of it. */
 export const TalkIcon = ({ size = 20 }: { size?: number }) => (
   <Icon size={size}>
