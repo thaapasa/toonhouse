@@ -139,6 +139,10 @@
           "svg": "cloak-inside.svg"
         },
         {
+          "id": "lining",
+          "svg": "cloak-lining.svg"
+        },
+        {
           "id": "cape",
           "svg": "cloak-cape.svg"
         }
@@ -174,6 +178,45 @@
     "cloak": {
       "x": 305,
       "y": 165
+    }
+  },
+  "cape": {
+    "outline": [
+      { "x": 572, "y": 196 },
+      { "x": 545, "y": 191 },
+      { "x": 497, "y": 147 },
+      { "x": 398, "y": 102 },
+      { "x": 348, "y": 103 },
+      { "x": 305, "y": 131 },
+      { "x": 278, "y": 168 },
+      { "x": 259, "y": 223 },
+      { "x": 263, "y": 272 },
+      { "x": 276, "y": 297 },
+      { "x": 294, "y": 312 },
+      { "x": 271, "y": 360 },
+      { "x": 254, "y": 417 },
+      { "x": 237, "y": 516 },
+      { "x": 234, "y": 579 },
+      { "x": 313, "y": 583 },
+      { "x": 383, "y": 571 },
+      { "x": 468, "y": 533 },
+      { "x": 526, "y": 483 },
+      { "x": 553, "y": 444 },
+      { "x": 577, "y": 371 },
+      { "x": 579, "y": 309 },
+      { "x": 569, "y": 256 },
+      { "x": 581, "y": 242 },
+      { "x": 585, "y": 221 }
+    ],
+    "forearm": {
+      "back": [
+        { "x": 112, "y": 924 },
+        { "x": 112, "y": 1260 }
+      ],
+      "front": [
+        { "x": 334, "y": 924 },
+        { "x": 350, "y": 1260 }
+      ]
     }
   },
   "hips": {
@@ -485,7 +528,7 @@
   },
   "drawOrder": [
     "cloak.inside",
-    "cloak",
+    "cloak.lining",
     "handFar",
     "armFar",
     "footFar",
@@ -496,13 +539,15 @@
     "torso.collar",
     "head.neck",
     "torso",
-    "handNear",
+    "cloak",
     "armNear",
     "cloak.cape",
     "head.long",
     "head",
     "face",
-    "head.lock"
+    "head.lock",
+    "handNear",
+    "armFront"
   ],
   "colorRoles": {
     "lid": "skin",
@@ -1211,6 +1256,19 @@
       "sway": 4
     },
     "cloak": {
+      "from": {
+        "x": 310,
+        "y": 600
+      },
+      "to": {
+        "x": 250,
+        "y": 1860
+      },
+      "hang": 0.85,
+      "sway": 4,
+      "trail": 10
+    },
+    "cloak.lining": {
       "from": {
         "x": 310,
         "y": 600

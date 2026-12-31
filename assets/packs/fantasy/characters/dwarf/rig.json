@@ -474,7 +474,9 @@
     "head",
     "head.beard",
     "face",
-    "head.moustache"
+    "head.moustache",
+    "handNear",
+    "armNear"
   ],
   "colorRoles": {
     "lid": "skin",

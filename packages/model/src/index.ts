@@ -76,6 +76,7 @@ export type {
   Hanging,
   HeadTurn,
   HoldPose,
+  JointedCape,
   JointedFace,
   JointedFrontFace,
   JointedHand,

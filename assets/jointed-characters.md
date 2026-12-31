@@ -336,7 +336,6 @@ With a skirt over the legs, a cloak on the back, and a beard:
 
 ```json
 [
-  "cloak",
   "handFar",
   "armFar",
   "footFar",
@@ -347,6 +346,7 @@ With a skirt over the legs, a cloak on the back, and a beard:
   "head.neck",
   "torso",
   "skirt",
+  "cloak",
   "head",
   "head.beard",
   "face"
@@ -359,7 +359,50 @@ With a skirt over the legs, a cloak on the back, and a beard:
 - Put `skirt` behind `torso` if the belt is a part of the torso, and in front if
   the belt is a part of the skirt.
 - Long hair goes before `torso`, or after the cloak if there is one.
-- Put `head` after `armNear` if a long beard hangs over the chest.
+- Put `cloak` after `torso` and `skirt`, and before `armNear`. It then covers
+  the back and the far hand when that swings back in a walk.
+- If the far side of the cloak shows, draw it as the layer `lining`, and put
+  `cloak.lining` and `cloak.inside` first in the order, behind the body. Let the
+  lining continue under the cloak, and give `cloak.lining` the same values in
+  `hanging` as `cloak`, or a gap opens between them. The elf has an example.
+- The near arm and hand must be in front of everything on the head, or a raised
+  hand goes behind the chin or the beard. An entry that you leave out goes after
+  the entry before it in the default order, and for `handNear` that is `face`.
+  So if any entry comes after `face`, such as a moustache, a lock of hair, or a
+  hat, end the list with `handNear` and `armNear`. If the sleeve has an inside
+  layer, put `armNear.inside` before them.
+- A cape over the shoulder needs more, because it covers the arm, the head
+  covers the cape, and a raised arm covers the head. Put `armNear` before
+  `cloak.cape`, end the list with `handNear` and `armFront`, and add `cape` to
+  the rig. `armFront` is a copy of the near arm that the cape still covers:
+
+```json
+{
+  "cape": {
+    "outline": [
+      { "x": 572, "y": 196 },
+      { "x": 398, "y": 102 },
+      { "x": 234, "y": 579 },
+      { "x": 526, "y": 483 }
+    ],
+    "forearm": {
+      "back": [
+        { "x": 112, "y": 924 },
+        { "x": 112, "y": 1260 }
+      ],
+      "front": [
+        { "x": 334, "y": 924 },
+        { "x": 350, "y": 1260 }
+      ]
+    }
+  }
+}
+```
+
+- `cape.outline` goes around the drawing of the cape, in the pixels of `cloak`.
+  About 25 points are enough. `forearm` has the edges of the arm from below the
+  folds of the elbow to the cuff, in the pixels of `arm`. Keep them within 5
+  pixels of the drawing, or the fold of a bent elbow shows on the cape.
 
 ### 7. Add the face
 
@@ -436,7 +479,9 @@ that:
 4. The elbow and the knee bend without a corner or a fold, also in `sit` and
    `crouch`.
 5. The feet stand on the ground line, and the hem and the legs don't separate.
-6. The hands and the cuffs meet in the wave.
+6. The hands and the cuffs meet in the wave. The near arm is in front of the
+   whole head in the wave and in the dance, where the hands are highest at about
+   2.3 seconds.
 7. The mouth and the eyes work in every expression, and shut eyes show a line.
 8. In `holds`, the fist closes around the handle of the sword and the staff, and
    the hand reaches the lantern on the ground.

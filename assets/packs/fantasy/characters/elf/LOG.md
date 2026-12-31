@@ -18,8 +18,8 @@ The generated PNG files are in
 | `hand-open-401` | `hand-open`                                            |
 | `hand-hold-401` | `hand-hold`                                            |
 
-`prep.py` draws the `cloak` with its layers `inside` and `cape`, without an
-image. The generated cloaks have the hood up.
+`prep.py` draws the `cloak` with its layers `inside`, `lining`, and `cape`,
+without an image. The generated cloaks have the hood up.
 
 ## Redo the SVGs
 

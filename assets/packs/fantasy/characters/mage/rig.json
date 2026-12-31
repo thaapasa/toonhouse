@@ -483,14 +483,14 @@
     "torso.collar",
     "head.neck",
     "torso",
-    "armNear.inside",
-    "handNear",
-    "armNear",
     "head",
     "head.beard",
     "face",
     "head.moustache",
-    "head.hat"
+    "head.hat",
+    "armNear.inside",
+    "handNear",
+    "armNear"
   ],
   "colorRoles": {
     "lid": "skin",

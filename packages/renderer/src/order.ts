@@ -110,6 +110,10 @@ function slots(rig: Rig): Slot[] {
         { id: 'face', parts: [] },
         { id: 'handNear', parts: ['hand', 'handOpen'] },
         { id: 'armNear', parts: ['arm'] },
+        // The near arm again, except where a cape covers the shoulder.
+        ...(rig.cape && rig.parts.cloak
+          ? [{ id: 'armFront', parts: [] } satisfies Slot]
+          : []),
       ];
     case 'prop':
       return rig.bones.map((b) => ({ id: b.id, parts: [b.part] }));

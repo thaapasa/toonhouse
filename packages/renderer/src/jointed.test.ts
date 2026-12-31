@@ -280,6 +280,72 @@ describe('a jointed drawing', () => {
     }
   });
 
+  it('draws the near arm again in front of the head, but not over the cape', () => {
+    const robed = person(300, true);
+    const caped: JointedRig = {
+      ...robed,
+      cape: {
+        outline: [
+          { x: 60, y: 20 },
+          { x: 120, y: 20 },
+          { x: 120, y: 110 },
+          { x: 60, y: 110 },
+        ],
+        forearm: {
+          back: [
+            { x: 5, y: 180 },
+            { x: 5, y: 270 },
+          ],
+          front: [
+            { x: 55, y: 180 },
+            { x: 55, y: 270 },
+          ],
+        },
+      },
+      drawOrder: ['armNear', 'cloak', 'head', 'face', 'handNear', 'armFront'],
+    };
+    const nodesOf = (rig: JointedRig) =>
+      drawRig(rig, frameOf('dance', 1), { facing: 1 }).node;
+    const parts = (n: DrawNode) =>
+      flat(n).flatMap((x) => ('part' in x ? [x.part] : []));
+    const node = nodesOf(caped);
+    expect(parts(node).lastIndexOf('arm')).toBeGreaterThan(
+      parts(node).lastIndexOf('head'),
+    );
+    expect(parts(node).indexOf('arm')).toBeLessThan(
+      parts(node).indexOf('cloak'),
+    );
+    // Both arms, and the copy.
+    expect(parts(node).filter((p) => p === 'arm')).toHaveLength(3);
+    expect(parts(nodesOf(robed)).filter((p) => p === 'arm')).toHaveLength(2);
+
+    const clips = (n: DrawNode): string[] =>
+      n.type === 'group'
+        ? [
+            ...(n.clip?.type === 'path' ? [n.clip.d] : []),
+            ...n.children.flatMap(clips),
+          ]
+        : [];
+    // The eye has a clip too, with one outline.
+    const clip = clips(node).filter((d) => d.split('Z').length > 2);
+    expect(clip).toHaveLength(1);
+    // Everything and the forearm go one way around, and the cape the other.
+    const areas = clip[0]!
+      .split('Z')
+      .filter(Boolean)
+      .map((o) => {
+        const ps = o
+          .slice(1)
+          .split('L')
+          .map((p) => p.split(' ').map(Number) as [number, number]);
+        return ps.reduce((sum, [x, y], i) => {
+          const [u, v] = ps[(i + 1) % ps.length]!;
+          return sum + x * v - u * y;
+        }, 0);
+      });
+    expect(areas.map(Math.sign)).toEqual([1, -1, 1]);
+  });
+
   it('shows the front head when the character looks at the camera', () => {
     const rig = person(364);
     const frame = frameOf('walk', 0.5);

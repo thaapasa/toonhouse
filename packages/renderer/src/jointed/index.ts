@@ -3,6 +3,7 @@ import type {
   Hand,
   Hanging,
   HeadTurn,
+  JointedCape,
   JointedFrame,
   JointedPartId,
   JointedRig,
@@ -246,6 +247,10 @@ export function drawJointed(
   }
 
   const cloakAt = rig.torso.cloak && torso(rig.torso.cloak);
+  const cloakPlace =
+    parts.cloak &&
+    cloakAt &&
+    rigid(parts.cloak.pivot, cloakAt, pose.spine, scaleOf(rig, 'cloak'));
   const skirt = parts.skirt && rig.skirt;
   const character = arrange(rig, {
     handFar: hand(armFar, 'far'),
@@ -263,19 +268,7 @@ export function drawJointed(
       angle: pose.spine,
       ...(fold !== 0 && { bent: [2, torsoRows] as [number, number] }),
     }),
-    cloak:
-      parts.cloak && cloakAt
-        ? piece(
-            'cloak',
-            rigid(
-              parts.cloak.pivot,
-              cloakAt,
-              pose.spine,
-              scaleOf(rig, 'cloak'),
-            ),
-            { angle: pose.spine },
-          )
-        : undefined,
+    cloak: cloakPlace && piece('cloak', cloakPlace, { angle: pose.spine }),
     head,
     face: {
       nodes: [
@@ -290,6 +283,10 @@ export function drawJointed(
     },
     handNear: hand(armNear, 'near'),
     armNear: arm(armNear),
+    armFront:
+      rig.cape && cloakPlace
+        ? armInFront(rig, armNear, arm(armNear), rig.cape, cloakPlace)
+        : undefined,
   });
 
   const middle = {
@@ -506,6 +503,68 @@ function armBend(
     turned: arm.turned,
     slip: arm.slip,
   };
+}
+
+/** The half of a square that holds any character, in rig pixels. */
+const EVERYWHERE = 4000;
+
+/**
+ * A copy of the near arm for the front of the drawing. The cape covers the
+ * shoulder, the head covers the cape, and a raised arm covers the head, so no
+ * single place in the draw order fits the arm. The copy leaves out what is under
+ * the cape, except for the forearm. It lies exactly on the arm, so its edge
+ * doesn't show.
+ */
+function armInFront(
+  rig: JointedRig,
+  arm: ArmBend,
+  whole: SlotDrawing,
+  { outline, forearm }: JointedCape,
+  cloak: Place,
+): SlotDrawing {
+  // The edges bend with the arm, so they need points on the way.
+  const edge = ([a, b]: [Pt, Pt]) => {
+    const rows = rowsOf(b.y - a.y, scaleOf(rig, 'arm').y);
+    return Array.from({ length: rows + 1 }, (_, r) =>
+      arm.place({ x: lerp(a.x, b.x, r / rows), y: lerp(a.y, b.y, r / rows) }),
+    );
+  };
+  const e = EVERYWHERE;
+  const all = [
+    { x: -e, y: -e },
+    { x: e, y: -e },
+    { x: e, y: e },
+    { x: -e, y: e },
+  ];
+  // A path is filled where the turns of its outlines around a point don't add
+  // up to 0. The cape goes against the others, so it makes a hole, and the
+  // forearm fills the hole.
+  const outlines = [
+    turned(all, 1),
+    turned(outline.map(cloak), -1),
+    turned([...edge(forearm.back), ...edge(forearm.front).reverse()], 1),
+  ];
+  const d = outlines.map(
+    (o) => `M${o.map((p) => `${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join('L')}Z`,
+  );
+  return {
+    nodes: [
+      {
+        type: 'group',
+        clip: { type: 'path', d: d.join('') },
+        children: whole.nodes,
+      },
+    ],
+  };
+}
+
+/** The outline in the direction that gives its area the sign `sign`. */
+function turned(outline: readonly Pt[], sign: 1 | -1): readonly Pt[] {
+  const area = outline.reduce((sum, p, i) => {
+    const q = outline[(i + 1) % outline.length]!;
+    return sum + p.x * q.y - q.x * p.y;
+  }, 0);
+  return area * sign < 0 ? outline.toReversed() : outline;
 }
 
 /** A cloth or hair that hangs from its part, which `parent` places. */

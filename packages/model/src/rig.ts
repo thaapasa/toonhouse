@@ -648,6 +648,8 @@ export interface JointedRig extends RigBase {
     /** Where the cloak hangs from. */
     cloak?: Pt;
   };
+  /** The cape that covers the near shoulder, for a rig that has one. */
+  cape?: JointedCape;
   hips: {
     /** The pivot of the torso against the near hip joint, in rig pixels. */
     waist: Pt;
@@ -705,6 +707,25 @@ export interface JointedRig extends RigBase {
   faceFront: JointedFrontFace;
   /** How the face slides over the head as it turns to the camera. */
   turn: Record<'side' | 'front', HeadTurn>;
+}
+
+/**
+ * A cape over the near shoulder. A rig that has it draws the near arm a second
+ * time, as the entry `armFront` of the draw order, so that a raised arm covers
+ * the head while the cape still covers the shoulder.
+ */
+export interface JointedCape {
+  /**
+   * The outline of the cape, in the pixels of the `cloak`. The cape must be a
+   * layer that doesn't hang.
+   */
+  outline: Pt[];
+  /**
+   * The back and the front edge of the forearm, in the pixels of the `arm`, from
+   * below the folds of the elbow to the end. The forearm goes in front of the
+   * cape.
+   */
+  forearm: { back: [Pt, Pt]; front: [Pt, Pt] };
 }
 
 /**

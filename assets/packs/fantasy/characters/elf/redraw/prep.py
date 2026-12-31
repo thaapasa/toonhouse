@@ -368,14 +368,22 @@ def cloak():
     inside.line(*rim, width=4)
     inside.save(OUT, "cloak-inside")
 
-    # The back. Its lining shows behind the legs.
+    # The back.
     back = at((-2, 440), (-16, 560), (-40, 800), (-72, 1150), (-104, 1500), (-136, 1780))
     hem = at((-136, 1780), (-100, 1800), (-62, 1802), (-58, 1836), (0, 1860), (70, 1858), (124, 1840))
     front = at((124, 1840), (134, 1600), (150, 1200), (180, 800), (214, 560), (226, 440))
+
+    # The far side, which shows its lining. It is a layer of its own, because it
+    # goes behind the body and the cloak goes in front. Its left part is under
+    # the cloak, so that no gap shows between them.
     far = at((124, 1796), (180, 1780), (226, 1750), (222, 1500), (222, 1100), (222, 700), (226, 440))
+    lining = blank.copy()
+    lining.fill("lining", *at((40, 1796)), *curve(far), *at((60, 440)))
+    lining.line(*at((40, 1796), (124, 1796)), width=4)
+    lining.line(*far, width=4)
+    lining.save(OUT, "cloak-lining")
+
     p = blank.copy()
-    p.fill("lining", *at((124, 1796)), *curve(far), *at((140, 440)))
-    p.line(*far, width=4)
     p.fill("cloak", *curve(back), *curve(hem), *curve(front))
     p.fill("cloak-shadow", *curve(at((-26, 1000), (-46, 1450), (-62, 1802))), *at((-58, 1836), (-22, 1850)),
            *curve(at((-22, 1850), (-20, 1450), (-26, 1000))))  # fmt: skip

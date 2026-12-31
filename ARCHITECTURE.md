@@ -197,6 +197,12 @@ list leaves out an entry, such as a layer added later, the entry goes after the
 entry before it in the default order. The developer changes the draw order in
 the character studio.
 
+A jointed character with a cape draws the near arm twice. The cape covers the
+shoulder, the head covers the cape, and a raised arm covers the head, so no
+single place fits the arm. The entry `armFront` is a copy in front of the head,
+with a hole where the cape is. The order is the same in every pose, so nothing
+jumps when the arm moves.
+
 ### Colors
 
 The paths of the SVG layers have the class of their color role, such as `c-skin`
