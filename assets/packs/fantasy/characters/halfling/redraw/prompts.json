@@ -1,0 +1,34 @@
+{
+  "heads": {
+    "size": [2048, 1280],
+    "prompt": "Two large separate drawings of the head and neck of the same young cheerful halfling man, side by side at the same size with empty space between them, each filling the height of the image. On the left the head in exact side profile view, facing right, only one eye visible. On the right the same head in exact front view, looking straight at the viewer, both eyes visible, the nose in the middle, both ears visible at the same height, the face symmetrical. He has a short round head that is about as wide as it is tall, a round chubby face with full soft cheeks, a small soft round chin and a low forehead. His ears are large and pointed like the ears of an elf, with the long tip pointing up and back, fully visible in front of the hair. He has a thick mop of messy curly dark chestnut brown hair drawn as one big simple shape with many round curls and a few pointed tufts at the edge, and curls over the forehead. He has warm light tan skin, a small round button nose, large round curious natural eyes with clearly visible whites and a brown iris, thick short brown eyebrows, no beard, no wrinkles, and a cheerful closed smile. The hair is one smooth shape with a few thin curl lines, no loose hairs, and clearly lighter than the black outline. Only the head and the neck, no shoulders, no clothes."
+  },
+  "torso": {
+    "size": [1280, 1600],
+    "prompt": "One single object: a sleeveless mustard yellow buttoned waistcoat over a white shirt with a small open standing collar, on an invisible mannequin with a round belly, in exact side profile view facing right. The upper body of a small round man from the neck to the hips. The front of the waistcoat is on the right edge with a row of three small brown buttons, and the round belly bulges to the right. The white shirt shows only at the collar. The lower edge of the waistcoat is smooth and nearly level. There are no sleeves and no arms, only a plain round armhole seam at the shoulder. No head, no neck, no legs, no hands, no trousers."
+  },
+  "arm": {
+    "size": [768, 1600],
+    "prompt": "One single object: the straight arm of a small round man, hanging straight down, seen from the side, with a loose white shirt sleeve that is rolled up to just below the elbow with one thick rolled cuff, and a bare plump forearm with warm light tan skin and a relaxed bare hand, thumb on the right, fingers pointing down. A few fold lines on the sleeve. Rounded at the shoulder. No body, no waistcoat, no second arm."
+  },
+  "hand-open": {
+    "size": [896, 1152],
+    "prompt": "One single object: the open right hand of a small round man with warm light tan skin, palm facing the viewer, short plump fingers pointing straight up and slightly spread as for waving, the thumb on the left, with a short straight bare wrist at the bottom. No sleeve, no arm, no body."
+  },
+  "hand-hold": {
+    "size": [896, 1152],
+    "prompt": "One single object: the closed right fist of a small round man with warm light tan skin, seen from the side, on a short straight bare wrist that comes straight down from the top of the image. The fist hangs down and is closed as if around a thin horizontal handle that is not drawn, with the four curled plump fingers side by side facing the viewer and the thumb lying across them on the right. No handle, no object in the hand, no sleeve, no arm, no body."
+  },
+  "leg": {
+    "size": [896, 1600],
+    "prompt": "One single object: one short sturdy leg in green knee breeches in exact side profile view facing right, on an invisible mannequin, standing straight, so that only the near leg is visible and it covers the other leg completely. The green breeches go from the waist to just below the knee, where they are gathered in a narrow green band. Below them is the bare shin and calf with warm light tan skin, straight down to the ankle. No shoes, no foot, no upper body, no belt."
+  },
+  "foot": {
+    "size": [1152, 1024],
+    "prompt": "One single object: one large bare foot of a man with warm light tan skin, in exact side view, the toes pointing right, standing flat on the ground, with a short straight ankle at the top left, five simple round toes, and a small tuft of curly brown hair on top of the foot. The foot fills the image. No leg, no shoe."
+  },
+  "cloak": {
+    "size": [1152, 1600],
+    "prompt": "One single object: one short brown traveler's cloak with a folded-down hood seen from the side, as worn by an invisible person facing right. The hood lies in soft folds around the neck. The cloak covers the shoulder, is closed at the front of the neck, on the right, with a small round bronze brooch, and from there its front edge runs in a curve down to the back, so that the chest is free. The back hangs straight down in two or three wide folds to a level hem. No person, no body, no head, no arms."
+  }
+}

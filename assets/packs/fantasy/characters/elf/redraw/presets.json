@@ -1,0 +1,120 @@
+{
+  "skin": {
+    "roles": ["skin"],
+    "presets": [
+      "tan",
+      "pale",
+      "light",
+      "olive",
+      "brown",
+      "dark-brown",
+      "deep",
+      "gray=#8f8c9c"
+    ]
+  },
+  "hair": {
+    "roles": ["hair"],
+    "presets": [
+      "silver=#e3dac5",
+      "white",
+      "light-blond",
+      "blond",
+      "red",
+      "auburn",
+      "brown",
+      "black",
+      "blue"
+    ]
+  },
+  "eyes": {
+    "roles": ["iris"],
+    "presets": [
+      "green",
+      "blue",
+      "gray",
+      "hazel",
+      "brown",
+      "dark-brown",
+      "violet"
+    ]
+  },
+  "tunic": {
+    "roles": ["tunic"],
+    "presets": [
+      "green",
+      "forest",
+      "teal",
+      "blue",
+      "burgundy",
+      "purple",
+      "brown",
+      "cream",
+      "charcoal"
+    ]
+  },
+  "bodice": {
+    "roles": ["bodice"],
+    "presets": [
+      "brown",
+      "tan",
+      "black",
+      "gray",
+      "forest",
+      "burgundy",
+      "navy",
+      "cream"
+    ]
+  },
+  "leggings": {
+    "roles": ["leggings"],
+    "presets": [
+      "gray",
+      "charcoal",
+      "brown",
+      "tan",
+      "forest",
+      "navy",
+      "burgundy",
+      "cream"
+    ]
+  },
+  "cloak": {
+    "roles": ["cloak"],
+    "presets": [
+      "gray",
+      "forest",
+      "olive",
+      "brown",
+      "blue",
+      "red",
+      "purple",
+      "black",
+      "cream"
+    ]
+  },
+  "cloak-lining": {
+    "roles": ["lining"],
+    "presets": [
+      "teal",
+      "forest",
+      "brown",
+      "burgundy",
+      "purple",
+      "gray",
+      "black"
+    ]
+  },
+  "brooch": {
+    "palette": "metal",
+    "roles": ["brooch"],
+    "presets": ["silver", "gold", "brass", "copper", "iron", "black"]
+  },
+  "boots": {
+    "roles": ["boots"],
+    "presets": ["brown", "tan", "black", "gray", "forest", "burgundy", "cream"]
+  },
+  "outline": {
+    "roles": ["outline"],
+    "presets": ["black", "dark-brown", "charcoal", "navy", "plum"]
+  }
+}

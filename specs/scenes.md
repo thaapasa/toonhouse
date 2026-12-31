@@ -97,7 +97,7 @@ weather are apart from the background (see [Sky and weather](sky.md)).
 - [x] A background can have a perspective. Then an actor gets smaller as it goes
       further from the camera, toward the horizon. Without a perspective, the
       actors have the same size everywhere, also up on the sky.
-- [ ] The ground of a new background is deep and varied. The actors can walk
+- [x] The ground of a new background is deep and varied. The actors can walk
       both near the bottom of the frame and far up in it, the roads curve, and
       the ground doesn't end in a straight line. See "Shape of the ground" in
       [assets/CLAUDE.md](../assets/CLAUDE.md).

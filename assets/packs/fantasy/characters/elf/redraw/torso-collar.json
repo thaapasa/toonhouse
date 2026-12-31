@@ -1,0 +1,19 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "tunic-shadow",
+      "color": "#106010"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

@@ -73,10 +73,10 @@ scene.
       down and stays seated.
 - [x] A character moves smoothly from one clip to the next in a short moment,
       instead of jumping to the new pose.
-- [ ] A character can bend at the waist. Long clothes, such as a dress or a
+- [x] A character can bend at the waist. Long clothes, such as a dress or a
       robe, hang down from the hips when it bows, instead of tipping up behind
       it with the upper body.
-- [ ] A character can sit with its thighs forward, so that it has a lap. This
+- [x] A character can sit with its thighs forward, so that it has a lap. This
       works in long clothes too.
 - [x] A character can reach the ground with its hands when it crouches or bends
       down.

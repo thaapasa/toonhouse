@@ -1,0 +1,30 @@
+{
+  "heads": {
+    "size": [2048, 1280],
+    "prompt": "Two large separate drawings of the head of the same kind old human wizard, side by side at the same size with empty space between them. On the left the head in exact side profile view, facing right, only one eye visible. On the right the same head in exact front view, looking straight at the viewer, both eyes visible, the face symmetrical. He wears a wide-brimmed pointed blue hat with a plain silver gray band, and the tip of the hat is bent over to the back. The brim sits high on the forehead, so that the eyebrows and the eyes are clearly visible. He has white hair to the neck behind the ear, bushy white eyebrows, warm light tan skin, a long straight nose, large friendly natural eyes with clearly visible whites and a blue iris, a white moustache that hangs down on both sides of the mouth, the closed smiling lips visible under the moustache, and a long smooth white beard that ends in one simple point. The hair and the beard are simple large smooth shapes with a few thin strand lines and no loose hairs. Only the head with the hat and the beard, no shoulders, no clothes."
+  },
+  "robe": {
+    "size": [1152, 1600],
+    "prompt": "One single object: an empty sleeveless floor-length blue wizard robe with a silver gray edge, on an invisible mannequin, in exact side profile view facing right. The front of the robe is on the right edge, where a narrow silver gray edge runs from the neck down to the hem. A folded blue hood with a silver gray edge lies around the neck and on the back. A plain brown leather belt with a small golden buckle at the front is tied around the waist. Below the belt the robe hangs straight down in a few long folds and widens a little to a level hem with a silver gray edge band. There are no sleeves and no arms, only a plain round armhole seam at the shoulder. No head, no neck, no hands, no legs, no feet, no bag, no hat."
+  },
+  "arm": {
+    "size": [768, 1600],
+    "prompt": "One single object: the straight arm of an old wizard in a long wide blue robe sleeve, hanging straight down, seen from the side. The sleeve is narrow at the shoulder and gets wide towards the wrist, like a bell, with a silver gray edge band around the wide opening, and the opening is lower at the back, on the left. A relaxed bare hand with warm light tan skin comes out of the sleeve, thumb on the right, fingers pointing down. A few fold lines at the elbow. Rounded at the shoulder. No body, no second arm."
+  },
+  "hand-open": {
+    "size": [896, 1152],
+    "prompt": "One single object: the open right hand of an old man with warm light tan skin, palm facing the viewer, fingers pointing straight up and slightly spread as for waving, the thumb on the left, with a short straight bare wrist at the bottom. No sleeve, no arm, no body."
+  },
+  "hand-hold": {
+    "size": [896, 1152],
+    "prompt": "One single object: the closed right fist of a man with warm light tan skin, seen from the side, on a short straight bare wrist that comes straight down from the top of the image. The fist hangs down and is closed as if around a thin horizontal handle that is not drawn, with the four curled fingers side by side facing the viewer and the thumb lying across them on the right. No handle, no object in the hand, no sleeve, no arm, no body."
+  },
+  "foot": {
+    "size": [1152, 1024],
+    "prompt": "One single object: one plain brown leather ankle boot with a dark brown sole and a low heel, in exact side view, the toe pointing right. A simple smooth boot with a rounded toe, no laces. The boot fills the image. No leg."
+  },
+  "pouch": {
+    "size": [896, 1152],
+    "prompt": "One single object: a small brown leather belt pouch with a rounded flap and a small golden clasp, hanging from two short brown leather straps, seen from the side. No belt, no person."
+  }
+}

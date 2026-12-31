@@ -1,0 +1,31 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "tunic",
+      "color": "#30a030"
+    },
+    {
+      "name": "tunic-shadow",
+      "color": "#106010"
+    },
+    {
+      "name": "bodice",
+      "color": "#d06020"
+    },
+    {
+      "name": "bodice-shadow",
+      "color": "#803000"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

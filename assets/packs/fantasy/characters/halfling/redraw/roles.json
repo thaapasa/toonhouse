@@ -1,0 +1,18 @@
+{
+  "outline": "#1a100c",
+  "skin": ["#f1b27a", "#f1b274"],
+  "skin-shadow": ["#cf8f5c", "#b06a30"],
+  "blush": ["#eb9a6c", "#e060a0"],
+  "hair": ["#6b4426", "#8030b0"],
+  "hair-shadow": ["#4a2d18", "#50107a"],
+  "vest": ["#d9a520", "#f0c000"],
+  "vest-shadow": ["#a4760f", "#a08000"],
+  "buttons": ["#6f4416", "#c05050"],
+  "shirt": ["#f6f2e4", "#c0f0ff"],
+  "shirt-shadow": ["#d3cbb5", "#80a0b0"],
+  "breeches": ["#4d7a3c", "#30a030"],
+  "breeches-shadow": ["#34562a", "#106010"],
+  "cloak": ["#8a5a34", "#2060d0"],
+  "cloak-shadow": ["#5f3c22", "#103080"],
+  "brooch": ["#c9a14a", "#ff60ff"]
+}

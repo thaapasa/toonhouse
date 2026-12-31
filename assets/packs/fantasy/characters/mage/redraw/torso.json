@@ -1,0 +1,43 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "robe",
+      "color": "#2b5fd0"
+    },
+    {
+      "name": "robe-shadow",
+      "color": "#102a70"
+    },
+    {
+      "name": "trim",
+      "color": "#b9c1cc"
+    },
+    {
+      "name": "trim-shadow",
+      "color": "#7a8090"
+    },
+    {
+      "name": "leather",
+      "color": "#a05020"
+    },
+    {
+      "name": "leather-shadow",
+      "color": "#603010"
+    },
+    {
+      "name": "buckle",
+      "color": "#f0c000"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

@@ -1,0 +1,21 @@
+{
+  "outline": "#1a100c",
+  "skin": ["#f1bd8a", "#f1b274"],
+  "skin-shadow": ["#cf9566", "#b06a30"],
+  "blush": ["#ec9f76", "#e060a0"],
+  "hair": ["#e3dac5", "#8030b0"],
+  "hair-shadow": ["#b9ac92", "#50107a"],
+  "tunic": ["#4f7a3a", "#30a030"],
+  "tunic-shadow": ["#365628", "#106010"],
+  "bodice": ["#6b432a", "#d06020"],
+  "bodice-shadow": ["#4a2d1c", "#803000"],
+  "leggings": ["#85827d", "#a0a0a0"],
+  "leggings-shadow": ["#5f5c59", "#606060"],
+  "cloak": ["#76837c", "#2060d0"],
+  "cloak-shadow": ["#55605a", "#103080"],
+  "lining": ["#35504a", "#00a0a0"],
+  "brooch": ["#c3c8cc", "#ff60ff"],
+  "boots": ["#6b432a", "#d0a000"],
+  "boots-shadow": ["#4a2d1c", "#806000"],
+  "sole": ["#3a2418", "#ff2020"]
+}

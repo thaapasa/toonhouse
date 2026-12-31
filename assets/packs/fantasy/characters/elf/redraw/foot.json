@@ -1,0 +1,27 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "boots",
+      "color": "#d0a000"
+    },
+    {
+      "name": "boots-shadow",
+      "color": "#806000"
+    },
+    {
+      "name": "sole",
+      "color": "#ff2020"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

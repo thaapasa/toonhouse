@@ -1,0 +1,27 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "cloak",
+      "color": "#2060d0"
+    },
+    {
+      "name": "cloak-shadow",
+      "color": "#103080"
+    },
+    {
+      "name": "lining",
+      "color": "#00a0a0"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

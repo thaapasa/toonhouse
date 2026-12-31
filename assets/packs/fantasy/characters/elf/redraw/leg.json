@@ -1,0 +1,31 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "leggings",
+      "color": "#a0a0a0"
+    },
+    {
+      "name": "leggings-shadow",
+      "color": "#606060"
+    },
+    {
+      "name": "boots",
+      "color": "#d0a000"
+    },
+    {
+      "name": "boots-shadow",
+      "color": "#806000"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

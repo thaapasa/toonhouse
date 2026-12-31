@@ -1,0 +1,114 @@
+{
+  "skin": {
+    "roles": ["skin"],
+    "presets": ["tan", "pale", "light", "olive", "brown", "dark-brown", "deep"]
+  },
+  "hair": {
+    "roles": ["hair"],
+    "presets": [
+      "white",
+      "gray",
+      "light-blond",
+      "blond",
+      "red",
+      "auburn",
+      "brown",
+      "black",
+      "blue"
+    ]
+  },
+  "beard": {
+    "roles": ["beard"],
+    "presets": [
+      "white",
+      "gray",
+      "light-blond",
+      "blond",
+      "red",
+      "auburn",
+      "brown",
+      "black",
+      "blue"
+    ]
+  },
+  "eyes": {
+    "roles": ["iris"],
+    "presets": [
+      "blue",
+      "gray",
+      "green",
+      "hazel",
+      "brown",
+      "dark-brown",
+      "violet"
+    ]
+  },
+  "robe": {
+    "roles": ["robe"],
+    "presets": [
+      "blue",
+      "gray",
+      "white",
+      "red",
+      "black",
+      "green",
+      "purple",
+      "brown",
+      "ochre"
+    ]
+  },
+  "trim": {
+    "palette": "metal",
+    "roles": ["trim"],
+    "presets": [
+      "silver",
+      "gold",
+      "copper",
+      "black",
+      "white=#f3f1ea",
+      "red=#d2352e",
+      "blue=#2c7ac8",
+      "green=#3f8a45"
+    ]
+  },
+  "hat": {
+    "roles": ["hat"],
+    "presets": [
+      "blue",
+      "gray",
+      "white",
+      "red",
+      "black",
+      "green",
+      "purple",
+      "brown",
+      "ochre"
+    ]
+  },
+  "hat-band": {
+    "palette": "metal",
+    "roles": ["hat-band"],
+    "presets": [
+      "silver",
+      "gold",
+      "copper",
+      "black",
+      "white=#f3f1ea",
+      "red=#d2352e",
+      "blue=#2c7ac8",
+      "green=#3f8a45"
+    ]
+  },
+  "belt": {
+    "roles": ["leather"],
+    "presets": ["brown", "dark-brown", "tan", "black", "burgundy", "gray"]
+  },
+  "boots": {
+    "roles": ["boot"],
+    "presets": ["brown", "dark-brown", "tan", "black", "burgundy", "gray"]
+  },
+  "outline": {
+    "roles": ["outline"],
+    "presets": ["black", "dark-brown", "charcoal", "navy", "plum"]
+  }
+}

@@ -1,0 +1,1226 @@
+{
+  "kind": "jointed",
+  "parts": {
+    "head": {
+      "svg": "head.svg",
+      "width": 1000,
+      "height": 1700,
+      "pivot": {
+        "x": 570,
+        "y": 900
+      },
+      "layers": [
+        {
+          "id": "neck",
+          "svg": "head-neck.svg"
+        },
+        {
+          "id": "long",
+          "svg": "head-long.svg"
+        },
+        {
+          "id": "lock",
+          "svg": "head-lock.svg"
+        }
+      ]
+    },
+    "headFront": {
+      "svg": "head-front.svg",
+      "width": 1008,
+      "height": 1700,
+      "pivot": {
+        "x": 468,
+        "y": 910
+      },
+      "layers": [
+        {
+          "id": "neck",
+          "svg": "head-front-neck.svg"
+        },
+        {
+          "id": "long",
+          "svg": "head-front-long.svg"
+        },
+        {
+          "id": "lock",
+          "svg": "head-front-lock.svg"
+        }
+      ]
+    },
+    "torso": {
+      "svg": "torso.svg",
+      "width": 560,
+      "height": 1420,
+      "pivot": {
+        "x": 315,
+        "y": 690
+      },
+      "layers": [
+        {
+          "id": "collar",
+          "svg": "torso-collar.svg"
+        }
+      ]
+    },
+    "arm": {
+      "svg": "arm.svg",
+      "width": 420,
+      "height": 1580,
+      "pivot": {
+        "x": 185,
+        "y": 150
+      }
+    },
+    "leg": {
+      "svg": "leg.svg",
+      "width": 400,
+      "height": 1360,
+      "pivot": {
+        "x": 232,
+        "y": 190
+      }
+    },
+    "skirt": {
+      "svg": "skirt.svg",
+      "width": 560,
+      "height": 1420,
+      "pivot": {
+        "x": 300,
+        "y": 950
+      }
+    },
+    "foot": {
+      "svg": "foot.svg",
+      "width": 1060,
+      "height": 860,
+      "pivot": {
+        "x": 305,
+        "y": 190
+      }
+    },
+    "hand": {
+      "svg": "hand.svg",
+      "width": 420,
+      "height": 1580,
+      "pivot": {
+        "x": 250,
+        "y": 1240
+      }
+    },
+    "handOpen": {
+      "svg": "hand-open.svg",
+      "width": 540,
+      "height": 1040,
+      "pivot": {
+        "x": 235,
+        "y": 850
+      }
+    },
+    "handHold": {
+      "svg": "hand-hold.svg",
+      "width": 530,
+      "height": 760,
+      "pivot": {
+        "x": 265,
+        "y": 120
+      }
+    },
+    "cloak": {
+      "svg": "cloak.svg",
+      "width": 720,
+      "height": 2100,
+      "pivot": {
+        "x": 555,
+        "y": 225
+      },
+      "layers": [
+        {
+          "id": "inside",
+          "svg": "cloak-inside.svg"
+        },
+        {
+          "id": "cape",
+          "svg": "cloak-cape.svg"
+        }
+      ]
+    }
+  },
+  "scales": {
+    "head": 0.155,
+    "headFront": 0.155,
+    "torso": 0.275,
+    "skirt": 0.275,
+    "arm": 0.205,
+    "leg": 0.335,
+    "foot": 0.113,
+    "hand": 0.21,
+    "handOpen": 0.115,
+    "handHold": 0.1,
+    "cloak": 0.275
+  },
+  "torso": {
+    "neck": {
+      "x": 228,
+      "y": 98
+    },
+    "shoulderNear": {
+      "x": 158,
+      "y": 190
+    },
+    "shoulderFar": {
+      "x": 200,
+      "y": 185
+    },
+    "cloak": {
+      "x": 305,
+      "y": 165
+    }
+  },
+  "hips": {
+    "waist": {
+      "x": 4,
+      "y": -71.5
+    },
+    "far": {
+      "x": 4,
+      "y": -6
+    },
+    "bend": 40
+  },
+  "arm": {
+    "elbow": {
+      "x": 195,
+      "y": 690
+    },
+    "wrist": {
+      "x": 250,
+      "y": 1238
+    },
+    "bend": 32
+  },
+  "leg": {
+    "knee": {
+      "x": 205,
+      "y": 755
+    },
+    "ankle": {
+      "x": 185,
+      "y": 1262
+    },
+    "bend": 34
+  },
+  "foot": {
+    "heel": {
+      "x": 170,
+      "y": 800
+    },
+    "ball": {
+      "x": 830,
+      "y": 800
+    }
+  },
+  "hands": {
+    "hand": {
+      "angle": 0
+    },
+    "handOpen": {
+      "angle": 180
+    },
+    "handHold": {
+      "angle": 0,
+      "grip": {
+        "at": {
+          "x": 240,
+          "y": 570
+        },
+        "angle": 90
+      }
+    }
+  },
+  "colors": {
+    "outline": "#1a100c",
+    "skin": "#f1bd8a",
+    "line": "#1a100c",
+    "brow": "#5a3822",
+    "eye": "#fffaf0",
+    "iris": "#5b8a4a",
+    "pupil": "#120a06",
+    "lid": "#f1bd8a",
+    "lip": "#d98a6c",
+    "mouth": "#6e2420",
+    "tongue": "#d8685c",
+    "teeth": "#fffaf0"
+  },
+  "farShade": 0.82,
+  "shadow": {
+    "rx": 84,
+    "ry": 10
+  },
+  "face": {
+    "eye": {
+      "cx": 813.8,
+      "cy": 501.3,
+      "rx": 65.8,
+      "ry": 60.2
+    },
+    "eyeClip": "M857.4 560.5L822.0 561.5L819.8 561.2L792.8 551.2L790.8 550.4L789.0 549.0L787.6 547.2L755.8 504.2L749.1 494.2L748.3 492.2L748.0 490.0L748.3 487.8L749.1 485.8L750.5 484.0L752.2 482.6L809.1 452.4L813.5 450.3L815.6 449.5L820.1 447.6L824.7 446.0L829.3 444.7L834.0 443.6L838.8 442.7L843.7 442.1L845.9 441.8L850.8 441.4L855.7 441.2L860.7 441.2L865.7 441.5L867.9 441.8L870.0 442.6L871.7 444.0L873.1 445.8L873.9 447.8L874.9 452.0L875.9 456.3L876.7 460.7L877.4 465.1L878.1 469.6L878.4 471.8L878.9 476.4L879.2 480.9L879.5 485.5L879.6 490.2L879.6 494.8L879.5 499.4L879.2 504.1L878.8 508.7L878.3 513.3L878.0 515.5L877.3 520.0L876.4 524.5L875.4 529.0L874.2 533.4L872.8 537.7L871.3 542.0L869.6 546.2L868.7 548.2L866.8 552.3L864.8 556.2L863.4 558.0L861.6 559.4L859.6 560.2Z",
+    "shutY": 532.0,
+    "lash": {
+      "width": 13.0,
+      "sag": 20.0
+    },
+    "eyeDrawing": {
+      "shape": "M770 504C790.8 464 827.2 447 865.7 450C874 482 874 522 857.4 552C822 552 786.6 538 770 504Z",
+      "iris": "M814.28 500C814.3 474.6 827 454 842.8 454C858.6 454 871.3 474.6 871.3 500C871.3 525.4 858.6 546 842.8 546C827 546 814.3 525.4 814.3 500Z",
+      "pupil": "M827.97 500C828 486.8 834.6 476.1 842.8 476.1C851 476.1 857.6 486.8 857.6 500C857.6 513.2 851 523.9 842.8 523.9C834.6 523.9 828 513.2 828 500Z",
+      "glint": "M823.16 483.4C823.2 477.3 828.1 472.4 834.2 472.4C840.3 472.4 845.2 477.3 845.2 483.4C845.2 489.5 840.3 494.4 834.2 494.4C828.1 494.4 823.2 489.5 823.2 483.4Z",
+      "pupilAt": {
+        "x": 842.8,
+        "y": 500.0
+      },
+      "lines": [
+        {
+          "d": "M770 504C790.8 464 827.2 447 865.7 450",
+          "width": 13.0
+        },
+        {
+          "d": "M770 504Q763.2 500 756.5 490",
+          "width": 9.8
+        },
+        {
+          "d": "M795 543Q822 553 847 547",
+          "width": 4.5
+        }
+      ],
+      "grow": {
+        "x": 0.06,
+        "y": 0.18
+      },
+      "reach": {
+        "x": 12.5,
+        "y": 12.0
+      }
+    },
+    "brow": {
+      "at": {
+        "x": 832,
+        "y": 412
+      },
+      "length": 130,
+      "angle": -6,
+      "arch": 30,
+      "width": 20
+    },
+    "mouth": {
+      "back": {
+        "x": 818,
+        "y": 704
+      },
+      "front": {
+        "x": 912,
+        "y": 706
+      },
+      "control": {
+        "x": 862,
+        "y": 722
+      },
+      "openDepth": 70,
+      "lineWidth": 11,
+      "lip": 16
+    }
+  },
+  "faceFront": {
+    "eyes": [
+      {
+        "eye": {
+          "cx": 335.4,
+          "cy": 505.4,
+          "rx": 83.0,
+          "ry": 57.9
+        },
+        "eyeClip": "M341.8 563.1L307.5 553.3L305.5 552.4L303.8 551.1L285.2 534.1L280.3 529.1L254.9 499.1L253.6 497.4L252.7 495.4L252.5 493.2L252.7 491.0L253.6 489.0L254.9 487.3L256.6 486.0L309.0 457.5L312.8 455.6L316.6 453.9L318.6 453.1L322.5 451.7L326.4 450.5L330.2 449.5L334.1 448.8L337.9 448.2L340.0 448.0L343.8 447.6L347.5 447.5L351.1 447.5L354.6 447.6L358.6 448.1L360.8 448.4L364.7 449.1L368.5 450.2L372.1 451.5L374.1 452.3L377.5 453.9L380.8 455.8L384.0 458.0L385.7 459.3L388.7 461.7L391.6 464.3L394.3 467.1L396.8 470.1L398.2 471.8L400.6 475.0L402.8 478.4L405.0 481.9L406.9 485.6L408.7 489.3L410.4 493.3L411.2 495.3L412.7 499.3L414.1 503.4L415.3 507.6L416.4 511.8L417.3 516.1L418.1 520.4L418.4 522.6L418.1 524.8L417.2 526.8L415.9 528.5L413.1 531.8L409.6 534.9L407.9 536.2L379.9 556.3L377.9 557.2L346.2 563.1L344.0 563.4Z",
+        "shutY": 534.4,
+        "lash": {
+          "width": 12.7,
+          "sag": 19.6
+        },
+        "eyeDrawing": {
+          "shape": "M278 510.9C291.2 465.8 328.2 454 354.6 456C386.2 458 404.7 489.3 410 522.6C391.5 548.1 304.4 563.8 278 510.9Z",
+          "iris": "M302.92 503C302.9 478.1 323.1 457.9 348 457.9C372.9 457.9 393.1 478.1 393.1 503C393.1 527.9 372.9 548.1 348 548.1C323.1 548.1 302.9 527.9 302.9 503Z",
+          "pupil": "M324.558 503C324.6 490.1 335.1 479.6 348 479.6C360.9 479.6 371.4 490.1 371.4 503C371.4 515.9 360.9 526.4 348 526.4C335.1 526.4 324.6 515.9 324.6 503Z",
+          "glint": "M323.581 486.8C323.6 480.8 328.4 476 334.4 476C340.4 476 345.2 480.8 345.2 486.8C345.2 492.8 340.4 497.6 334.4 497.6C328.4 497.6 323.6 492.8 323.6 486.8Z",
+          "pupilAt": {
+            "x": 348.0,
+            "y": 503.0
+          },
+          "lines": [
+            {
+              "d": "M278 510.9C291.2 465.8 328.2 454 354.6 456C386.2 458 404.7 489.3 410 522.6",
+              "width": 12.7
+            },
+            {
+              "d": "M278 510.9Q269.4 503 260.8 493.2",
+              "width": 9.5
+            },
+            {
+              "d": "M309.7 545.2Q344 555 375.7 549.1",
+              "width": 4.4
+            }
+          ],
+          "grow": {
+            "x": 0.06,
+            "y": 0.18
+          },
+          "reach": {
+            "x": 15.8,
+            "y": 11.8
+          }
+        },
+        "brow": {
+          "at": {
+            "x": 338,
+            "y": 428
+          },
+          "length": 140,
+          "angle": -6,
+          "arch": 28,
+          "width": 22
+        }
+      },
+      {
+        "eye": {
+          "cx": 602.6,
+          "cy": 505.4,
+          "rx": 83.0,
+          "ry": 57.9
+        },
+        "eyeClip": "M630.5 553.3L596.2 563.1L594.0 563.4L591.8 563.1L560.1 557.2L558.1 556.3L530.1 536.2L528.4 534.9L524.9 531.8L522.1 528.5L520.8 526.8L519.9 524.8L519.6 522.6L519.9 520.4L520.7 516.1L521.6 511.8L522.7 507.6L523.9 503.4L525.3 499.3L526.8 495.3L527.6 493.3L529.3 489.3L531.1 485.6L533.0 481.9L535.2 478.4L537.4 475.0L539.8 471.8L541.2 470.1L543.7 467.1L546.4 464.3L549.3 461.7L552.3 459.3L554.0 458.0L557.2 455.8L560.5 453.9L563.9 452.3L565.9 451.5L569.5 450.2L573.3 449.1L577.2 448.4L579.4 448.1L583.4 447.6L586.9 447.5L590.5 447.5L594.2 447.6L598.0 448.0L600.1 448.2L603.9 448.8L607.8 449.5L611.6 450.5L615.5 451.7L619.4 453.1L621.4 453.9L625.2 455.6L629.0 457.5L681.4 486.0L683.1 487.3L684.4 489.0L685.3 491.0L685.6 493.2L685.3 495.4L684.4 497.4L683.1 499.1L657.7 529.1L652.8 534.1L634.2 551.1L632.5 552.4Z",
+        "shutY": 534.4,
+        "lash": {
+          "width": 12.7,
+          "sag": 19.6
+        },
+        "eyeDrawing": {
+          "shape": "M660 510.9C646.8 465.8 609.8 454 583.4 456C551.8 458 533.3 489.3 528 522.6C546.5 548.1 633.6 563.8 660 510.9Z",
+          "iris": "M544.92 503C544.9 478.1 565.1 457.9 590 457.9C614.9 457.9 635.1 478.1 635.1 503C635.1 527.9 614.9 548.1 590 548.1C565.1 548.1 544.9 527.9 544.9 503Z",
+          "pupil": "M566.558 503C566.6 490.1 577.1 479.6 590 479.6C602.9 479.6 613.4 490.1 613.4 503C613.4 515.9 602.9 526.4 590 526.4C577.1 526.4 566.6 515.9 566.6 503Z",
+          "glint": "M565.681 486.8C565.7 480.8 570.5 476 576.5 476C582.5 476 587.3 480.8 587.3 486.8C587.3 492.8 582.5 497.6 576.5 497.6C570.5 497.6 565.7 492.8 565.7 486.8Z",
+          "pupilAt": {
+            "x": 590.0,
+            "y": 503.0
+          },
+          "lines": [
+            {
+              "d": "M660 510.9C646.8 465.8 609.8 454 583.4 456C551.8 458 533.3 489.3 528 522.6",
+              "width": 12.7
+            },
+            {
+              "d": "M660 510.9Q668.6 503 677.2 493.2",
+              "width": 9.5
+            },
+            {
+              "d": "M628.3 545.2Q594 555 562.3 549.1",
+              "width": 4.4
+            }
+          ],
+          "grow": {
+            "x": 0.06,
+            "y": 0.18
+          },
+          "reach": {
+            "x": 15.8,
+            "y": 11.8
+          }
+        },
+        "brow": {
+          "at": {
+            "x": 599,
+            "y": 428
+          },
+          "length": 140,
+          "angle": 6,
+          "arch": 28,
+          "width": 22
+        }
+      }
+    ],
+    "mouth": {
+      "back": {
+        "x": 396,
+        "y": 718
+      },
+      "front": {
+        "x": 544,
+        "y": 718
+      },
+      "control": {
+        "x": 470,
+        "y": 748
+      },
+      "openDepth": 80,
+      "lineWidth": 11,
+      "lip": 18
+    }
+  },
+  "turn": {
+    "side": {
+      "at": {
+        "x": 740,
+        "y": 560
+      },
+      "rx": 320,
+      "ry": 420,
+      "slide": -75
+    },
+    "front": {
+      "at": {
+        "x": 468,
+        "y": 560
+      },
+      "rx": 320,
+      "ry": 420,
+      "slide": 75
+    }
+  },
+  "drawOrder": [
+    "cloak.inside",
+    "cloak",
+    "handFar",
+    "armFar",
+    "footFar",
+    "legFar",
+    "footNear",
+    "legNear",
+    "skirt",
+    "torso.collar",
+    "head.neck",
+    "torso",
+    "handNear",
+    "armNear",
+    "cloak.cape",
+    "head.long",
+    "head",
+    "face",
+    "head.lock"
+  ],
+  "colorRoles": {
+    "lid": "skin",
+    "line": "outline"
+  },
+  "colorSettings": [
+    {
+      "id": "skin",
+      "presets": [
+        {
+          "id": "tan",
+          "colors": {
+            "skin": "#f1bd8a",
+            "skin-shadow": "#cf9566",
+            "blush": "#ec9f76",
+            "lip": "#d98a6c"
+          }
+        },
+        {
+          "id": "pale",
+          "colors": {
+            "skin": "#fbdcc0",
+            "skin-shadow": "#e3ab80",
+            "blush": "#f7c8ab",
+            "lip": "#dd906c"
+          }
+        },
+        {
+          "id": "light",
+          "colors": {
+            "skin": "#f6c491",
+            "skin-shadow": "#d99960",
+            "blush": "#f2b483",
+            "lip": "#d68355"
+          }
+        },
+        {
+          "id": "olive",
+          "colors": {
+            "skin": "#d29a62",
+            "skin-shadow": "#ac784a",
+            "blush": "#d4915c",
+            "lip": "#b76c46"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "skin": "#b27444",
+            "skin-shadow": "#825c43",
+            "blush": "#b97143",
+            "lip": "#995841"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "skin": "#875231",
+            "skin-shadow": "#624331",
+            "blush": "#955433",
+            "lip": "#834734"
+          }
+        },
+        {
+          "id": "deep",
+          "colors": {
+            "skin": "#5f3a25",
+            "skin-shadow": "#462f24",
+            "blush": "#744029",
+            "lip": "#6f392b"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "skin": "#8f8c9c",
+            "skin-shadow": "#70717d",
+            "blush": "#9c858d",
+            "lip": "#8d676a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "hair",
+      "presets": [
+        {
+          "id": "silver",
+          "colors": {
+            "hair": "#e3dac5",
+            "hair-shadow": "#b9ac92"
+          }
+        },
+        {
+          "id": "white",
+          "colors": {
+            "hair": "#e9e6de",
+            "hair-shadow": "#b0a593"
+          }
+        },
+        {
+          "id": "light-blond",
+          "colors": {
+            "hair": "#f0d894",
+            "hair-shadow": "#e2b12c"
+          }
+        },
+        {
+          "id": "blond",
+          "colors": {
+            "hair": "#dfb458",
+            "hair-shadow": "#b78621"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "hair": "#c2552a",
+            "hair-shadow": "#88391c"
+          }
+        },
+        {
+          "id": "auburn",
+          "colors": {
+            "hair": "#8a3f22",
+            "hair-shadow": "#602a17"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "hair": "#6e4526",
+            "hair-shadow": "#4d2f1b"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "hair": "#2b2423",
+            "hair-shadow": "#1c1718"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "hair": "#3f6fb8",
+            "hair-shadow": "#294c8b"
+          }
+        }
+      ]
+    },
+    {
+      "id": "eyes",
+      "presets": [
+        {
+          "id": "green",
+          "colors": {
+            "iris": "#5b8a4a"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "iris": "#2f78c4"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "iris": "#76828e"
+          }
+        },
+        {
+          "id": "hazel",
+          "colors": {
+            "iris": "#8d6a28"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "iris": "#7a4418"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "iris": "#4a2812"
+          }
+        },
+        {
+          "id": "violet",
+          "colors": {
+            "iris": "#7a4fb0"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tunic",
+      "presets": [
+        {
+          "id": "green",
+          "colors": {
+            "tunic": "#4f7a3a",
+            "tunic-shadow": "#365628"
+          }
+        },
+        {
+          "id": "forest",
+          "colors": {
+            "tunic": "#2f5a3a",
+            "tunic-shadow": "#203e2b"
+          }
+        },
+        {
+          "id": "teal",
+          "colors": {
+            "tunic": "#23808a",
+            "tunic-shadow": "#165968"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "tunic": "#2c7ac8",
+            "tunic-shadow": "#1c5497"
+          }
+        },
+        {
+          "id": "burgundy",
+          "colors": {
+            "tunic": "#7e2530",
+            "tunic-shadow": "#581822"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "tunic": "#6f479e",
+            "tunic-shadow": "#4c2f77"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "tunic": "#7a5030",
+            "tunic-shadow": "#553722"
+          }
+        },
+        {
+          "id": "cream",
+          "colors": {
+            "tunic": "#f2e6c8",
+            "tunic-shadow": "#d7b35f"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "tunic": "#4a4e55",
+            "tunic-shadow": "#33353f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bodice",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "bodice": "#6b432a",
+            "bodice-shadow": "#4a2d1c"
+          }
+        },
+        {
+          "id": "tan",
+          "colors": {
+            "bodice": "#b98a54",
+            "bodice-shadow": "#855f38"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "bodice": "#2f2f35",
+            "bodice-shadow": "#1e1e25"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "bodice": "#8b9096",
+            "bodice-shadow": "#5e6371"
+          }
+        },
+        {
+          "id": "forest",
+          "colors": {
+            "bodice": "#2f5a3a",
+            "bodice-shadow": "#203e2b"
+          }
+        },
+        {
+          "id": "burgundy",
+          "colors": {
+            "bodice": "#7e2530",
+            "bodice-shadow": "#581822"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "bodice": "#27406e",
+            "bodice-shadow": "#1a2c53"
+          }
+        },
+        {
+          "id": "cream",
+          "colors": {
+            "bodice": "#f2e6c8",
+            "bodice-shadow": "#d7b35f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "leggings",
+      "presets": [
+        {
+          "id": "gray",
+          "colors": {
+            "leggings": "#85827d",
+            "leggings-shadow": "#5f5c59"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "leggings": "#4a4e55",
+            "leggings-shadow": "#33353f"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "leggings": "#7a5030",
+            "leggings-shadow": "#553722"
+          }
+        },
+        {
+          "id": "tan",
+          "colors": {
+            "leggings": "#b98a54",
+            "leggings-shadow": "#855f38"
+          }
+        },
+        {
+          "id": "forest",
+          "colors": {
+            "leggings": "#2f5a3a",
+            "leggings-shadow": "#203e2b"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "leggings": "#27406e",
+            "leggings-shadow": "#1a2c53"
+          }
+        },
+        {
+          "id": "burgundy",
+          "colors": {
+            "leggings": "#7e2530",
+            "leggings-shadow": "#581822"
+          }
+        },
+        {
+          "id": "cream",
+          "colors": {
+            "leggings": "#f2e6c8",
+            "leggings-shadow": "#d7b35f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cloak",
+      "presets": [
+        {
+          "id": "gray",
+          "colors": {
+            "cloak": "#76837c",
+            "cloak-shadow": "#55605a"
+          }
+        },
+        {
+          "id": "forest",
+          "colors": {
+            "cloak": "#2f5a3a",
+            "cloak-shadow": "#203e2b"
+          }
+        },
+        {
+          "id": "olive",
+          "colors": {
+            "cloak": "#737a3a",
+            "cloak-shadow": "#50552a"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "cloak": "#7a5030",
+            "cloak-shadow": "#553722"
+          }
+        },
+        {
+          "id": "blue",
+          "colors": {
+            "cloak": "#2c7ac8",
+            "cloak-shadow": "#1c5497"
+          }
+        },
+        {
+          "id": "red",
+          "colors": {
+            "cloak": "#d2352e",
+            "cloak-shadow": "#93211f"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "cloak": "#6f479e",
+            "cloak-shadow": "#4c2f77"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "cloak": "#2f2f35",
+            "cloak-shadow": "#1e1e25"
+          }
+        },
+        {
+          "id": "cream",
+          "colors": {
+            "cloak": "#f2e6c8",
+            "cloak-shadow": "#d7b35f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cloak-lining",
+      "presets": [
+        {
+          "id": "teal",
+          "colors": {
+            "lining": "#35504a"
+          }
+        },
+        {
+          "id": "forest",
+          "colors": {
+            "lining": "#2f5a3a"
+          }
+        },
+        {
+          "id": "brown",
+          "colors": {
+            "lining": "#7a5030"
+          }
+        },
+        {
+          "id": "burgundy",
+          "colors": {
+            "lining": "#7e2530"
+          }
+        },
+        {
+          "id": "purple",
+          "colors": {
+            "lining": "#6f479e"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "lining": "#8b9096"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "lining": "#2f2f35"
+          }
+        }
+      ]
+    },
+    {
+      "id": "brooch",
+      "presets": [
+        {
+          "id": "silver",
+          "colors": {
+            "brooch": "#c3c8cc"
+          }
+        },
+        {
+          "id": "gold",
+          "colors": {
+            "brooch": "#e0b03c"
+          }
+        },
+        {
+          "id": "brass",
+          "colors": {
+            "brooch": "#c9a14a"
+          }
+        },
+        {
+          "id": "copper",
+          "colors": {
+            "brooch": "#c0703e"
+          }
+        },
+        {
+          "id": "iron",
+          "colors": {
+            "brooch": "#6f7780"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "brooch": "#3a3d44"
+          }
+        }
+      ]
+    },
+    {
+      "id": "boots",
+      "presets": [
+        {
+          "id": "brown",
+          "colors": {
+            "boots": "#6b432a",
+            "boots-shadow": "#4a2d1c"
+          }
+        },
+        {
+          "id": "tan",
+          "colors": {
+            "boots": "#b98a54",
+            "boots-shadow": "#855f38"
+          }
+        },
+        {
+          "id": "black",
+          "colors": {
+            "boots": "#2f2f35",
+            "boots-shadow": "#1e1e25"
+          }
+        },
+        {
+          "id": "gray",
+          "colors": {
+            "boots": "#8b9096",
+            "boots-shadow": "#5e6371"
+          }
+        },
+        {
+          "id": "forest",
+          "colors": {
+            "boots": "#2f5a3a",
+            "boots-shadow": "#203e2b"
+          }
+        },
+        {
+          "id": "burgundy",
+          "colors": {
+            "boots": "#7e2530",
+            "boots-shadow": "#581822"
+          }
+        },
+        {
+          "id": "cream",
+          "colors": {
+            "boots": "#f2e6c8",
+            "boots-shadow": "#d7b35f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "outline",
+      "presets": [
+        {
+          "id": "black",
+          "colors": {
+            "outline": "#1a100c"
+          }
+        },
+        {
+          "id": "dark-brown",
+          "colors": {
+            "outline": "#3a2218"
+          }
+        },
+        {
+          "id": "charcoal",
+          "colors": {
+            "outline": "#33363c"
+          }
+        },
+        {
+          "id": "navy",
+          "colors": {
+            "outline": "#1b2547"
+          }
+        },
+        {
+          "id": "plum",
+          "colors": {
+            "outline": "#3c1c3a"
+          }
+        }
+      ]
+    }
+  ],
+  "skirt": {
+    "back": [
+      {
+        "x": 88,
+        "y": 940
+      },
+      {
+        "x": 30,
+        "y": 1260
+      }
+    ],
+    "front": [
+      {
+        "x": 445,
+        "y": 940
+      },
+      {
+        "x": 484,
+        "y": 1260
+      }
+    ],
+    "legRoom": 46
+  },
+  "hanging": {
+    "head.long": {
+      "from": {
+        "x": 340,
+        "y": 700
+      },
+      "to": {
+        "x": 120,
+        "y": 1600
+      },
+      "hang": 0.85,
+      "sway": 4,
+      "trail": 5
+    },
+    "headFront.long": {
+      "from": {
+        "x": 468,
+        "y": 720
+      },
+      "to": {
+        "x": 468,
+        "y": 1500
+      },
+      "hang": 0.85,
+      "sway": 4
+    },
+    "head.lock": {
+      "from": {
+        "x": 600,
+        "y": 680
+      },
+      "to": {
+        "x": 654,
+        "y": 1300
+      },
+      "hang": 0.9,
+      "sway": 4
+    },
+    "headFront.lock": {
+      "from": {
+        "x": 468,
+        "y": 680
+      },
+      "to": {
+        "x": 468,
+        "y": 1300
+      },
+      "hang": 0.9,
+      "sway": 4
+    },
+    "cloak": {
+      "from": {
+        "x": 310,
+        "y": 600
+      },
+      "to": {
+        "x": 250,
+        "y": 1860
+      },
+      "hang": 0.85,
+      "sway": 4,
+      "trail": 10
+    }
+  }
+}

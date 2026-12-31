@@ -97,6 +97,11 @@ const characters: Record<string, ClipKind> = {
   'sunny/squirrel': 'rabbit',
   'sunny/wizard': 'cutout',
   'fantasy/explorer': 'jointed',
+  'fantasy/elf': 'jointed',
+  'fantasy/dwarf': 'jointed',
+  'fantasy/halfling': 'jointed',
+  'fantasy/knight': 'jointed',
+  'fantasy/mage': 'jointed',
 };
 const props = [
   'fantasy/apple',
