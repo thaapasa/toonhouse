@@ -1,0 +1,34 @@
+{
+  "heads": {
+    "size": [2048, 1280],
+    "prompt": "Two large separate drawings of the head and neck of the same young man, a brave knight, side by side at the same size with empty space between them, each filling the height of the image. On the left the head in exact side profile view, facing right, only one eye visible. On the right the same head in exact front view, facing the viewer, both eyes visible. He is bareheaded with simple short chestnut brown hair, a short fringe with a few pointed tips on the forehead and short sideburns, warm light tan skin, a straight nose, a strong clean-shaven jaw, natural eyes with clearly visible whites, a brown iris and a small dark pupil, dark eyebrows, and a gentle confident closed smile. The hair is one smooth shape with a few thin black strand lines and simple pointed ends, no loose hairs. One crisp darker shadow tone on the neck under the jaw. Only the head and the neck, no shoulders, no clothes, no armor, no helmet."
+  },
+  "torso": {
+    "size": [1280, 1600],
+    "prompt": "One single object: the upper body of a knight's costume on an invisible mannequin, in exact side profile view facing right: a sleeveless plain blue cloth surcoat with a narrow gold edge band around the neck and around the armhole, a smooth steel gray plate collar standing up around the neck, and a brown leather belt at the waist. The surcoat bulges a little over the belt and ends just below the belt. The chest is on the right and the back on the left, with a natural upright man's build. There are no sleeves and no arms and no shoulder armor, only a plain round armhole at the shoulder filled with plain blue cloth. No head, no neck, no legs, no hands, no emblem."
+  },
+  "arm": {
+    "size": [768, 1600],
+    "prompt": "One single object: the straight arm of a knight in smooth steel gray plate armor, hanging straight down, seen from the side: a large round smooth shoulder plate with two narrow plates below it, a smooth upper arm plate, a small round elbow plate, a smooth forearm plate and a plain steel cuff at the wrist, with a relaxed bare hand with warm light tan skin, thumb on the right. One light vertical highlight stripe and one darker gray shadow along the left side. Simple large shapes, few details, no rivets. No body, no second arm."
+  },
+  "leg": {
+    "size": [896, 1600],
+    "prompt": "One single object: the straight leg of a knight in smooth steel gray plate armor in exact side profile view facing right, standing straight, so that only the near leg is visible and it covers the other leg completely: a long smooth thigh plate from the hip to the knee, a pointed knee plate on the right at the middle of the leg, and a long smooth shin plate down to the ankle. One light vertical highlight stripe and one darker gray shadow along the left side. Simple large shapes, few details, no rivets. No feet, no shoes, no upper body."
+  },
+  "skirt": {
+    "size": [1152, 1600],
+    "prompt": "One single object: only the lower part of a plain blue cloth surcoat, like a knee-length skirt, from the waist to the hem, on an invisible mannequin, in side view, hanging straight down in a few long folds, a little wider at the hem, with a gold edge band along the level hem. No belt, no upper body, no legs, no feet."
+  },
+  "foot": {
+    "size": [1152, 1024],
+    "prompt": "One single object: one steel gray plate armor shoe of a knight in exact side view, the toe pointing right, a sabaton with four large smooth overlapping plates across the foot, a round ankle plate, a flat sole and a slightly pointed toe. Simple large shapes, few details, no rivets, no spurs. The shoe fills the image. No leg."
+  },
+  "hand-open": {
+    "size": [896, 1152],
+    "prompt": "One single object: the open right hand of a young man with warm light tan skin, palm facing the viewer, fingers pointing straight up and slightly spread as for waving, the thumb on the left, with a short straight bare wrist at the bottom. No sleeve, no arm, no body."
+  },
+  "hand-hold": {
+    "size": [896, 1152],
+    "prompt": "One single object: the closed right fist of a young man with warm light tan skin, seen from the side, on a short straight bare wrist that comes straight down from the top of the image. The fist hangs down and is closed as if around a thin horizontal handle that is not drawn, with the four curled fingers side by side facing the viewer and the thumb lying across them on the right. No handle, no object in the hand, no sleeve, no arm, no body."
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "trousers",
+      "color": "#a07c3a"
+    },
+    {
+      "name": "trousers-shadow",
+      "color": "#765a26"
+    },
+    {
+      "name": "boot",
+      "color": "#74441f"
+    },
+    {
+      "name": "boot-shadow",
+      "color": "#451c00"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

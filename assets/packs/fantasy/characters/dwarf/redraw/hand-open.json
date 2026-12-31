@@ -1,0 +1,23 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "glove",
+      "color": "#7a4a28"
+    },
+    {
+      "name": "glove-shadow",
+      "color": "#553017"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

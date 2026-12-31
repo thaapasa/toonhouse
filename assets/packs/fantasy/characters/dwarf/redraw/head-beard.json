@@ -1,0 +1,27 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "beard",
+      "color": "#d04010"
+    },
+    {
+      "name": "beard-shadow",
+      "color": "#7a1a00"
+    },
+    {
+      "name": "tunic",
+      "color": "#64863a"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

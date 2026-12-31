@@ -1,0 +1,43 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "skin",
+      "color": "#f1b274"
+    },
+    {
+      "name": "skin-shadow",
+      "color": "#b06a30"
+    },
+    {
+      "name": "hair",
+      "color": "#8030b0"
+    },
+    {
+      "name": "hair-shadow",
+      "color": "#50107a"
+    },
+    {
+      "name": "helmet",
+      "color": "#90a0b8"
+    },
+    {
+      "name": "helmet-shadow",
+      "color": "#506080"
+    },
+    {
+      "name": "helmet-light",
+      "color": "#dde4ff"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

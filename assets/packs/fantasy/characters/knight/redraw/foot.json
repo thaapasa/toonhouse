@@ -1,0 +1,31 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "armor",
+      "color": "#a3a9b3"
+    },
+    {
+      "name": "armor-shadow",
+      "color": "#6a7080"
+    },
+    {
+      "name": "armor-light",
+      "color": "#dde4ff"
+    },
+    {
+      "name": "sole",
+      "color": "#c020c0"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

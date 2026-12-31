@@ -1,0 +1,83 @@
+{
+  "skin": {
+    "roles": ["skin"],
+    "presets": ["tan", "pale", "light", "olive", "brown", "dark-brown", "deep"]
+  },
+  "hair": {
+    "roles": ["hair"],
+    "presets": ["red", "auburn", "brown", "black", "blond", "gray", "white"]
+  },
+  "beard": {
+    "roles": ["beard"],
+    "presets": [
+      "red",
+      "auburn",
+      "brown",
+      "black",
+      "blond",
+      "gray",
+      "white",
+      "blue"
+    ]
+  },
+  "eyes": {
+    "roles": ["iris"],
+    "presets": [
+      "brown",
+      "dark-brown",
+      "hazel",
+      "green",
+      "blue",
+      "gray",
+      "violet"
+    ]
+  },
+  "helmet": {
+    "palette": "metal",
+    "roles": ["helmet"],
+    "presets": ["steel", "iron", "black", "gold", "bronze", "copper"]
+  },
+  "mail": {
+    "palette": "metal",
+    "roles": ["mail"],
+    "presets": ["steel", "silver", "iron", "black", "gold", "bronze", "copper"]
+  },
+  "tunic": {
+    "roles": ["tunic"],
+    "presets": [
+      "green",
+      "red",
+      "blue",
+      "ochre",
+      "purple",
+      "brown",
+      "white",
+      "charcoal"
+    ]
+  },
+  "belt": {
+    "roles": ["belt"],
+    "presets": ["brown", "black", "tan", "burgundy", "gray", "forest"]
+  },
+  "buckle": {
+    "palette": "metal",
+    "roles": ["buckle"],
+    "presets": ["silver", "gold", "bronze", "black"]
+  },
+  "gloves": {
+    "roles": ["glove"],
+    "presets": ["brown", "black", "tan", "burgundy", "gray", "forest"]
+  },
+  "trousers": {
+    "roles": ["trousers"],
+    "presets": ["khaki", "brown", "olive", "navy", "gray", "burgundy", "black"]
+  },
+  "boots": {
+    "roles": ["boot"],
+    "presets": ["brown", "black", "tan", "burgundy", "gray", "forest"]
+  },
+  "outline": {
+    "roles": ["outline"],
+    "presets": ["black", "dark-brown", "charcoal", "navy", "plum"]
+  }
+}

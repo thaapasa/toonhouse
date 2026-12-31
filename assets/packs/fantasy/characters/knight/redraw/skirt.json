@@ -1,0 +1,31 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "surcoat",
+      "color": "#2a68bc"
+    },
+    {
+      "name": "surcoat-shadow",
+      "color": "#1c478a"
+    },
+    {
+      "name": "trim",
+      "color": "#d9ae3e"
+    },
+    {
+      "name": "trim-shadow",
+      "color": "#a57f26"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

@@ -40,20 +40,20 @@ W=<scratch folder>/mage                  # the images and the flat pictures
 Everything is drawn from the side, facing right, except `head-front`. The far
 arm, leg, hand, and foot reuse the pieces of the near ones, drawn darker.
 
-| Piece            | Rig part    | Image size | Pivot       | Needed          |
-| ---------------- | ----------- | ---------- | ----------- | --------------- |
-| `head`           | `head`      | 2048x1280  | the neck    | yes             |
-| `head-front`     | `headFront` | same image | the neck    | yes             |
-| `torso`          | `torso`     | 1280x1600  | the waist   | yes             |
-| `arm`            | `arm`       | 768x1600   | shoulder    | yes             |
-| `hand`           | `hand`      | same image | the wrist   | yes             |
-| `hand-open`      | `handOpen`  | 896x1152   | the wrist   | yes             |
-| `foot`           | `foot`      | 1152x1024  | the ankle   | yes             |
-| `leg`            | `leg`       | 896x1600   | the hip     | not with a robe |
-| `hand-hold`      | `handHold`  | 896x1152   | the wrist   | to hold props   |
-| `skirt`          | `skirt`     | 1152x1600  | the hip     | no              |
-| `cloak`          | `cloak`     | 896x1600   | the clasp   | no              |
-| beard, hat, hair | layers      | with heads | as the head | no              |
+| Piece            | Rig part    | Image size | Pivot       | Needed        |
+| ---------------- | ----------- | ---------- | ----------- | ------------- |
+| `head`           | `head`      | 2048x1280  | the neck    | yes           |
+| `head-front`     | `headFront` | same image | the neck    | yes           |
+| `torso`          | `torso`     | 1280x1600  | the waist   | yes           |
+| `arm`            | `arm`       | 768x1600   | shoulder    | yes           |
+| `hand`           | `hand`      | same image | the wrist   | yes           |
+| `hand-open`      | `handOpen`  | 896x1152   | the wrist   | yes           |
+| `foot`           | `foot`      | 1152x1024  | the ankle   | yes           |
+| `leg`            | `leg`       | 896x1600   | the hip     | yes           |
+| `hand-hold`      | `handHold`  | 896x1152   | the wrist   | to hold props |
+| `skirt`          | `skirt`     | 1152x1600  | the hip     | no            |
+| `cloak`          | `cloak`     | 896x1600   | the clasp   | no            |
+| beard, hat, hair | layers      | with heads | as the head | no            |
 
 - `head-neck` and `head-front-neck` are layers of the heads with the neck only.
   They go behind the collar, while the head goes in front of it.
@@ -65,6 +65,9 @@ arm, leg, hand, and foot reuse the pieces of the near ones, drawn darker.
   draw the bare shin as a part of it, and a bare foot as the `foot`.
 - `skirt` is all that hangs from the hips over the legs: a tunic, a surcoat, a
   mail skirt, or the lower part of a robe.
+- A character in a floor-length robe needs a narrow `leg` in the color of the
+  robe. It joins the boot to the robe when the foot swings out in front of the
+  hem. The mage draws his in `prep.py`, without an image.
 
 Any part can have more layers, for example a pouch on the torso or a pauldron on
 the arm. Each layer has its own place in the draw order.
@@ -72,14 +75,13 @@ the arm. Each layer has its own place in the draw order.
 ### What each fantasy character needs
 
 - **Knight**: `leg` and `foot` in armor, `skirt` for the surcoat over the
-  thighs, and `arm` with a pauldron. The gauntlets are the hands. Draw him
-  without a helmet, or with an open one, because the face needs to show.
-- **Mage**: `skirt` to the floor and no `leg`, wide sleeves, and `hat` and
-  `beard` layers on both heads.
+  thighs, and `arm` with a pauldron. His hands and his head are bare.
+- **Mage**: `skirt` to the floor, a plain `leg` under it, wide sleeves with an
+  `inside` layer, and `hat`, `moustache`, and `beard` layers on both heads.
 - **Halfling**: `leg` with short breeches and the bare shin, a bare `foot`, and
   `cloak`.
-- **Dwarf**: a wide `torso` and short `leg`, `skirt` of mail, `beard` layers on
-  both heads, and gloves as the hands.
+- **Dwarf**: a wide `torso` and short `leg`, `skirt` of mail, `beard` and
+  `moustache` layers on both heads, and gloves as the hands.
 - **Elf**: `skirt` for the tunic, `cloak`, and a layer for the long hair, behind
   the torso.
 
@@ -145,7 +147,11 @@ the clothes. These words matter:
   only the near leg is visible and it covers the other leg completely."
 - **Skirt or robe**: "only the lower part of a ..., from the belt to the hem, on
   an invisible mannequin, in side view, hanging straight down in a few long
-  folds. No upper body, no legs, no feet." The hem must be close to level.
+  folds. No upper body, no legs, no feet." The hem must be close to level. For a
+  robe or a tunic that is one garment, generate all of it in one image instead,
+  and cut it at the waist in `prep.py`, so that the edges of the two pieces
+  meet. The knight and the dwarf also stretch the lower part to the right
+  length.
 - **Cloak**: "one ... cloak seen from the side, hanging straight down behind an
   invisible person facing right. No person, no body."
 - **Hands**: `hand-open` is the palm to the viewer with the fingers up and the
@@ -163,7 +169,8 @@ Write `redraw/roles.json` with each color role and its color. Use the same roles
 in all pieces, and these names where they fit, because the translations and the
 tools know them: `outline`, `skin`, `skin-shadow`, `blush`, `hair`,
 `hair-shadow`. Name the darker tone of a role `<role>-shadow`, and `colors.py`
-colors it along.
+colors it along. The same goes for a brighter tone, `<role>-light`, such as the
+shine on armor.
 
 If two roles have colors that are close, such as brown hair and a brown belt,
 give one a second color that is far from all the others:
@@ -185,7 +192,18 @@ mise exec -- uv run --script $X/redraw/prep.py $W $W/flat
   The renderer draws them. Keep the nose and the ears.
 - Cut the head along the jaw with `erase`, and save the neck as its own piece
   with `keep`. Let the two overlap by at least 40 pixels.
-- Let the hand continue behind the cuff, and the sleeve end at the cuff.
+- Let the hand continue behind the cuff, and the sleeve end at the cuff. A wide
+  cuff needs its dark inside as a layer of the arm, drawn before the hand:
+  `armNear.inside`, `handNear`, `armNear`.
+- Where a bare arm meets a bare hand, or a shin a bare foot, give both pieces
+  the same width at the joint in rig pixels. Cut the upper piece at the pivot.
+  Let the lower one go about 45 pixels past it, squeezed to 88%, or the outline
+  shows a step.
+- If a part is too slim, widen the image before you give it to `Piece`. A scale
+  that differs much between x and y makes the lines uneven.
+- Split a cloak with a hood into `cloak` for the back, the layer `inside` for
+  what is behind the neck, and the layer `cape` for the hood and the shoulders.
+  Draw `cloak.cape` after `armNear`. The halfling has an example.
 - Cut a beard out with `copy`, `keep`, and `erase`. On the head itself, fill the
   place of the beard with skin, because the mouth shows there when it opens.
 - `split` divides a color in two at a brightness, for a shadow that the image
@@ -233,7 +251,8 @@ pixels. Go in this order, and draw `body.png` after each step:
    can be below the end of the piece, inside the shoe. Without a `leg` part,
    both are in rig pixels from the hip, such as `{ "x": 0, "y": 162 }`.
 4. `foot`: the points of the sole under the `heel` and the `ball`. Both must be
-   at the height of the ground.
+   at the height of the ground. The `ball` is under the joint of the toes. If it
+   is farther back, the toe dips into the ground in a walk.
 5. `hips`: `waist` is the pivot of the torso, from the hip joint. `bend` is the
    length of the curve at the waist. `far` moves the far leg up a little.
 6. `torso`: the points where the neck, the two shoulders, and the cloak go.
@@ -287,9 +306,12 @@ Skip this step if nothing hangs. The values below are for a floor-length robe
 
 - `skirt.back` and `skirt.front` are the edges of the drawing from the hips to
   the hem, in the pixels of the piece. `legRoom` is half the width of a leg with
-  some room. The cloth widens where a leg would stick out.
+  some room. The cloth widens where a leg would stick out. If a leg shows in
+  front of the skirt in a walk, raise it. If the skirt goes into the ground in
+  `crouch`, lower it.
 - Start the skirt about **40 rig pixels above the belt**, under the torso, or a
-  gap opens at the back in a bow.
+  gap opens at the back in a bow. Make this hidden part narrower than the belt,
+  or it sticks out in the bow.
 - A robe must end above the ground by about 10 rig pixels, so that the shoes
   show.
 - `hanging` has the parts and the layers that hang from a point. `from` is where
@@ -335,7 +357,8 @@ With a skirt over the legs, a cloak on the back, and a beard:
 - The entries of `head` cover `headFront` too. Use the same layer ids in both.
 - Put `skirt` behind `torso` if the belt is a part of the torso, and in front if
   the belt is a part of the skirt.
-- Long hair goes before `torso`.
+- Long hair goes before `torso`, or after the cloak if there is one.
+- Put `head` after `armNear` if a long beard hangs over the chest.
 
 ### 7. Add the face
 

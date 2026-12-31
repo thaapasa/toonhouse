@@ -1,0 +1,38 @@
+{
+  "heads": {
+    "size": [2048, 1280],
+    "prompt": "Two large separate drawings of the head of the same stout old dwarf man, side by side at the same size with empty space between them, each filling the height of the image. On the left the head in exact side profile view, facing right, only one eye visible. On the right the same head in exact front view, facing the viewer, both eyes visible. He wears a plain round smooth iron gray helmet like a bowl with one plain iron band along the lower edge. He has warm light tan skin, a big round nose, natural eyes with clearly visible whites, a brown iris and a small dark pupil, thick bushy orange-red eyebrows, a big orange-red moustache, and a very long full orange-red beard that hangs down to a point. A gruff but friendly face. The hair and the beard are simple smooth shapes with a few thin black strand lines and simple pointed ends, no loose hairs. Only the head and the beard, no shoulders, no clothes, no horns."
+  },
+  "heads-bare": {
+    "size": [2048, 1280],
+    "prompt": "Two large separate drawings of the head and neck of the same stout strong man, side by side at the same size with empty space between them, each filling the height of the image. On the left the head in exact side profile view, facing right, only one eye visible. On the right the same head in exact front view, facing the viewer, both eyes visible. He wears a plain round smooth iron gray helmet like a bowl with one plain iron band along the lower edge. He is completely clean-shaven, with a wide round chin, no beard and no moustache, warm light tan skin, a big round nose, natural eyes with clearly visible whites, a brown iris and a small dark pupil, thick bushy orange-red eyebrows, a gentle closed smile, and short simple orange-red hair at the sides below the helmet. One crisp darker shadow tone on the neck under the jaw. Only the head and the thick neck, no shoulders, no clothes, no horns."
+  },
+  "beard": {
+    "size": [2048, 1280],
+    "prompt": "Two separate drawings of the same long false beard with a big moustache for a theater costume, side by side at the same size with empty space between them, each filling the height of the image. On the left the beard in exact side profile view, facing right. On the right the same beard in exact front view. The beard is orange-red, very long and full, and hangs down to a point, with one thick braid on each side that ends in a dark green band. Simple smooth shapes with a few thin black strand lines and simple pointed ends, no loose hairs. No face, no head, no eyes, no nose, no skin, only the hair of the beard."
+  },
+  "torso": {
+    "size": [1280, 1600],
+    "prompt": "One single object: the upper body of a stout, wide-bellied dwarf's costume on an invisible mannequin, in exact side profile view facing right: a sleeveless plain gray mail shirt with a green cloth collar around the neck, and a wide brown leather belt with a square iron buckle at the front around the waist. The big round belly is on the right and the broad back on the left. The mail is a plain smooth gray surface. The shirt ends just below the belt. There are no sleeves and no arms, only a plain round armhole seam at the shoulder filled with plain gray. No head, no neck, no legs, no hands."
+  },
+  "arm": {
+    "size": [768, 1600],
+    "prompt": "One single object: the short, thick, strong straight arm of a dwarf hanging straight down, seen from the side: a short wide plain gray mail sleeve over the shoulder down to the middle of the upper arm, below it a wide green cloth sleeve, and a big brown leather glove with a wide cuff, the gloved hand relaxed with the thumb on the right. Rounded at the shoulder. Simple large shapes, a few fold lines. No body, no second arm."
+  },
+  "leg": {
+    "size": [1152, 1600],
+    "prompt": "One single object: the short, thick leg of a stout dwarf in exact side profile view facing right, standing straight, so that only the near leg is visible and it covers the other leg completely: wide ochre brown cloth trousers from the waist to below the knee, tucked into a tall brown leather boot shaft with a wide turned-down cuff. No feet, no upper body. Simple large shapes, a few fold lines."
+  },
+  "foot": {
+    "size": [1152, 1024],
+    "prompt": "One single object: one short, wide, heavy brown leather boot in exact side view, the toe pointing right, with a big round toe, a thick dark brown sole with a heel, and a short plain ankle part. No laces, no buckle. The boot fills the image. No leg."
+  },
+  "hand-open": {
+    "size": [896, 1152],
+    "prompt": "One single object: an open right hand in a thick brown leather glove, palm facing the viewer, short thick fingers pointing straight up and slightly spread as for waving, the thumb on the left, with a wide glove cuff at the bottom. No sleeve, no arm, no body."
+  },
+  "hand-hold": {
+    "size": [896, 1152],
+    "prompt": "One single object: a closed right fist in a thick brown leather glove, seen from the side, on a short straight wrist that comes straight down from the top of the image. The fist hangs down and is closed as if around a thin horizontal handle that is not drawn, with the four curled thick fingers side by side facing the viewer and the thumb lying across them on the right. No handle, no object in the hand, no sleeve, no arm, no body."
+  }
+}

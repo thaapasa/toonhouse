@@ -1,0 +1,43 @@
+{
+  "layers": [
+    {
+      "name": "outline",
+      "color": "#1a100c"
+    },
+    {
+      "name": "mail",
+      "color": "#8a8e96"
+    },
+    {
+      "name": "mail-shadow",
+      "color": "#5a5e70"
+    },
+    {
+      "name": "tunic",
+      "color": "#64863a"
+    },
+    {
+      "name": "tunic-shadow",
+      "color": "#456026"
+    },
+    {
+      "name": "belt",
+      "color": "#6b3d22"
+    },
+    {
+      "name": "belt-shadow",
+      "color": "#401c08"
+    },
+    {
+      "name": "buckle",
+      "color": "#f0f0ff"
+    }
+  ],
+  "lines": {},
+  "scale": 1,
+  "smooth": 2.5,
+  "minLine": 1.5,
+  "minArea": 90,
+  "opttolerance": 4,
+  "minify": false
+}

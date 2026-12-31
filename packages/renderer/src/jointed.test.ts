@@ -13,6 +13,7 @@ import { clipOf, clipsFor } from './clips/index.ts';
 import type { DrawNode } from './draw.ts';
 import { drawRig } from './draw.ts';
 import { Bend } from './jointed/bend.ts';
+import { blendedPose } from './jointed/blend.ts';
 import { bodyOf, solePoint } from './jointed/body.ts';
 import { motionPose } from './jointed/motions.ts';
 import {
@@ -360,6 +361,31 @@ describe('actions one after another', () => {
     const camera = (t: number) => play(actions, t).state.jointed?.look?.camera;
     expect(camera(1)).toBe(true);
     expect(camera(2.5) ?? false).toBe(false);
+  });
+});
+
+describe('getting up to walk', () => {
+  it.each([170, 364])('keeps the hips up on legs of %i', (leg) => {
+    const body = bodyOf(person(leg));
+    const seat = -motionPose(body, 'sit', 1).hip.y;
+    for (let since = 0; since < 1; since += 1 / 60) {
+      const { hip } = blendedPose(body, {
+        motion: 'walk',
+        t: since,
+        since,
+        speed: 1,
+        travel: JOINTED_WALK_SPEED,
+        before: {
+          motion: 'sit',
+          t: 1,
+          speed: 1,
+          travel: 0,
+          turned: false,
+          since: 1,
+        },
+      });
+      expect(-hip.y).toBeGreaterThan(seat - 0.05 * leg);
+    }
   });
 });
 

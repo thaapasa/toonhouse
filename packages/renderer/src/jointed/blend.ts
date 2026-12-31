@@ -81,10 +81,15 @@ export function blendedPose(
   // The ground point stops and starts at once, but the body has weight: it
   // goes on for a moment, or lags behind.
   const push = (before.turned ? -before.travel : before.travel) - p.travel;
-  const hipX = mixed((q) => q.hip.x, push);
   const footNear = stepped(body, pose, from, start, p, 'footNear');
   const footFar = stepped(body, pose, from, start, p, 'footFar');
   const wanted = -mixed((q) => q.hip.y);
+  const hipX = overFeet(
+    body,
+    mixed((q) => q.hip.x, push),
+    wanted,
+    [footNear.ankle, footFar.ankle],
+  );
   const highest = highestHip(body, hipX, [footNear.ankle, footFar.ankle]);
   const arm = (key: 'armNear' | 'armFar'): Arm => {
     const reach = mixedReach(pose[key], from[key], keep);
@@ -113,6 +118,23 @@ export function blendedPose(
     footNear,
     footFar,
   };
+}
+
+/**
+ * The place of the hips, moved forward if the front foot is too far for the leg
+ * at the height `wanted`. The first step out of a seat is long for short legs,
+ * and the hips would drop to the ground to reach it.
+ */
+function overFeet(
+  body: Body,
+  x: number,
+  wanted: number,
+  feet: readonly Pt[],
+): number {
+  const front = feet[0]!.x > feet[1]!.x ? feet[0]! : feet[1]!;
+  const reach = 0.997 * body.leg;
+  const across = Math.sqrt(Math.max(reach ** 2 - (wanted + front.y) ** 2, 0));
+  return Math.max(x, front.x - across);
 }
 
 /** The smaller of two values, with a round corner where they meet. */
