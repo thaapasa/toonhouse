@@ -1,0 +1,18 @@
+{
+  "src": "assets/work/fantasy-sky/cut/cloud-3.png",
+  "out": "assets/packs/fantasy/sky/cloud-3.svg",
+  "layers": [
+    {
+      "name": "cloud",
+      "color": "#fdfeff",
+      "also": ["#ffffff"]
+    },
+    {
+      "name": "cloud-dark",
+      "color": "#bdd8f5"
+    }
+  ],
+  "edge": 0,
+  "smooth": 3,
+  "minArea": 200
+}

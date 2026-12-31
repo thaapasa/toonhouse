@@ -1,6 +1,7 @@
 // The library: the asset packs in assets/packs/, each with a folder for each
-// of its characters, props and backgrounds, and the drawings of the sky in
-// assets/sky/, which every pack uses. The JSON files load with the web app,
+// of its characters, props and backgrounds. A pack can have its own drawings
+// of the sun and the clouds in its sky/ folder, and the other packs share the
+// ones in assets/sky/. The JSON files load with the web app,
 // so the editor and the player know the rigs and the backgrounds at once.
 // The SVG files are separate files of the build, and `sources.ts` loads them
 // when a drawing needs them, so the web app doesn't grow with the library.
@@ -12,6 +13,7 @@ import type {
   ClipKind,
   Rig,
   Scene,
+  SkyArt,
 } from '@toonhouse/model';
 import {
   actorKind,
@@ -24,7 +26,7 @@ import {
   backgroundSources,
   packOf,
   rigSources,
-  skySources,
+  skyLibrary,
 } from '@toonhouse/stage';
 
 import type { PartFiles } from './sources.ts';
@@ -48,9 +50,19 @@ const svgUrls = import.meta.glob<string>(
     '../../../../assets/packs/*/characters/*/*.svg',
     '../../../../assets/packs/*/props/*/*.svg',
     '../../../../assets/packs/*/backgrounds/*/*.svg',
+    '../../../../assets/packs/*/sky/*.svg',
     '../../../../assets/sky/*.svg',
   ],
   { eager: true, query: '?url&no-inline', import: 'default' },
+);
+
+const skyOf = skyLibrary(
+  import.meta.glob<SkyArt>('../../../../assets/packs/*/sky/sky.json', {
+    eager: true,
+    import: 'default',
+  }),
+  '../../../../assets/sky/',
+  svgUrls,
 );
 
 export interface RigAsset {
@@ -66,6 +78,8 @@ export interface BackgroundAsset {
   background: Background;
   /** The URL of the SVG of each layer, by its id. */
   files: PartFiles;
+  /** The URL of the SVG of the sun and of each cloud, by its part id. */
+  skyFiles: PartFiles;
 }
 
 function loadRigs(
@@ -91,19 +105,15 @@ export const BACKGROUNDS: readonly BackgroundAsset[] = Object.entries(
 )
   .map(([path, background]) => {
     const { dir, id } = assetFolder(path);
+    const sky = skyOf(packOf(id));
     return {
       id,
-      background,
+      background: { ...background, skyArt: sky.art },
       files: backgroundSources(background, dir, svgUrls),
+      skyFiles: sky.files,
     };
   })
   .sort((a, b) => a.id.localeCompare(b.id));
-
-/** The URL of the SVG of the sun and of each cloud, by its part id. */
-export const SKY_FILES: PartFiles = skySources(
-  '../../../../assets/sky/',
-  svgUrls,
-);
 
 /**
  * The pack.json of an asset pack in assets/packs/: the assets of one art
@@ -161,8 +171,7 @@ export const kindOf = (asset: ActorAsset): ClipKind | null =>
 export function sceneFiles(scene: Scene): PartFiles[] {
   const bg = backgroundAsset(scene.background);
   return [
-    SKY_FILES,
-    ...(bg ? [bg.files] : []),
+    ...(bg ? [bg.skyFiles, bg.files] : []),
     ...scene.actors.flatMap((a) => {
       const asset = rigAsset(a.asset);
       return asset ? [asset.files] : [];

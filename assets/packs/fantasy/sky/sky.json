@@ -1,0 +1,74 @@
+{
+  "sun": {
+    "svg": "sun.svg",
+    "width": 886,
+    "height": 886,
+    "pivot": {
+      "x": 443,
+      "y": 443
+    },
+    "size": 1.1
+  },
+  "clouds": [
+    {
+      "svg": "cloud-1.svg",
+      "width": 834,
+      "height": 242,
+      "pivot": {
+        "x": 417,
+        "y": 242
+      },
+      "size": 1.55
+    },
+    {
+      "svg": "cloud-2.svg",
+      "width": 683,
+      "height": 537,
+      "pivot": {
+        "x": 341,
+        "y": 537
+      },
+      "size": 1.05
+    },
+    {
+      "svg": "cloud-3.svg",
+      "width": 387,
+      "height": 168,
+      "pivot": {
+        "x": 193,
+        "y": 168
+      },
+      "size": 0.75
+    },
+    {
+      "svg": "cloud-4.svg",
+      "width": 626,
+      "height": 209,
+      "pivot": {
+        "x": 313,
+        "y": 209
+      },
+      "size": 1.2
+    },
+    {
+      "svg": "cloud-5.svg",
+      "width": 607,
+      "height": 235,
+      "pivot": {
+        "x": 303,
+        "y": 235
+      },
+      "size": 1.1
+    },
+    {
+      "svg": "cloud-6.svg",
+      "width": 697,
+      "height": 283,
+      "pivot": {
+        "x": 348,
+        "y": 283
+      },
+      "size": 1.3
+    }
+  ]
+}

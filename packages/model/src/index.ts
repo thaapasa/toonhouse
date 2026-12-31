@@ -3,6 +3,8 @@ export type {
   BackgroundArc,
   BackgroundGround,
   BackgroundLayer,
+  SkyArt,
+  SkyDrawing,
 } from './background.ts';
 export type {
   Action,

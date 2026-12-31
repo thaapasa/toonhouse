@@ -24,6 +24,10 @@ rain, snow and mist. Both can change on the [timeline](timeline.md).
       uses the default sky of its background, the new scene gets the default sky
       of its own background instead.
 
+- [x] An asset pack can have its own drawings of the sun and the clouds. A scene
+      uses the ones of the asset pack of its background, and the asset packs
+      without their own drawings share one set.
+
 ## The sky
 
 - [x] User can pick the sky of a scene: a preset sky, a color or a gradient of
@@ -81,7 +85,8 @@ These are ideas for later. They are not planned yet.
 - [ ] User can add leaves that blow in the wind to any scene, as an effect of
       the weather.
 - [ ] Each asset pack can have its own drawings for the clouds, the rain and the
-      snow. For now, every pack uses the same ones.
+      snow. The clouds have this already, but every pack uses the same rain and
+      snow.
 - [ ] User can put a lightning at a point on the timeline. A lightning has
       drawings of its own, it lights up the scene for a moment, and characters
       can react to it.

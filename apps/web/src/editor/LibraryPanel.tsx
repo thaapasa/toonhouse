@@ -22,7 +22,6 @@ import {
   PROPS,
   type RigAsset,
   rigAsset,
-  SKY_FILES,
 } from '../library/index.ts';
 import { loadedSources, useSources } from '../library/sources.ts';
 import { useNames } from './names.ts';
@@ -226,9 +225,9 @@ const BackgroundPicture = memo(function BackgroundPicture({
   const bg = asset.background;
   const node = drawScene(bg, wholeBackground(bg), [], restingSky(bg));
   const prefix = `lib-background-${asset.id}`;
-  useSources([SKY_FILES, asset.files]);
+  useSources([asset.skyFiles, asset.files]);
   const sources = loadedSources(asset.files);
-  const skySources = loadedSources(SKY_FILES);
+  const skySources = loadedSources(asset.skyFiles);
   return (
     <svg
       className="library-picture background"

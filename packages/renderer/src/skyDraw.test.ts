@@ -1,4 +1,4 @@
-import type { Background, Scene } from '@toonhouse/model';
+import type { Background, Scene, SkyArt } from '@toonhouse/model';
 import { describe, expect, it } from 'vitest';
 
 import testHills from '../../../assets/fixtures/backgrounds/test-hills/background.json';
@@ -14,8 +14,9 @@ import {
   nightTint,
   overcast,
   phaseAt,
-  SKY_PARTS,
+  SHARED_SKY,
   skyColors,
+  skyParts,
   type SkyWeather,
   skyWeatherAt,
 } from './skyDraw.ts';
@@ -36,12 +37,13 @@ const sw = (more: Partial<SkyWeather> = {}): SkyWeather => ({
 });
 
 /** The x of the pivot of each cloud, by its drawing and its size. */
-function clouds(node: DrawNode | null) {
+function clouds(node: DrawNode | null, art = SHARED_SKY) {
+  const parts = skyParts(art);
   if (node?.type !== 'group') return new Map<string, number>();
   return new Map(
     node.children.flatMap((c) => {
       if (c.type !== 'part') return [];
-      const { pivot } = SKY_PARTS[c.part as keyof typeof SKY_PARTS];
+      const { pivot } = parts[c.part]!;
       const m = c.transform;
       return [[`${c.part}@${m[0]}`, m[4] + m[0] * pivot.x] as const];
     }),
@@ -287,6 +289,52 @@ describe('clouds', () => {
     expect(tints(dark).length).toBeGreaterThan(0);
     for (const t of tints(dark)) expect(t).toBe(partTint('#6f7886'));
     for (const t of tints(drawClouds(bg, sw()))) expect(t).toBeUndefined();
+  });
+});
+
+describe('the sky drawings of a pack', () => {
+  const art: SkyArt = {
+    sun: { svg: 'sun.svg', width: 100, height: 80, pivot: { x: 50, y: 40 } },
+    clouds: [
+      {
+        svg: 'bank.svg',
+        width: 400,
+        height: 100,
+        pivot: { x: 200, y: 100 },
+        size: 1.5,
+      },
+    ],
+  };
+  const own: Background = { ...bg, skyArt: art };
+  const full = sw({ weather: { ...FAIR_WEATHER, clouds: 1 } });
+  const partsOf = (node: DrawNode | null) =>
+    node?.type === 'group'
+      ? node.children.flatMap((c) => (c.type === 'part' ? [c] : []))
+      : [];
+
+  it('replace the shared ones, with their own sizes', () => {
+    const [sun] = partsOf(drawSky(own, sw()));
+    expect(sun).toMatchObject({ part: 'sky-sun', width: 100, height: 80 });
+    const [shared] = partsOf(drawSky(bg, sw()));
+    // The sun is as wide in the frame, and its middle is in the same place.
+    expect(sun!.transform[0] * 100).toBeCloseTo(shared!.transform[0] * 956);
+    expect(sun!.transform[4] + sun!.transform[0] * 50).toBeCloseTo(
+      shared!.transform[4] + shared!.transform[0] * 478,
+    );
+    const drawn = partsOf(drawClouds(own, full));
+    expect(drawn.length).toBeGreaterThan(0);
+    expect(new Set(drawn.map((c) => c.part))).toEqual(new Set(['sky-cloud-1']));
+  });
+
+  it('scale each cloud by its size', () => {
+    const wide = partsOf(drawClouds(own, full));
+    const usual = partsOf(drawClouds(bg, full));
+    wide.forEach((c, i) => {
+      const other = usual[i]!;
+      expect(c.transform[0] * c.width).toBeCloseTo(
+        1.5 * other.transform[0] * other.width,
+      );
+    });
   });
 });
 

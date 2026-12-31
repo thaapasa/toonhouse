@@ -25,7 +25,7 @@ import {
   useRef,
 } from 'react';
 
-import { type BackgroundAsset, SKY_SOURCES } from '../backgrounds.ts';
+import type { BackgroundAsset } from '../backgrounds.ts';
 import { useI18n } from '../i18n/index.tsx';
 import { GroundIcon, MinusIcon, PlusIcon } from './icons.tsx';
 import { useSize } from './Viewport.tsx';
@@ -302,7 +302,7 @@ export function BackgroundView(props: Props) {
           onPointerUp={up}
           onPointerCancel={up}
         >
-          <PartSymbols prefix={prefix} sources={SKY_SOURCES} />
+          <PartSymbols prefix={prefix} sources={asset.skySources} />
           <PartSymbols prefix={prefix} sources={asset.sources} />
           {guest && (
             <PartSymbols

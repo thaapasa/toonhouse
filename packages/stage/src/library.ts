@@ -2,8 +2,8 @@
 // share. Each app finds the files with its own `import.meta.glob`, and gives
 // them here as a record by path. The value of a file can be its SVG text or
 // what loads it.
-import type { Background, Rig } from '@toonhouse/model';
-import { SKY_PARTS } from '@toonhouse/renderer';
+import type { Background, Rig, SkyArt } from '@toonhouse/model';
+import { SHARED_SKY, skyParts } from '@toonhouse/renderer';
 
 import { layerKey } from './Drawing.tsx';
 
@@ -74,17 +74,39 @@ export function backgroundSources<T>(
   return out;
 }
 
+/** The drawings of the sun and the clouds of an asset pack, with their files. */
+export interface SkyAsset<T> {
+  art: SkyArt;
+  /** The SVG file of each drawing, by its part id. */
+  files: Record<string, T>;
+}
+
 /**
- * The SVG files of the sun and the clouds in the folder `dir`, which every
- * asset pack uses, by the ids of their parts in `SKY_PARTS`. Throws if a file
- * is missing.
+ * Finds the sky drawings of a pack. `packSkies` has the `sky.json` of each
+ * pack that has its own, by its path `packs/<pack>/sky/sky.json`. The other
+ * packs share the drawings in the folder `sharedDir`. Throws if a file is
+ * missing.
  */
-export function skySources<T>(
-  dir: string,
+export function skyLibrary<T>(
+  packSkies: Readonly<Record<string, SkyArt>>,
+  sharedDir: string,
   files: Readonly<Record<string, T>>,
-): Record<string, T> {
-  const out: Record<string, T> = {};
-  for (const [id, p] of Object.entries(SKY_PARTS))
-    out[id] = fileAt(files, dir, p.svg);
-  return out;
+): (pack: string) => SkyAsset<T> {
+  const load = (art: SkyArt, dir: string): SkyAsset<T> => ({
+    art,
+    files: Object.fromEntries(
+      Object.entries(skyParts(art)).map(([id, d]) => [
+        id,
+        fileAt(files, dir, d.svg),
+      ]),
+    ),
+  });
+  const shared = load(SHARED_SKY, sharedDir);
+  const own = new Map(
+    Object.entries(packSkies).map(([path, art]) => {
+      const dir = path.slice(0, path.lastIndexOf('/') + 1);
+      return [dir.split('/').at(-3)!, load(art, dir)];
+    }),
+  );
+  return (pack) => own.get(pack) ?? shared;
 }

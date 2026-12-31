@@ -1,8 +1,8 @@
 # Sky: work log
 
-The sun and the clouds of the sky, which every asset pack uses. They were in
-`assets/packs/sunny/shared/` before the sky was apart from the backgrounds. Work
-files are in `assets/work/bg/`.
+The sun and the clouds of the sky, for the asset packs that don't have their own
+in `packs/<pack>/sky/`. They were in `assets/packs/sunny/shared/` before the sky
+was apart from the backgrounds. Work files are in `assets/work/bg/`.
 
 ## Sun
 
@@ -25,7 +25,7 @@ files are in `assets/work/bg/`.
    piece with the default settings to `cloud-1.svg` to `cloud-4.svg`.
 
 The renderer picks a drawing, a size and a place for each cloud from the seed of
-the scene, and moves the clouds with the wind. `SKY_PARTS` in
+the scene, and moves the clouds with the wind. `SHARED_SKY` in
 `packages/renderer` has the size and the pivot of each drawing, so a change of a
 `viewBox` here needs a change there too.
 

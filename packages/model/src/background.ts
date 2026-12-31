@@ -32,6 +32,34 @@ export interface Background {
    * night, as the room has lights.
    */
   indoor?: boolean;
+  /**
+   * The drawings of the sun and the clouds of the asset pack. The background
+   * file doesn't have them: the loader of the library adds them from the
+   * `sky.json` of the pack. Without them, the renderer uses the shared ones.
+   */
+  skyArt?: SkyArt;
+}
+
+/** The drawings of the sun and the clouds, as in the `sky.json` of a pack. */
+export interface SkyArt {
+  sun: SkyDrawing;
+  /** Each cloud of a scene gets one of these at random. */
+  clouds: readonly SkyDrawing[];
+}
+
+export interface SkyDrawing {
+  /** The SVG file, next to `sky.json`. */
+  svg: string;
+  /** The size of the `viewBox` of the SVG. */
+  width: number;
+  height: number;
+  /** The middle of the sun, or the point of a cloud that its place sets. */
+  pivot: Pt;
+  /**
+   * How wide the drawing is in the frame, against the width that the renderer
+   * picks. 1 if not set. It lets a long bank of clouds be wider than a puff.
+   */
+  size?: number;
 }
 
 export interface BackgroundLayer {

@@ -7,6 +7,8 @@ import type {
   Pt,
   Scene,
   Sky,
+  SkyArt,
+  SkyDrawing,
   SkyPresetId,
   WeatherState,
 } from '@toonhouse/model';
@@ -74,51 +76,28 @@ export const restingSky = (bg: Background, seed = 0): SkyWeather => ({
 });
 
 /**
- * The drawings of the sky, which every asset pack uses, by the id of their
- * part. They are in `assets/sky/`. The renderer needs only their sizes, and
- * the stage loads the files.
+ * The sun and the clouds of the asset packs that don't have their own. The
+ * files are in `assets/sky/`. The renderer needs only their sizes, and the
+ * stage loads the files.
  */
-export const SKY_PARTS = {
-  'sky-sun': {
-    svg: 'sun.svg',
-    width: 956,
-    height: 954,
-    pivot: { x: 478, y: 477 },
-  },
-  'sky-cloud-1': {
-    svg: 'cloud-1.svg',
-    width: 656,
-    height: 374,
-    pivot: { x: 328, y: 374 },
-  },
-  'sky-cloud-2': {
-    svg: 'cloud-2.svg',
-    width: 610,
-    height: 323,
-    pivot: { x: 305, y: 323 },
-  },
-  'sky-cloud-3': {
-    svg: 'cloud-3.svg',
-    width: 655,
-    height: 377,
-    pivot: { x: 327, y: 377 },
-  },
-  'sky-cloud-4': {
-    svg: 'cloud-4.svg',
-    width: 605,
-    height: 322,
-    pivot: { x: 302, y: 322 },
-  },
-} as const;
+export const SHARED_SKY: SkyArt = {
+  sun: { svg: 'sun.svg', width: 956, height: 954, pivot: { x: 478, y: 477 } },
+  clouds: [
+    { svg: 'cloud-1.svg', width: 656, height: 374, pivot: { x: 328, y: 374 } },
+    { svg: 'cloud-2.svg', width: 610, height: 323, pivot: { x: 305, y: 323 } },
+    { svg: 'cloud-3.svg', width: 655, height: 377, pivot: { x: 327, y: 377 } },
+    { svg: 'cloud-4.svg', width: 605, height: 322, pivot: { x: 302, y: 322 } },
+  ],
+};
 
-type SkyPartId = keyof typeof SKY_PARTS;
+const SUN_PART = 'sky-sun';
+const cloudPart = (i: number) => `sky-cloud-${i + 1}`;
 
-const CLOUD_PARTS: readonly SkyPartId[] = [
-  'sky-cloud-1',
-  'sky-cloud-2',
-  'sky-cloud-3',
-  'sky-cloud-4',
-];
+/** The drawings of a sky by the ids of their parts, for loading the files. */
+export const skyParts = (art: SkyArt): Record<string, SkyDrawing> => ({
+  [SUN_PART]: art.sun,
+  ...Object.fromEntries(art.clouds.map((c, i) => [cloudPart(i), c])),
+});
 
 /** The two colors of a sky, at the top and at the bottom. */
 type SkyColors = readonly [top: string, bottom: string];
@@ -344,8 +323,13 @@ const rect = (bg: Background, fill: string | VerticalGradient): DrawNode => ({
 });
 
 /** Where a part of the sky goes: its pivot at `x`, `y`, at the size `scale`. */
-function skyPart(id: SkyPartId, x: number, y: number, scale: number): DrawNode {
-  const p = SKY_PARTS[id];
+function skyPart(
+  id: string,
+  p: SkyDrawing,
+  x: number,
+  y: number,
+  scale: number,
+): DrawNode {
   return {
     type: 'part',
     part: id,
@@ -468,10 +452,9 @@ export function drawSky(bg: Background, sw: SkyWeather): DrawNode {
   const sunU = (h - 6) / 12;
   if (sunU >= 0 && sunU <= 1) {
     const at = arcPoint(arc, sunU);
-    const p = SKY_PARTS['sky-sun'];
-    children.push(
-      fade(skyPart('sky-sun', at.x, at.y, (SUN_SIZE * bg.width) / p.width)),
-    );
+    const { sun } = bg.skyArt ?? SHARED_SKY;
+    const scale = (SUN_SIZE * (sun.size ?? 1) * bg.width) / sun.width;
+    children.push(fade(skyPart(SUN_PART, sun, at.x, at.y, scale)));
   }
   return { type: 'group', children };
 }
@@ -505,6 +488,7 @@ function sideward(u: number, presence: number): number {
 export function drawClouds(bg: Background, sw: SkyWeather): DrawNode | null {
   const { clouds, cloudDark } = sw.weather;
   const { width: w, height: h } = bg;
+  const art = (bg.skyArt ?? SHARED_SKY).clouds;
   // Each slot fades in over this much of `clouds`, and the last one is in
   // fully at 1.
   const band = 1 / CLOUD_SLOTS;
@@ -514,11 +498,11 @@ export function drawClouds(bg: Background, sw: SkyWeather): DrawNode | null {
     const threshold = ((i + 0.8 * r(0)) / CLOUD_SLOTS) * (1 - band);
     const presence = smoothstep(0, 1, (clouds - threshold) / band);
     if (presence <= 0) continue;
-    const id = CLOUD_PARTS[Math.floor(r(1) * CLOUD_PARTS.length)]!;
-    const art = SKY_PARTS[id];
+    const k = Math.floor(r(1) * art.length);
+    const cloud = art[k]!;
     const size = 0.08 + 0.1 * r(2);
-    const scale = (size * w) / art.width;
-    const reach = Math.max(art.pivot.x, art.width - art.pivot.x) * scale;
+    const scale = (size * (cloud.size ?? 1) * w) / cloud.width;
+    const reach = Math.max(cloud.pivot.x, cloud.width - cloud.pivot.x) * scale;
     const span = w + 2 * reach;
     // The larger clouds look nearer, so they move faster.
     const speed = CLOUD_SPEED * w * (0.5 + size * 4);
@@ -528,7 +512,7 @@ export function drawClouds(bg: Background, sw: SkyWeather): DrawNode | null {
     const u = (((moved % span) + span) % span) / span;
     const x = -reach + span * sideward(u, presence);
     const y = (0.12 + 0.2 * r(5)) * h;
-    slots.push({ size, node: skyPart(id, x, y, scale) });
+    slots.push({ size, node: skyPart(cloudPart(k), cloud, x, y, scale) });
   }
   if (slots.length === 0) return null;
   slots.sort((a, b) => a.size - b.size);

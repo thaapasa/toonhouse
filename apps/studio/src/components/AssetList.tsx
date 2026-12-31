@@ -9,7 +9,7 @@ import {
 import { Drawing, PartSymbols } from '@toonhouse/stage';
 import type { ReactNode } from 'react';
 
-import { type BackgroundAsset, SKY_SOURCES } from '../backgrounds.ts';
+import type { BackgroundAsset } from '../backgrounds.ts';
 import type { Character } from '../characters.ts';
 import { isTextKey, type TextKey, useI18n } from '../i18n/index.tsx';
 
@@ -152,7 +152,7 @@ function BackgroundThumbnail({ asset }: { asset: BackgroundAsset }) {
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        <PartSymbols prefix={prefix} sources={SKY_SOURCES} />
+        <PartSymbols prefix={prefix} sources={asset.skySources} />
         <PartSymbols prefix={prefix} sources={asset.sources} />
         <Drawing node={node} prefix={prefix} />
       </svg>

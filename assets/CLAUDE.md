@@ -8,8 +8,8 @@ generating images with AI, redrawing them as SVG and checking the result.
 - `icons/`: the app icon, `app-icon.svg`. It is the "Bubble + play, no
   background" option of the favicon board in `design/`.
 - `packs/`: the asset packs, one folder each. See "Asset packs" below.
-- `sky/`: the sun and the clouds, which every asset pack uses. The renderer
-  draws the moon and the stars in code.
+- `sky/`: the sun and the clouds of the asset packs that don't have their own.
+  The renderer draws the moon and the stars in code.
 - `work/`: scratch files from generating and tracing. Git ignores it.
 
 To make an animated person for the fantasy pack, follow
@@ -29,12 +29,14 @@ packs/<pack>/
   characters/<name>/
   props/<name>/
   backgrounds/<name>/
+  sky/
 ```
 
 - `pack.json` has `bubbleFont`, the family of the default font of the speech
   bubbles. It must be one of the fonts in `fonts/`.
 - `style.txt` is the style prompt of the pack. Put it in every prompt for an
   image of the pack, so that the assets of the pack look alike.
+- `sky/` is optional. See "Sky" below.
 - Each asset folder has the files of one asset. The app finds the folders by
   themselves, so a new asset needs no list to add it to.
 
@@ -183,7 +185,8 @@ them as a model for new backgrounds. Follow these rules instead:
 - Don't draw a sky. The scene has its own sky, which the renderer draws behind
   the layers, so the top of the far layers stays transparent. Set the default
   sky of the background in `sky`, and the path of the sun in `sun`, with its
-  ends behind a layer. The sun and the clouds are in `sky/`.
+  ends behind a layer. The sun and the clouds are separate drawings, as "Sky"
+  below describes.
 - For an indoor background, set `indoor` and leave the windows as holes in the
   layers. The sky and the weather show through them.
 
@@ -225,6 +228,30 @@ from such pictures. `packs/fantasy/backgrounds/tools/` has the scripts, and the
 To set the `perspective`, measure a door near the camera and one far from it,
 and pick the horizon and the size so that a person is a little shorter than
 both. An adult is about 800 pixels tall in a rig.
+
+## Sky
+
+Every scene shows a sun and clouds behind its background. If the shared ones in
+`sky/` clash with the art of a pack, give the pack its own in
+`packs/<pack>/sky/`. Every scene with a background of the pack then uses them,
+also in saved cartoons. `packs/fantasy/sky/` is the example.
+
+- `sky.json` lists the drawings: one `sun` and any number of `clouds`. Each has
+  its SVG file, the size of its `viewBox` and its `pivot`, which is the middle
+  of the sun and the middle of the bottom edge of a cloud. `size` makes a
+  drawing wider or narrower than usual, so that a long bank of clouds is wider
+  than a small puff.
+- Use the color roles `sun` and `sun-rays`, and `cloud` and `cloud-dark` for the
+  shaded side of a cloud.
+- Match the lines of the backgrounds of the pack. The far layers of the fantasy
+  pack have thin lines or none, so its clouds have no outline.
+- A pack needs clouds of different shapes, because a scene with many clouds
+  shows up to 12 at once.
+- Changing the number or the order of the clouds changes which cloud goes where
+  in the saved scenes.
+- Check the sky at noon, at sunset, at night and with dark clouds. The app
+  multiplies the colors of the clouds by a tint, so a shade that is close to the
+  color of the sky at noon can get lost.
 
 ## Props
 

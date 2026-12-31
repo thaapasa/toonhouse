@@ -380,9 +380,14 @@ The wind also sets how far the props sway in the `rustle` clip. The frame passes
 the wind to the pose of the prop, so the clip itself gives only the gusts, and a
 prop still rustles gently in still air.
 
-The sun and the clouds are SVG drawings in `assets/sky/`, which every asset pack
-uses. The renderer knows their sizes in `SKY_PARTS`, and the stage loads the
-files. The moon and the stars are drawn in code.
+The sun and the clouds are SVG drawings. An asset pack can have its own in
+`sky/` in its folder, with their sizes and pivots in `sky.json`, as the fantasy
+pack does. The other packs share the drawings in `assets/sky/`, and the renderer
+has the sizes of those in `SHARED_SKY`. The drawings follow the asset pack of
+the background of the scene: when the library loads, it adds them to each
+background as `skyArt`, and the renderer takes the sizes from there. So the
+saved cartoon says nothing about them. The moon, the stars, the rain, the snow
+and the mist are drawn in code and look the same in every pack.
 
 ### Camera and parallax
 

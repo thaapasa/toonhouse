@@ -1,4 +1,5 @@
-import type { Background, Rig } from '@toonhouse/model';
+import type { Background, Rig, SkyArt } from '@toonhouse/model';
+import { SHARED_SKY } from '@toonhouse/renderer';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -7,7 +8,7 @@ import {
   packOf,
   resolve,
   rigSources,
-  skySources,
+  skyLibrary,
 } from './library.ts';
 
 describe('library files', () => {
@@ -60,20 +61,37 @@ describe('library files', () => {
     expect(backgroundSources(bg, 'b/farm/', files)).toEqual({ hills: 'hills' });
   });
 
-  it('finds the drawings of the sky', () => {
-    const files = Object.fromEntries(
-      ['sun', 'cloud-1', 'cloud-2', 'cloud-3', 'cloud-4'].map((f) => [
-        `a/sky/${f}.svg`,
-        f,
-      ]),
-    );
-    expect(skySources('a/sky/', files)).toEqual({
-      'sky-sun': 'sun',
-      'sky-cloud-1': 'cloud-1',
-      'sky-cloud-2': 'cloud-2',
-      'sky-cloud-3': 'cloud-3',
-      'sky-cloud-4': 'cloud-4',
+  it('finds the sky drawings of a pack, or the shared ones', () => {
+    const art: SkyArt = {
+      sun: { svg: 'sun.svg', width: 9, height: 9, pivot: { x: 4, y: 4 } },
+      clouds: [{ svg: 'puff.svg', width: 9, height: 5, pivot: { x: 4, y: 5 } }],
+    };
+    const files = {
+      ...Object.fromEntries(
+        ['sun', 'cloud-1', 'cloud-2', 'cloud-3', 'cloud-4'].map((f) => [
+          `a/sky/${f}.svg`,
+          f,
+        ]),
+      ),
+      'a/packs/own/sky/sun.svg': 'own sun',
+      'a/packs/own/sky/puff.svg': 'own puff',
+    };
+    const packs = { 'a/packs/own/sky/sky.json': art };
+    const skyOf = skyLibrary(packs, 'a/sky/', files);
+    expect(skyOf('own')).toEqual({
+      art,
+      files: { 'sky-sun': 'own sun', 'sky-cloud-1': 'own puff' },
     });
-    expect(() => skySources('a/', files)).toThrow('a/sun.svg');
+    expect(skyOf('other')).toEqual({
+      art: SHARED_SKY,
+      files: {
+        'sky-sun': 'sun',
+        'sky-cloud-1': 'cloud-1',
+        'sky-cloud-2': 'cloud-2',
+        'sky-cloud-3': 'cloud-3',
+        'sky-cloud-4': 'cloud-4',
+      },
+    });
+    expect(() => skyLibrary(packs, 'a/', files)).toThrow('a/sun.svg');
   });
 });

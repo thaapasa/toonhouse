@@ -152,8 +152,9 @@ export type { FallBand, SkyWeather } from './skyDraw.ts';
 export {
   dayHour,
   restingSky,
-  SKY_PARTS,
+  SHARED_SKY,
   skyColors,
+  skyParts,
   skyWeatherAt,
 } from './skyDraw.ts';
 export { multiplyColor, partTint, shadeTint, tintNode } from './tint.ts';

@@ -1,0 +1,15 @@
+{
+  "src": "assets/work/fantasy-sky/cut/sun.png",
+  "out": "assets/packs/fantasy/sky/sun.svg",
+  "layers": [
+    {
+      "name": "sun-rays",
+      "color": "#ffae14",
+      "also": ["#fbae06", "#e8a61b", "#f7c133"]
+    },
+    { "name": "sun", "color": "#ffea3d", "also": ["#fbe213"] }
+  ],
+  "edge": 0,
+  "smooth": 3,
+  "minArea": 400
+}

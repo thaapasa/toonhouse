@@ -6,6 +6,7 @@ import {
   type Clip,
   EXPRESSION_KINDS,
   type Pt,
+  type SkyArt,
 } from '@toonhouse/model';
 import {
   clipsFor,
@@ -14,6 +15,7 @@ import {
   drawScene,
   restClip,
   restingSky,
+  SHARED_SKY,
   type SkyWeather,
   wholeBackground,
 } from '@toonhouse/renderer';
@@ -21,6 +23,15 @@ import { describe, expect, it } from 'vitest';
 
 import { isTextKey } from '../i18n/index.tsx';
 import { BACKGROUNDS, CHARACTERS, LIBRARY, PROPS } from './index.ts';
+
+const skySvgs = import.meta.glob<string>(
+  ['../../../../assets/packs/*/sky/*.svg', '../../../../assets/sky/*.svg'],
+  { eager: true, query: '?raw', import: 'default' },
+);
+const skyJson = import.meta.glob<SkyArt>(
+  '../../../../assets/packs/*/sky/sky.json',
+  { eager: true, import: 'default' },
+);
 
 /** Every number in a value, in a fixed order. */
 function numbers(v: unknown): number[] {
@@ -362,6 +373,44 @@ describe('library packs', () => {
     expect(backgroundFont('sunny/meadow')).toBe('comic-relief');
     expect(backgroundFont('adventure/harbor')).toBe('indie-flower');
     expect(backgroundFont(null)).toBe('comic-relief');
+  });
+});
+
+describe('library skies', () => {
+  const skyOf = (id: string) => {
+    const { background, skyFiles } = BACKGROUNDS.find((b) => b.id === id)!;
+    return { art: background.skyArt, files: skyFiles };
+  };
+
+  it('gives the backgrounds of a pack with its own sky those drawings', () => {
+    const ids = BACKGROUNDS.map((b) => b.id);
+    for (const id of ids.filter((i) => i.startsWith('fantasy/'))) {
+      const { art, files } = skyOf(id);
+      expect(art).not.toEqual(SHARED_SKY);
+      expect(art!.clouds.length).toBeGreaterThanOrEqual(4);
+      for (const url of Object.values(files))
+        expect(url).toContain('/packs/fantasy/sky/');
+    }
+  });
+
+  it('gives the other backgrounds the shared drawings', () => {
+    for (const id of ['sunny/meadow', 'adventure/harbor']) {
+      const { art, files } = skyOf(id);
+      expect(art).toEqual(SHARED_SKY);
+      for (const url of Object.values(files))
+        expect(url).toContain('/assets/sky/');
+    }
+  });
+
+  it('knows the size of every drawing', () => {
+    for (const [path, svg] of Object.entries(skySvgs)) {
+      const [, dir, file] = /^(.*\/)([^/]+)$/.exec(path)!;
+      const art = skyJson[`${dir}sky.json`] ?? SHARED_SKY;
+      const drawing = [art.sun, ...art.clouds].find((d) => d.svg === file);
+      expect(svg, path).toContain(
+        `viewBox="0 0 ${drawing?.width} ${drawing?.height}"`,
+      );
+    }
   });
 });
 

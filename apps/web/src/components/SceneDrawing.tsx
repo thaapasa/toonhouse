@@ -24,12 +24,7 @@ import {
 } from '@toonhouse/stage';
 import { useMemo } from 'react';
 
-import {
-  backgroundAsset,
-  rigAsset,
-  sceneFiles,
-  SKY_FILES,
-} from '../library/index.ts';
+import { backgroundAsset, rigAsset, sceneFiles } from '../library/index.ts';
 import { loadedSources, useSources } from '../library/sources.ts';
 
 /** A rectangle as SVG path data. */
@@ -65,7 +60,7 @@ export function SceneDrawing(props: {
   useSources(sceneFiles(props.scene));
   const bgAsset = backgroundAsset(props.scene.background);
   const bgSources = bgAsset && loadedSources(bgAsset.files);
-  const skySources = loadedSources(SKY_FILES);
+  const skySources = bgAsset && loadedSources(bgAsset.skyFiles);
   const actors: { id: string; sources: PartSources; paint: string }[] = [];
   const waiting = new Set<string>();
   const actorArt = new Map<string, PartArt>();
