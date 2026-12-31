@@ -47,6 +47,8 @@ interface Props {
    * default fits a character.
    */
   fitHeight?: number | undefined;
+  /** The width of the view that shows the whole drawing, if it is wide. */
+  fitWidth?: number | undefined;
   /**
    * Drawn over the character, such as handles for editing the rig. Gets the
    * size of a screen pixel and the visible area.
@@ -84,13 +86,19 @@ export function Viewport({
   view,
   onView,
   fitHeight = CHARACTER_HEIGHT,
+  fitWidth = 0,
   overlay,
   hasLook = false,
 }: Props) {
   const { tr } = useI18n();
   const [ref, { width, height }] = useSize();
-  // Fit the character into 70 % of the height at 100 %.
-  const scale = (view.zoom * height * 0.7) / fitHeight || 1;
+  // Fit the character into 70 % of the height at 100 %, and a long prop, such
+  // as a sword on the ground, into 90 % of the width.
+  const fit = Math.min(
+    (height * 0.7) / fitHeight,
+    fitWidth > 0 ? (width * 0.9) / fitWidth : Infinity,
+  );
+  const scale = view.zoom * fit || 1;
   const vw = width / scale;
   const vh = height / scale;
   // Zoom around the middle of the character.

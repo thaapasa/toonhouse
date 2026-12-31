@@ -2,8 +2,8 @@
 // foot slides, whatever the proportions of the character are.
 import type { Pt } from '@toonhouse/model';
 
-import { deg, lerp, rotate, smoothstep, sub } from '../math.ts';
-import { type Body, solePoint } from './body.ts';
+import { deg, lerp, smoothstep } from '../math.ts';
+import { type Body, rolledAnkle, solePoint } from './body.ts';
 
 /**
  * How fast every jointed character walks, in rig pixels a second. The scene
@@ -67,7 +67,7 @@ function planted(body: Body, x: number, q: number): Omit<Foot, 'steps'> {
     TOE_OFF * (1 - smoothstep(0, 0.25, STANCE - q));
   const pivot = pitch < 0 ? body.heel : body.ball;
   const contact = solePoint({ x, y: -body.ankle }, 0, pivot);
-  return { ankle: sub(contact, rotate(pivot, pitch)), pitch };
+  return { ankle: rolledAnkle(body, contact, pivot, pitch), pitch };
 }
 
 /** A foot in a walk, `phase` cycles after the clip starts. */
@@ -109,6 +109,7 @@ export function aboveGround(
   const low = Math.max(
     solePoint(foot.ankle, foot.pitch, body.heel).y,
     solePoint(foot.ankle, foot.pitch, body.ball).y,
+    solePoint(foot.ankle, foot.pitch, body.toe ?? body.ball).y,
   );
   return {
     ankle: {

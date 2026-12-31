@@ -18,6 +18,8 @@ export interface Body {
   /** The points that the sole rolls on, against the ankle. */
   heel: Pt;
   ball: Pt;
+  /** The lowest point of the tip when the heel is up, if the rig has it. */
+  toe?: Pt;
 }
 
 /** The size of a part along x and y, in rig pixels for each part pixel. */
@@ -55,6 +57,7 @@ export function bodyOf(rig: JointedRig): Body {
     ankle: heel.y,
     heel,
     ball: sole(rig.foot.ball),
+    ...(rig.foot.toe && { toe: sole(rig.foot.toe) }),
   };
 }
 
@@ -63,6 +66,22 @@ export const solePoint = (ankle: Pt, pitch: number, p: Pt): Pt => {
   const d = rotate(p, pitch);
   return { x: ankle.x + d.x, y: ankle.y + d.y };
 };
+
+/**
+ * The ankle of a foot that has the point `pivot` of its sole at `contact` on the
+ * ground. When the heel is up, the foot can stand on its tip instead.
+ */
+export function rolledAnkle(
+  body: Body,
+  contact: Pt,
+  pivot: Pt,
+  pitch: number,
+): Pt {
+  const ankle = sub(contact, rotate(pivot, pitch));
+  const dip =
+    body.toe && pitch > 0 ? solePoint(ankle, pitch, body.toe).y - contact.y : 0;
+  return { x: ankle.x, y: ankle.y - Math.max(0, dip) };
+}
 
 /**
  * The angles of a limb of two bones from its root to `target`, which is

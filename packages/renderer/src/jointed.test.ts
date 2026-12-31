@@ -202,6 +202,21 @@ describe.each(LEGS)('the walk of a body with legs of %i px', (leg) => {
           expect(solePoint(f.ankle, f.pitch, p).y).toBeLessThan(0.5);
     }
   });
+
+  it('keeps the tip of the foot above the ground when the heel is up', () => {
+    const rig = person(leg);
+    const tip = { x: 105, y: 50 };
+    const withTip = bodyOf({ ...rig, foot: { ...rig.foot, toe: tip } });
+    const lowest = (b: typeof body) =>
+      Math.max(
+        ...Array.from({ length: 61 }, (_, i) => {
+          const f = walkingFoot(b, i / 60);
+          return solePoint(f.ankle, f.pitch, withTip.toe!).y;
+        }),
+      );
+    expect(lowest(body)).toBeGreaterThan(1);
+    expect(lowest(withTip)).toBeLessThan(0.01);
+  });
 });
 
 describe('a jointed drawing', () => {

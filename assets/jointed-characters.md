@@ -251,8 +251,9 @@ pixels. Go in this order, and draw `body.png` after each step:
    can be below the end of the piece, inside the shoe. Without a `leg` part,
    both are in rig pixels from the hip, such as `{ "x": 0, "y": 162 }`.
 4. `foot`: the points of the sole under the `heel` and the `ball`. Both must be
-   at the height of the ground. The `ball` is under the joint of the toes. If it
-   is farther back, the toe dips into the ground in a walk.
+   at the height of the ground. The `ball` is under the joint of the toes. Also
+   give the `toe`, the lowest point of the tip of the foot when the heel is up.
+   Without it, the tip dips into the ground in a walk.
 5. `hips`: `waist` is the pivot of the torso, from the hip joint. `bend` is the
    length of the curve at the waist. `far` moves the far leg up a little.
 6. `torso`: the points where the neck, the two shoulders, and the cloak go.
@@ -484,7 +485,7 @@ run `sheet.py` again.
 - Only the head can face the camera. The body stays in the side view.
 - A character can hold one prop in each hand, but it can't hold one prop with
   both hands.
-- A staff in the near hand covers the face when the character bows.
+- A staff in the near hand can cover a part of the face when the character bows.
 - A wide skirt or robe can show a small crease at the hips in `crouch` and
   `sit`.
 - A character can't use a prop, such as drink from a cup.

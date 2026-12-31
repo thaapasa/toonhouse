@@ -42,6 +42,10 @@ root:
 MISE_ENV=art mise exec -- uv run --script assets/packs/fantasy/backgrounds/dark-forest/cut.py $AGENTS_DIR/scratch/toonhouse/fantasy-pack-2026-12-31/backgrounds/
 ```
 
+Then continue the bottom rows of two layers with `../tools/stretch.py`:
+`far.svg` from y 580 and `middle.svg` from y 586. Without this, a straight edge
+shows between the trees when the camera zooms in and looks up.
+
 `cut.py` has the cuts and the trace settings of each layer, and
 `../tools/layers.py` has the shared steps. See "Cutting a flat picture" in
 [assets/CLAUDE.md](../../../../CLAUDE.md).

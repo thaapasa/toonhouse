@@ -159,6 +159,14 @@ export function drawJointed(
       rigid(parts.foot.pivot, l.ankle, l.pitch, scaleOf(rig, 'foot')),
     );
 
+  // A staff in the near hand stands in front of the face.
+  const { pivot: headPivot } = parts.head;
+  const mouth = rigid(
+    headPivot,
+    neck,
+    pose.head,
+    scaleOf(rig, 'head'),
+  )(rig.face.mouth.front);
   const armAt = (side: Hand, shoulder: Pt, ground: number) =>
     armBend(
       rig,
@@ -172,6 +180,7 @@ export function drawJointed(
         ground,
         side,
         frame.arms?.[side] ?? [],
+        side === 'near' ? mouth.x : null,
       ),
       shoulder,
     );
@@ -566,7 +575,8 @@ function skirtPlace(
   const swing = deg(2) * sway + deg(2) * pose.trail;
   const over = lerp(swing, thigh, lap);
   // A short skirt ends on the lap, so it doesn't bend down at the knees.
-  const down = lerp(over, swing, smoothstep(1, 1.4, length / body.thigh));
+  const long = smoothstep(1, 1.4, length / body.thigh);
+  const down = lerp(over, swing, long);
   const bend = new Bend(
     pose.pelvis,
     [
@@ -621,8 +631,16 @@ function skirtPlace(
   const free = -(pose.hip.y + bend.at(0, body.thigh).y);
   const below = length - body.thigh;
   const squeeze = below > 0 ? Math.min(1, Math.max(free, 1) / below) : 1;
-  // The direction from the middle of the thighs to the top of the lap.
-  const up = rotate({ x: 1, y: 0 }, over);
+  // A short skirt that lies on the lap rises up to its hem.
+  const fade = lerp(1, long, lap);
+  // The thighs that lift the cloth, with the direction to their front edge.
+  const lifting = [near, far]
+    .map((leg) => ({
+      hip: sub(leg.middle(0), pose.hip),
+      up: rotate({ x: 1, y: 0 }, leg.thigh),
+      weight: smoothstep(deg(8), deg(28), -leg.thigh),
+    }))
+    .filter((leg) => leg.weight > 0);
   return (p) => {
     const v = (p.y - pivot.y) * scale.y;
     const u = (p.x - pivot.x) * scale.x;
@@ -635,16 +653,20 @@ function skirtPlace(
     const fall = v > body.thigh ? body.thigh + (v - body.thigh) * squeeze : v;
     const across = u * tight(side, v) + extraAt(list, v) * part;
     const at = bend.at(bend.gathered(across, fall), fall);
-    if (lap === 0 || u <= 0 || v >= body.thigh) return add(pose.hip, at);
+    if (u <= 0 || v >= body.thigh) return add(pose.hip, at);
     // The crease at the hips pulls the front edge below the top of the thigh,
     // so the cloth rises there until it covers the thigh.
-    const height = at.x * up.x + at.y * up.y;
-    const short = Math.max(0, skirt.legRoom * part - height);
     const near =
-      smoothstep(-0.1 * body.thigh, 0, v) *
-      (1 - smoothstep(0.45 * body.thigh, 0.8 * body.thigh, v));
-    const rise = short * lap * near;
-    return add(pose.hip, { x: at.x + up.x * rise, y: at.y + up.y * rise });
+      smoothstep(-0.25 * body.thigh, -0.05 * body.thigh, v) *
+      (1 - fade * smoothstep(0.45 * body.thigh, 0.8 * body.thigh, v));
+    let out = at;
+    for (const { hip, up, weight } of lifting) {
+      const d = sub(out, hip);
+      const short = skirt.legRoom * part - (d.x * up.x + d.y * up.y);
+      const rise = Math.max(0, short) * weight * near;
+      out = { x: out.x + up.x * rise, y: out.y + up.y * rise };
+    }
+    return add(pose.hip, out);
   };
 }
 

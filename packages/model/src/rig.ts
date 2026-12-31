@@ -660,8 +660,11 @@ export interface JointedRig extends RigBase {
   arm: { elbow: Pt; wrist: Pt; bend: number };
   /** The joints along the leg, below its pivot, the hip. */
   leg: JointedLeg;
-  /** The points of the sole that the foot rolls on. */
-  foot: { heel: Pt; ball: Pt };
+  /**
+   * The points of the sole that the foot rolls on. `toe` is the lowest point of
+   * the tip when the heel is up. Without it, the tip can dip into the ground.
+   */
+  foot: { heel: Pt; ball: Pt; toe?: Pt };
   hands: {
     hand: JointedHand;
     handOpen: JointedHand;

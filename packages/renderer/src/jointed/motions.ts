@@ -2,8 +2,8 @@
 // clip. Every length follows from the proportions of the body.
 import type { ClipId, Pt } from '@toonhouse/model';
 
-import { deg, lerp, rotate, smoothstep, sub } from '../math.ts';
-import { type Body, solePoint } from './body.ts';
+import { deg, lerp, smoothstep } from '../math.ts';
+import { type Body, rolledAnkle, solePoint } from './body.ts';
 import {
   cycleTime,
   flatFoot,
@@ -244,7 +244,8 @@ function dance(body: Body, t: number): BodyPose {
   const tap = (foot: Foot, amount: number): Foot => {
     const pitch = deg(26) * Math.max(0, amount);
     const contact = solePoint(foot.ankle, 0, body.ball);
-    return { ...foot, ankle: sub(contact, rotate(body.ball, pitch)), pitch };
+    const ankle = rolledAnkle(body, contact, body.ball, pitch);
+    return { ...foot, ankle, pitch };
   };
   const footNear = tap(pose.footNear, side);
   const footFar = tap(pose.footFar, -side);

@@ -217,6 +217,8 @@ const CARRY = {
 };
 /** The far arm reaches further, or the body would hide its prop. */
 const FAR_CARRY = deg(-9);
+/** How far a staff stands from the mouth, in rig pixels: a nose and half of it. */
+const FACE_ROOM = 62;
 /** How much of the swing of the arm stays when it carries something. */
 const SWING = 0.22;
 
@@ -232,6 +234,7 @@ function alignedHand(axis: number, handle: number, fore: number): number {
  * An arm after its layers. `ground` is the height of the ground under it.
  * `turned` is how far the layers after the carrying turned the hand, which
  * turns a prop in the hand too. `slip` is how far the hand is below the grip.
+ * `mouth` is how far forward the mouth is, if a staff could cover the face.
  */
 export function layeredArm(
   rig: JointedRig,
@@ -242,6 +245,7 @@ export function layeredArm(
   ground: number,
   hand: Hand,
   layers: readonly ArmLayer[],
+  mouth: number | null = null,
 ): Arm & { turned: number; slip: number } {
   let arm: Arm = base;
   if (base.reach) {
@@ -301,7 +305,9 @@ export function layeredArm(
       const arm = 0.96 * (body.upperArm + body.forearm);
       const other = (d: number) => Math.sqrt(Math.max(0, arm ** 2 - d ** 2));
       const room = Math.max(other(y - shoulder.y), 0.3 * body.leg);
-      const x = Math.min((0.38 - 1.2 * swing) * body.leg, room);
+      const clear = mouth === null ? 0 : mouth + FACE_ROOM - shoulder.x;
+      const ahead = Math.max(0.38 * body.leg, Math.min(clear, 0.85 * arm));
+      const x = Math.min(ahead - 1.2 * swing * body.leg, room);
       // In a crouch, the hand slides down the staff.
       const lower = Math.max(0, shoulder.y - Math.min(other(x), 0.3 * arm) - y);
       slip = lower * layer.weight;

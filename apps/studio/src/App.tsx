@@ -348,7 +348,7 @@ export function App() {
   }, [anyDirty]);
 
   const prefix = `part-${character.id}`;
-  // A prop is drawn to fit its own height instead of that of a character.
+  // A prop is drawn to fit its own size instead of that of a character.
   const propBounds =
     rig.kind === 'prop'
       ? partBounds(
@@ -460,6 +460,11 @@ export function App() {
               onView={setView}
               hasLook={rig.kind === 'jointed'}
               fitHeight={propBounds ? -propBounds.y : undefined}
+              fitWidth={
+                propBounds
+                  ? 2 * Math.max(-propBounds.x, propBounds.x + propBounds.width)
+                  : undefined
+              }
               overlay={
                 selected?.type === 'attachment' ? attachmentOverlay : undefined
               }
