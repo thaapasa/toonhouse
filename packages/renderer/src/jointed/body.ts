@@ -20,6 +20,14 @@ export interface Body {
   ball: Pt;
   /** The lowest point of the tip when the heel is up, if the rig has it. */
   toe?: Pt;
+  /** Half the width of the knee, 0 for a rig without a leg part. */
+  knee: number;
+  /** Whether a long robe covers the knees. */
+  robe: boolean;
+  /** How far the front of the belly is from the waist. */
+  belly: number;
+  /** The near shoulder from the waist, for an upper body that stands straight. */
+  nearShoulder: Pt;
 }
 
 /** The size of a part along x and y, in rig pixels for each part pixel. */
@@ -45,6 +53,7 @@ export function bodyOf(rig: JointedRig): Body {
   };
   const heel = sole(rig.foot.heel);
   const thigh = (rig.leg.knee.y - legTop(rig).y) * leg;
+  const { torso } = rig.parts;
   const shin = (rig.leg.ankle.y - rig.leg.knee.y) * leg;
   return {
     thigh,
@@ -58,7 +67,22 @@ export function bodyOf(rig: JointedRig): Body {
     heel,
     ball: sole(rig.foot.ball),
     ...(rig.foot.toe && { toe: sole(rig.foot.toe) }),
+    robe: robeOf(rig, thigh),
+    // The leg part is as wide as the thigh, and the knee is narrower.
+    knee: rig.parts.leg ? 0.3 * rig.parts.leg.width * legScale(rig).x : 0,
+    belly: (torso.width - torso.pivot.x) * scaleOf(rig, 'torso').x,
+    nearShoulder: {
+      x: (rig.torso.shoulderNear.x - torso.pivot.x) * scaleOf(rig, 'torso').x,
+      y: (rig.torso.shoulderNear.y - torso.pivot.y) * scaleOf(rig, 'torso').y,
+    },
   };
+}
+
+function robeOf(rig: JointedRig, thigh: number): boolean {
+  if (!rig.skirt || !rig.parts.skirt) return false;
+  const hem = Math.max(rig.skirt.back[1].y, rig.skirt.front[1].y);
+  const length = (hem - rig.parts.skirt.pivot.y) * scaleOf(rig, 'skirt').y;
+  return length > 1.4 * thigh;
 }
 
 /** Where a point of the sole is, for a foot with its ankle at `ankle`. */

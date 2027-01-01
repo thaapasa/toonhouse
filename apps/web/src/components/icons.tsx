@@ -369,7 +369,46 @@ export const DanceIcon = () => (
   </Icon>
 );
 
-/** A face that looks straight out of the picture. */
+export const RunIcon = () => (
+  <Icon>
+    <circle cx="15" cy="4" r="2" />
+    <path d="M13 8l-3 6 4 2v5M10 14l-2 3H4" />
+    <path d="M13 8l3 3h3M13 8H9l-2 3" />
+  </Icon>
+);
+
+export const JumpIcon = () => (
+  <Icon>
+    <circle cx="12" cy="4" r="2" />
+    <path d="M12 7v6M12 8L7 5M12 8l5-3" />
+    <path d="M12 13l-4 2v3M12 13l4 2v3M7 21h10" />
+  </Icon>
+);
+
+export const CheerIcon = () => (
+  <Icon>
+    <circle cx="12" cy="6" r="2" />
+    <path d="M12 9v6M12 10L7 3M12 10l5-7" />
+    <path d="M12 15l-3 6M12 15l3 6" />
+  </Icon>
+);
+
+export const LaughIcon = () => (
+  <Icon>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M8 13.5h8c0 5-8 5-8 0z" />
+    <path d="M8 9.5l2-1M16 9.5l-2-1" />
+  </Icon>
+);
+
+export const KneelIcon = () => (
+  <Icon>
+    <circle cx="13" cy="4" r="2" />
+    <path d="M13 7v7l2 6H7v-3" />
+    <path d="M13 9l4 4" />
+  </Icon>
+);
+
 /** A fist around a handle. */
 export const HoldIcon = ({ size = 20 }: { size?: number }) => (
   <Icon size={size}>
@@ -402,6 +441,7 @@ export const GiveIcon = () => (
   </Icon>
 );
 
+/** A face that looks straight out of the picture. */
 export const LookIcon = () => (
   <Icon>
     <path d="M5 8c1-3.5 4-5 7-5s6 1.5 7 5v4c0 5-3.5 9-7 9s-7-4-7-9z" />

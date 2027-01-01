@@ -265,6 +265,7 @@ export function layeredArm(
   let handle: number | null = null;
   const mixed = (upper: number, fore: number, hand: number, w: number) => {
     arm = {
+      fist: (arm.fist ?? 0) * (1 - w),
       upper: lerp(arm.upper, upper, w),
       fore: lerp(arm.fore, fore, w),
       hand: lerp(arm.hand, hand, w),
@@ -294,13 +295,15 @@ export function layeredArm(
       continue;
     }
     // The arm keeps a part of its swing, so that it isn't stiff in a walk.
-    const swing = SWING * (clip.upper - deg(4));
+    const swing = SWING * (clip.swing ?? 1) * (clip.upper - deg(4));
     const more = hand === 'far' ? FAR_CARRY : 0;
     let upper = CARRY[layer.pose].upper + swing + more;
     let fore = CARRY[layer.pose].fore + swing + more;
     if (layer.pose === 'staff') {
-      // The staff stands on the ground, and each step lifts it a little.
-      const y = ground - layer.below - 0.02 * body.leg * pose.trail;
+      // The staff stands on the ground. Each step lifts it a little, and a jump
+      // takes it along.
+      const y =
+        ground - layer.below - 0.02 * body.leg * pose.trail - (pose.air ?? 0);
       // A low grip has to be nearer, or the arm would lift the staff.
       const arm = 0.96 * (body.upperArm + body.forearm);
       const other = (d: number) => Math.sqrt(Math.max(0, arm ** 2 - d ** 2));

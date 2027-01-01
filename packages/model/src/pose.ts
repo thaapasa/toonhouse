@@ -267,6 +267,11 @@ export const CLIP_IDS = [
   'sit',
   'crouch',
   'dance',
+  'run',
+  'jump',
+  'cheer',
+  'laugh',
+  'kneel',
 ] as const;
 
 export type ClipId = (typeof CLIP_IDS)[number];

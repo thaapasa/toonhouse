@@ -1,5 +1,7 @@
 // Draws a jointed rig: a person with drawn limbs and clothes that bend.
 import type {
+  ClipId,
+  Face,
   Hand,
   Hanging,
   HeadTurn,
@@ -40,6 +42,7 @@ import {
 } from './body.ts';
 import { faceNodes, lookAt, openness } from './face.ts';
 import type { BodyPose } from './motions.ts';
+import { laughShake } from './motions.ts';
 import { clipLength } from './time.ts';
 import type { Foot } from './walk.ts';
 
@@ -76,7 +79,7 @@ const HEAD_CELLS = 10;
 export function drawJointed(
   rig: JointedRig,
   frame: JointedFrame,
-  { facing, face = RESTING_FACE, held }: DrawOptions,
+  { facing, face: ownFace = RESTING_FACE, held }: DrawOptions,
 ): RigDrawing {
   const body = bodyOf(rig);
   const { motion, cycle } = frame.pose;
@@ -91,6 +94,8 @@ export function drawJointed(
   });
   const pose = bentToReach(rig, body, clipPose, frame.arms);
   const look = lookAt(frame.look?.camera ?? false, frame.look?.since);
+  const face = laughingFace(ownFace, frame);
+  const kneeling = shareOf(frame, 'kneel');
   const { parts } = rig;
   const open = openness(rig, face);
   const sway = pose.sway + 1.2 * look.sway;
@@ -109,6 +114,7 @@ export function drawJointed(
           sway,
           trail: pose.trail,
           open,
+          ground: kneeling,
         });
         return [
           bentNode(
@@ -196,7 +202,12 @@ export function drawJointed(
   const hand = (a: ArmBend, side: Hand): SlotDrawing => {
     const prop = held?.[side];
     const open = prop ? 0 : a.open;
-    const id = prop ? holdingHand(rig) : open > 0 ? 'handOpen' : 'hand';
+    const id =
+      prop || (open === 0 && a.fist >= 0.5)
+        ? holdingHand(rig)
+        : open > 0
+          ? 'handOpen'
+          : 'hand';
     const scale = scaleOf(rig, id);
     const drawn = piece(
       id,
@@ -334,6 +345,43 @@ export function drawJointed(
   };
 }
 
+/** The seconds that the face takes to start and stop laughing. */
+const LAUGH_FADE = 0.3;
+
+/** How much of the motion the character does, from 0 to 1, as it blends. */
+function shareOf(frame: JointedFrame, motion: ClipId, fade = 0.5): number {
+  const { since = Infinity, before } = frame.play ?? {};
+  const now = smoothstep(0, fade, since);
+  return (
+    (frame.pose.motion === motion ? (before ? now : 1) : 0) +
+    (before?.motion === motion ? 1 - now : 0)
+  );
+}
+
+/**
+ * The face of a character that laughs: the mouth opens with each shake, and a
+ * neutral face turns happy. It is the same face in any other motion.
+ */
+function laughingFace(face: Face, frame: JointedFrame): Face {
+  const share = shareOf(frame, 'laugh', LAUGH_FADE);
+  if (share === 0) return face;
+  const { pose, play } = frame;
+  const t =
+    pose.motion === 'laugh'
+      ? pose.cycle * clipLength('laugh')
+      : play!.before!.t + play!.since * play!.before!.speed;
+  const { neutral = 0, happy = 0, ...others } = face.expression;
+  return {
+    ...face,
+    open: Math.max(face.open, share * (0.6 + 0.3 * laughShake(t))),
+    expression: {
+      ...others,
+      neutral: neutral * (1 - share),
+      happy: happy + neutral * share,
+    },
+  };
+}
+
 /** The rows of a grid over a part of `height` part pixels. */
 const rowsOf = (height: number, scale: number) =>
   clamp(Math.ceil((height * scale) / ROW), 4, 80);
@@ -468,6 +516,7 @@ interface ArmBend {
   wrist: Pt;
   hand: number;
   open: number;
+  fist: number;
   /** How far a wave turned what the hand holds. */
   turned: number;
   slip: number;
@@ -500,6 +549,7 @@ function armBend(
     wrist: add(shoulder, bend.at(0, body.upperArm + body.forearm)),
     hand: arm.hand,
     open: arm.open,
+    fist: arm.fist ?? 0,
     turned: arm.turned,
     slip: arm.slip,
   };
@@ -567,12 +617,15 @@ function turned(outline: readonly Pt[], sign: 1 | -1): readonly Pt[] {
   return area * sign < 0 ? outline.toReversed() : outline;
 }
 
-/** A cloth or hair that hangs from its part, which `parent` places. */
+/**
+ * A cloth or hair that hangs from its part, which `parent` places. `ground` is
+ * how much the ground stops it, from 0 to 1.
+ */
 function hangingPlace(
   h: Hanging,
   parent: Place,
   angle: number,
-  o: { scale: Pt; sway: number; trail: number; open: number },
+  o: { scale: Pt; sway: number; trail: number; open: number; ground: number },
 ): Place {
   const d = {
     x: (h.to.x - h.from.x) * o.scale.x,
@@ -603,7 +656,8 @@ function hangingPlace(
     );
     const talk = (h.talk ?? 0) * o.open * smoothstep(-0.2, 0.5, q.y / length);
     const at = q.y <= 0 ? parent(p) : add(root, bend.at(q.x, q.y));
-    return { x: at.x, y: at.y + talk };
+    const y = at.y + talk;
+    return { x: at.x, y: y - Math.max(0, y) * o.ground };
   };
 }
 

@@ -8,6 +8,12 @@ import type {
 } from '@toonhouse/model';
 import { describe, expect, it } from 'vitest';
 
+import dwarf from '../../../assets/packs/fantasy/characters/dwarf/rig.json';
+import elf from '../../../assets/packs/fantasy/characters/elf/rig.json';
+import explorer from '../../../assets/packs/fantasy/characters/explorer/rig.json';
+import halfling from '../../../assets/packs/fantasy/characters/halfling/rig.json';
+import knight from '../../../assets/packs/fantasy/characters/knight/rig.json';
+import mage from '../../../assets/packs/fantasy/characters/mage/rig.json';
 import type { CastActor } from './cast.ts';
 import { clipOf, clipsFor } from './clips/index.ts';
 import type { DrawNode } from './draw.ts';
@@ -21,7 +27,9 @@ import { motionPose } from './jointed/motions.ts';
 import {
   cycleTime,
   highestHip,
+  JOINTED_RUN_SPEED,
   JOINTED_WALK_SPEED,
+  RUN,
   walkingFoot,
 } from './jointed/walk.ts';
 import { actorStateAt } from './scene.ts';
@@ -133,6 +141,14 @@ function person(leg: number, robe = false): JointedRig {
 }
 
 const LEGS = [165, 260, 364];
+const FANTASY = {
+  dwarf,
+  elf,
+  explorer,
+  halfling,
+  knight,
+  mage,
+} as unknown as Record<string, JointedRig>;
 
 /** The nodes of a drawing in the order they are drawn. */
 const flat = (n: DrawNode): DrawNode[] =>
@@ -218,6 +234,89 @@ describe.each(LEGS)('the walk of a body with legs of %i px', (leg) => {
       );
     expect(lowest(body)).toBeGreaterThan(1);
     expect(lowest(withTip)).toBeLessThan(0.01);
+  });
+});
+
+describe.each(LEGS)('the run of a body with legs of %i px', (leg) => {
+  const body = bodyOf(person(leg));
+
+  it('does not slide the foot that is on the ground', () => {
+    const heels: number[] = [];
+    const balls: number[] = [];
+    for (let i = 0; i <= 60; i++) {
+      const phase = (i / 60) * RUN.stance;
+      const foot = walkingFoot(body, phase, RUN);
+      const travel = phase * cycleTime(body, RUN) * JOINTED_RUN_SPEED;
+      const on = foot.pitch < 0 ? body.heel : body.ball;
+      const p = solePoint(foot.ankle, foot.pitch, on);
+      expect(p.y).toBeCloseTo(0, 6);
+      (foot.pitch < 0 ? heels : balls).push(p.x + travel);
+    }
+    for (const xs of [heels, balls])
+      expect(Math.max(...xs) - Math.min(...xs)).toBeLessThan(1e-6);
+  });
+});
+
+describe('the new poses of the fantasy characters', () => {
+  it.each(Object.entries(FANTASY))(
+    'keep the feet of the %s above the ground and within reach',
+    (_, rig) => {
+      const body = bodyOf(rig);
+      for (const clip of ['run', 'jump', 'cheer', 'laugh', 'kneel'] as const) {
+        const { duration } = clipOf('jointed', clip);
+        for (let t = 0; t < duration; t += 1 / 60) {
+          const pose = motionPose(body, clip, t);
+          for (const { ankle, pitch } of [pose.footNear, pose.footFar]) {
+            const at = `${clip} at ${t.toFixed(2)}`;
+            const far = Math.hypot(ankle.x - pose.hip.x, ankle.y - pose.hip.y);
+            expect(far, at).toBeLessThan(body.leg);
+            for (const p of [body.heel, body.ball])
+              expect(solePoint(ankle, pitch, p).y, at).toBeLessThan(0.5);
+          }
+        }
+      }
+    },
+  );
+});
+
+describe('a jump', () => {
+  it.each(LEGS)('lifts the hips on legs of %i px after standing', (leg) => {
+    const body = bodyOf(person(leg));
+    const standing = -motionPose(body, 'idle', 0).hip.y;
+    const before = {
+      motion: 'idle',
+      t: 1,
+      speed: 1,
+      travel: 0,
+      turned: false,
+      since: 1,
+    } as const;
+    const hipAt = (t: number) =>
+      -blendedPose(body, {
+        motion: 'jump',
+        t,
+        since: t,
+        speed: 1,
+        travel: 0,
+        before,
+      }).hip.y;
+    expect(hipAt(0.25)).toBeLessThan(0.9 * standing);
+    expect(hipAt(0.66)).toBeGreaterThan(standing + 0.3 * leg);
+  });
+});
+
+describe('a laugh', () => {
+  const mouthOf = (clip: string, t: number) =>
+    JSON.stringify(
+      flat(drawRig(person(364), frameOf(clip, t), { facing: 1 }).node).filter(
+        (n) => n.type === 'path' && n.fill === '#602020',
+      ),
+    );
+
+  it('opens the mouth with each shake', () => {
+    expect(mouthOf('idle', 0.05)).toBe('[]');
+    expect(mouthOf('laugh', 0.05)).not.toBe('[]');
+    expect(mouthOf('laugh', 0.05)).not.toBe(mouthOf('laugh', 0.15));
   });
 });
 
@@ -473,12 +572,12 @@ describe('getting up to walk', () => {
 });
 
 describe('the clips of jointed characters', () => {
-  it('loop, except for the bow', () => {
+  it('loop, except for the bow and the jump', () => {
     expect(
       clipsFor('jointed')
         .filter((c) => !c.loops)
         .map((c) => c.id),
-    ).toEqual(['bow']);
+    ).toEqual(['bow', 'jump']);
   });
 
   it('walk at one speed whatever the length of the legs is', () => {

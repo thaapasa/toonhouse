@@ -2,14 +2,17 @@
 // clip. Every length follows from the proportions of the body.
 import type { ClipId, Pt } from '@toonhouse/model';
 
-import { deg, lerp, smoothstep } from '../math.ts';
-import { type Body, rolledAnkle, solePoint } from './body.ts';
+import { clamp01, deg, lerp, smoothstep } from '../math.ts';
+import { type Body, limbAngles, rolledAnkle, solePoint } from './body.ts';
 import {
+  aboveGround,
   cycleTime,
   flatFoot,
   type Foot,
   highestHip,
   REST,
+  RUN,
+  runningHipHeight,
   WALK_DURATION,
   walkingFoot,
   walkingHipHeight,
@@ -26,6 +29,13 @@ export interface Arm {
    * narrow, as if seen from its edge, and is fully turned to the viewer at 1.
    */
   open: number;
+  /** From 0 to 1, how much the hand is a fist, which it shows from 0.5. */
+  fist?: number;
+  /**
+   * How much a prop in the hand follows the swing of the arm, 1 if not set. An
+   * elbow far behind the body would pull a staff over the face.
+   */
+  swing?: number;
   /**
    * A point for the wrist, in rig pixels from the ground point. The arm bends
    * to reach it in place of the angles, as far as `weight` says.
@@ -51,6 +61,8 @@ export interface BodyPose {
   armFar: Arm;
   footNear: Foot;
   footFar: Foot;
+  /** How high a jump or the toes lift the body, in rig pixels, 0 if not set. */
+  air?: number;
 }
 
 const TAU = 2 * Math.PI;
@@ -241,12 +253,8 @@ function dance(body: Body, t: number): BodyPose {
   const pelvis = deg(4) * side;
   const pose = stand(body, 0.3, 0.045 * side, pelvis, deg(3) - deg(5) * side);
   // Each heel comes up in turn, and the ball of the foot stays in place.
-  const tap = (foot: Foot, amount: number): Foot => {
-    const pitch = deg(26) * Math.max(0, amount);
-    const contact = solePoint(foot.ankle, 0, body.ball);
-    const ankle = rolledAnkle(body, contact, body.ball, pitch);
-    return { ...foot, ankle, pitch };
-  };
+  const tap = (foot: Foot, amount: number): Foot =>
+    onToes(body, foot, deg(26) * Math.max(0, amount));
   const footNear = tap(pose.footNear, side);
   const footFar = tap(pose.footFar, -side);
   const arm = (swing: number): Arm => {
@@ -281,6 +289,179 @@ function dance(body: Body, t: number): BodyPose {
   };
 }
 
+function run(body: Body, t: number): BodyPose {
+  // Like the walk, the clip starts with the near foot flat under the body.
+  const phase = t / cycleTime(body, RUN) + RUN.stance / 2;
+  const step = (late: number) => Math.cos(2 * TAU * (phase - late));
+  const pelvis = deg(9);
+  const arm = (at: number, rest: number): Arm => {
+    const swing = Math.cos(TAU * (at - 0.04));
+    const upper = rest + deg(14) - deg(38) * swing;
+    const fore = upper - deg(82) - deg(12) * swing;
+    return { upper, fore, hand: fore - deg(6), open: 0, fist: 1, swing: 0.5 };
+  };
+  return {
+    hip: { x: 0.03 * body.leg, y: -runningHipHeight(body, phase) },
+    pelvis,
+    spine: pelvis + deg(5) + deg(1.5) * step(0.1),
+    head: deg(3) - deg(2) * step(0.17),
+    breath: 0.4,
+    sway: 1.2 * step(0.25),
+    trail: 1,
+    armNear: arm(phase + 0.5, 0),
+    armFar: arm(phase, FAR_ARM),
+    footNear: walkingFoot(body, phase, RUN),
+    footFar: walkingFoot(body, phase + 0.5, RUN),
+  };
+}
+
+export const JUMP_DURATION = 1.5;
+/** When the feet leave the ground, and when they land. */
+const TAKE_OFF = 0.4;
+const LANDING = 0.92;
+
+function jump(body: Body, t: number): BodyPose {
+  const air = clamp01((t - TAKE_OFF) / (LANDING - TAKE_OFF));
+  const high = 0.38 * body.leg * 4 * air * (1 - air);
+  const flying = Math.sin(Math.PI * air);
+  // The knees bend before the jump and when it lands.
+  const bend =
+    pulse(0, 0.26, 0.28, TAKE_OFF, t) +
+    0.8 * pulse(LANDING - 0.02, LANDING + 0.12, LANDING + 0.14, 1.45, t);
+  const back = pulse(0, 0.24, 0.24, 0.42, t);
+  const up = pulse(0.22, 0.5, 0.75, 1.15, t);
+  const pelvis = deg(16) * bend;
+  const pose = stand(body, 0, -0.1 * bend, pelvis, pelvis + deg(22) * bend);
+  const tuck = 0.16 * body.leg * flying ** 2;
+  const foot = (f: Foot, more: number): Foot => {
+    const pitch = deg(38) * Math.min(1, 3 * flying);
+    const { x, y } = onToes(body, f, pitch).ankle;
+    return {
+      ...f,
+      pitch,
+      ankle: { x: x - 0.5 * tuck * more, y: y - high - tuck * more },
+    };
+  };
+  const arm = (rest: Arm): Arm => ({
+    upper: rest.upper + deg(38) * back - deg(100) * up,
+    fore: rest.fore + deg(20) * back - deg(122) * up,
+    hand: rest.hand + deg(20) * back - deg(122) * up,
+    open: smoothstep(0.5, 0.8, up),
+  });
+  const low = 0.27 * bend - 0.02 * flying;
+  return {
+    ...pose,
+    hip: { x: pose.hip.x, y: pose.hip.y + low * body.leg - high },
+    head: pose.head - deg(6) * flying,
+    sway: -1.2 * Math.sin(TAU * air),
+    armNear: arm(pose.armNear),
+    armFar: arm(pose.armFar),
+    footNear: foot(pose.footNear, 1),
+    footFar: foot(pose.footFar, 1.35),
+    air: high,
+  };
+}
+
+/** The foot with its heel up, and the ball where it is. */
+function onToes(body: Body, foot: Foot, pitch: number): Foot {
+  const contact = solePoint(foot.ankle, 0, body.ball);
+  return {
+    ...foot,
+    pitch,
+    ankle: rolledAnkle(body, contact, body.ball, pitch),
+  };
+}
+
+export const CHEER_DURATION = 2;
+
+function cheer(body: Body, t: number): BodyPose {
+  // Two bounces a second on the toes, with the arms up.
+  const beat = (TAU * t) / 0.5;
+  const bounce = 0.5 - 0.5 * Math.cos(beat);
+  const side = Math.sin(beat / 2);
+  const pose = stand(body, 0.5, 0, deg(-1), deg(-4) + deg(2) * side);
+  const footNear = onToes(body, pose.footNear, deg(24) * bounce);
+  const footFar = onToes(body, pose.footFar, deg(24) * bounce);
+  // The toes lift the whole body, or the knees would stay bent.
+  const air = pose.footNear.ankle.y - footNear.ankle.y;
+  // The near arm goes up behind the face, and the far arm in front of it.
+  const arm = (out: number, swing: number): Arm => {
+    const upper = out + deg(8) * swing;
+    const fore = lerp(out, deg(-180), 0.7) + deg(16) * swing;
+    return { upper, fore, hand: fore + deg(6) * swing, open: 1 };
+  };
+  return {
+    ...pose,
+    hip: {
+      x: pose.hip.x + 0.02 * body.leg * bounce,
+      y: pose.hip.y - 0.9 * air + 0.035 * body.leg * (1 - bounce),
+    },
+    air,
+    head: deg(-7) + deg(3) * side,
+    sway: 0.7 * Math.sin(beat - 1),
+    armNear: arm(deg(-188), Math.sin(beat)),
+    armFar: arm(deg(-138), Math.sin(beat + 2)),
+    footNear,
+    footFar,
+  };
+}
+
+export const LAUGH_DURATION = 2.4;
+/** How many times a second a laugh shakes the chest. */
+const HA_RATE = 5;
+
+/** The shake of a laugh, from -1 to 1. The mouth opens with it. */
+export const laughShake = (t: number) => Math.sin(TAU * HA_RATE * t);
+
+function laugh(body: Body, t: number): BodyPose {
+  // The body leans back and then forward while the chest shakes.
+  const lean = Math.sin((TAU * t) / LAUGH_DURATION);
+  const shake = laughShake(t);
+  const spine = deg(4) - deg(9) * lean + deg(1.6) * shake;
+  const pose = stand(body, 0.5 + 0.5 * shake, 0, deg(2), spine);
+  // The hand stays on the belly, which turns with the upper body.
+  const belly = {
+    x: 0.8 * body.belly - body.hand - body.nearShoulder.x,
+    y: 0.72 * -body.nearShoulder.y,
+  };
+  const [upper, fore] = limbAngles(belly, body.upperArm, body.forearm, -1).map(
+    (a) => a + spine,
+  ) as [number, number];
+  return {
+    ...pose,
+    hip: { x: pose.hip.x, y: pose.hip.y + 0.012 * body.leg * (1 + shake) },
+    head: deg(-4) - deg(10) * lean + deg(3) * laughShake(t - 0.03),
+    sway: 0.3 * shake,
+    armNear: {
+      upper,
+      fore: fore - deg(1.5) * shake,
+      hand: deg(-68) + spine,
+      open: 0,
+      swing: 0.3,
+    },
+  };
+}
+
+function kneel(body: Body, t: number): BodyPose {
+  // Both knees are on the ground below the hips, and the toes behind them.
+  const breath = breathAt(t, IDLE_DURATION);
+  const pose = stand(body, breath, 0, deg(2), deg(5) + deg(0.6) * breath);
+  const foot = {
+    ...aboveGround(body, {
+      ankle: { x: -0.9 * body.shin, y: 0 },
+      pitch: deg(72),
+    }),
+    steps: 0,
+  };
+  const hip = -(0.985 * body.thigh + body.knee);
+  return {
+    ...pose,
+    hip: { x: 0, y: hip + 0.003 * body.leg * breath },
+    footNear: foot,
+    footFar: foot,
+  };
+}
+
 const MOTIONS: Partial<Record<ClipId, (body: Body, t: number) => BodyPose>> = {
   idle,
   walk,
@@ -289,6 +470,11 @@ const MOTIONS: Partial<Record<ClipId, (body: Body, t: number) => BodyPose>> = {
   sit,
   crouch,
   dance,
+  run,
+  jump,
+  cheer,
+  laugh,
+  kneel,
 };
 
 /** The pose of a body `t` seconds into a motion. */

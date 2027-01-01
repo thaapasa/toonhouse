@@ -76,8 +76,9 @@ scene.
 - [x] The editor offers an action only for the characters that can do it, such
       as picking up a prop. The reason: an old character has no parts or clips
       for it.
-- [ ] A character has clips for more motions, such as bowing, dancing, sitting
+- [x] A character has clips for more motions, such as bowing, dancing, sitting
       down, crouching and picking something up.
+- [x] A character can run, jump in place, cheer, laugh, and kneel on both knees.
 - [ ] A clip can play once and hold its last pose, such as when a character sits
       down and stays seated.
 - [x] A character moves smoothly from one clip to the next in a short moment,

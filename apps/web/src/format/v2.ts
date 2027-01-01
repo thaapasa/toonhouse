@@ -257,6 +257,32 @@ export const v2 = {
               t: 8,
               clip: 'dance',
             },
+            {
+              id: '5b0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 10,
+              clip: 'run',
+              path: [{ x: 900, y: 1000 }],
+            },
+            {
+              id: '6b0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 12,
+              clip: 'jump',
+            },
+            {
+              id: '7b0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 14,
+              clip: 'cheer',
+            },
+            {
+              id: '8b0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 16,
+              clip: 'laugh',
+            },
+            {
+              id: '9b0b1c2d-cfb0-4bac-8ed1-5a9cbdcedfea',
+              t: 18,
+              clip: 'kneel',
+            },
           ],
         },
         {

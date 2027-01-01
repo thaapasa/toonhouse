@@ -18,10 +18,17 @@ export const BLEND_TIME = 1.3;
 const FADE = 0.5;
 /** Sitting down and getting up take longer. */
 const SLOW_FADE = 0.85;
-const SLOW = new Set<ClipId>(['sit', 'crouch']);
+const SLOW = new Set<ClipId>(['sit', 'crouch', 'kneel']);
+/** The motions that step with each foot in turn. */
+const STEPPING = new Set<ClipId>(['walk', 'run']);
 /** A step of a foot that the new motion leaves on the ground. */
 const STEP_TIME = 0.3;
 const SECOND_STEP = 0.22;
+/**
+ * How long the feet wait when a crouching character kneels. The hips have to
+ * come up first, or the knees would go over them.
+ */
+const RISE_TIME = 0.35;
 /** For the speed of a pose. */
 const DT = 1 / 120;
 /**
@@ -39,6 +46,9 @@ export interface Playing {
   travel: number;
   before?: JointedMoment;
 }
+
+const risesToKneel = (p: Playing) =>
+  p.motion === 'kneel' && p.before?.motion === 'crouch';
 
 /** The pose of a motion as the scene plays it, blended from the one before. */
 export function blendedPose(
@@ -67,7 +77,8 @@ export function blendedPose(
   const start = motionPose(body, p.motion, p.t - since * p.speed);
   const next = motionPose(body, p.motion, p.t - (since - DT) * p.speed);
 
-  const time = SLOW.has(p.motion) || SLOW.has(before.motion) ? SLOW_FADE : FADE;
+  const slow = SLOW.has(p.motion) || SLOW.has(before.motion);
+  const time = slow && !risesToKneel(p) ? SLOW_FADE : FADE;
   const u = clamp01(since / time);
   const keep = 1 - smoothstep(0, 1, u);
   const carry = since * (1 - u) ** 2;
@@ -90,7 +101,18 @@ export function blendedPose(
     wanted,
     [footNear.ankle, footFar.ankle],
   );
-  const highest = highestHip(body, hipX, [footNear.ankle, footFar.ankle]);
+  // What lifts the body lifts the limit of a standing body too.
+  const air = Math.max(
+    0,
+    mixed((q) => q.air ?? 0),
+  );
+  const highest =
+    air +
+    highestHip(
+      body,
+      hipX,
+      [footNear.ankle, footFar.ankle].map((a) => ({ x: a.x, y: a.y + air })),
+    );
   const arm = (key: 'armNear' | 'armFar'): Arm => {
     const reach = mixedReach(pose[key], from[key], keep);
     return {
@@ -98,6 +120,8 @@ export function blendedPose(
       fore: mixed((q) => q[key].fore),
       hand: mixed((q) => q[key].hand),
       open: clamp01(mixed((q) => q[key].open)),
+      fist: clamp01(mixed((q) => q[key].fist ?? 0)),
+      swing: clamp01(mixed((q) => q[key].swing ?? 1)),
       ...(reach && { reach }),
     };
   };
@@ -117,6 +141,7 @@ export function blendedPose(
     armFar: arm('armFar'),
     footNear,
     footFar,
+    air,
   };
 }
 
@@ -190,7 +215,7 @@ function stepped(
   // place.
   const settle = 1 - smoothstep(0, 0.18, p.since);
   const s0 = start[key].steps;
-  if (p.motion === 'walk') {
+  if (STEPPING.has(p.motion)) {
     const u = clamp01((foot.steps - s0) / (Math.floor(s0) + 1 - s0));
     const keep = 1 - smoothstep(0, 1, u);
     return {
@@ -214,7 +239,7 @@ function stepped(
     distance(key) === distance(other)
       ? key === 'footNear'
       : distance(key) > distance(other);
-  const wait = first ? 0 : SECOND_STEP;
+  const wait = (first ? 0 : SECOND_STEP) + (risesToKneel(p) ? RISE_TIME : 0);
   const u = clamp01((p.since - wait) / STEP_TIME);
   const keep = 1 - smoothstep(0, 1, u);
   const arc = Math.min(0.3 * Math.abs(off.x), 0.06 * body.leg);

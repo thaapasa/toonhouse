@@ -185,7 +185,20 @@ const clips: Record<ClipKind, string[]> = {
   bird: ['idle', 'walk', 'peck', 'flap'],
   rabbit: ['idle', 'hop', 'lookout'],
   prop: ['idle', 'rustle'],
-  jointed: ['idle', 'walk', 'wave', 'bow', 'sit', 'crouch', 'dance'],
+  jointed: [
+    'idle',
+    'walk',
+    'wave',
+    'bow',
+    'sit',
+    'crouch',
+    'dance',
+    'run',
+    'jump',
+    'cheer',
+    'laugh',
+    'kneel',
+  ],
 };
 
 describe('library', () => {
