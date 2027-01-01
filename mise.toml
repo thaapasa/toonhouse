@@ -10,6 +10,8 @@ pnpm = "12.19.0"
 postgres = "18"
 # The process manager for local development. See dekit.yaml.
 dekit = "0.10.3"
+# For the Claude Code hook in .claude/hooks, which keeps Claude from reading .env.
+jq = "1.8.2"
 
 [hooks]
 postinstall = "pnpm install"
