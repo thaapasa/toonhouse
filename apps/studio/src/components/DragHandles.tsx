@@ -19,7 +19,7 @@ interface Props {
   selected: string | null;
   /** The size of one screen pixel in the units of the SVG. */
   px: number;
-  /** The visible area. Dragging anywhere in it moves the selected handle. */
+  /** The visible area, which the crosshair of the selected handle crosses. */
   box: Box;
   onSelect(id: string): void;
   /**
@@ -45,14 +45,18 @@ function toSvg(e: PointerEvent<SVGElement>): Pt | null {
 
 /**
  * Points that the user can drag, drawn inside an SVG. Dragging moves a point
- * by the distance that the finger moves, so the finger can be anywhere and
- * doesn't have to cover the point.
+ * by the distance that the pointer moves, so the point doesn't jump when the
+ * drag starts from its edge.
  */
 export function DragHandles(props: Props) {
   const { handles, selected, px, box } = props;
   const drag = useRef<Drag | null>(null);
 
   const begin = (e: PointerEvent<SVGElement>, id: string) => {
+    // The SVG under the handle pans the view when it gets the event.
+    e.stopPropagation();
+    // On a Mac, a click with Ctrl opens the menu, and its `pointerup` is lost.
+    if (e.button !== 0 || e.ctrlKey) return;
     const start = toSvg(e);
     if (!start) return;
     e.preventDefault();
@@ -66,6 +70,11 @@ export function DragHandles(props: Props) {
   const move = (e: PointerEvent<SVGElement>) => {
     const d = drag.current;
     if (!d || d.pointerId !== e.pointerId) return;
+    // The `pointerup` was lost.
+    if (e.buttons === 0) {
+      drag.current = null;
+      return;
+    }
     const p = toSvg(e);
     if (p) d.move({ x: p.x - d.start.x, y: p.y - d.start.y });
   };
@@ -82,14 +91,6 @@ export function DragHandles(props: Props) {
 
   return (
     <g className="handles">
-      <rect
-        className="drag-area"
-        {...box}
-        onPointerDown={(e) => {
-          if (selected !== null) begin(e, selected);
-        }}
-        {...events}
-      />
       {current && (
         <g className="crosshair" strokeWidth={px}>
           <line

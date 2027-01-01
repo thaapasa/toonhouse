@@ -46,6 +46,7 @@ import { PieceView } from './components/PieceView.tsx';
 import { type ViewOptions, Viewport } from './components/Viewport.tsx';
 import { isTextKey, useI18n } from './i18n/index.tsx';
 import { type FaceLocation, locationSearch, readLocation } from './location.ts';
+import { DEFAULT_PAN_ZOOM } from './panZoom.ts';
 import {
   type AngleField,
   angleFields,
@@ -123,7 +124,7 @@ export function App() {
     camera: false,
     ground: true,
     facing: 1,
-    zoom: 1,
+    panZoom: DEFAULT_PAN_ZOOM,
   });
   // Edited rigs that are not saved yet, and rigs saved in this session, by
   // character. The saved ones stand in for the files until the dev server
@@ -383,11 +384,15 @@ export function App() {
   }, [anyDirty]);
 
   const prefix = `part-${character.id}`;
-  // A prop is drawn to fit its own size instead of that of a character.
+  // A prop is drawn to fit its own size instead of that of a character. The
+  // size comes from the saved rig, so that the view stays still when a drag of
+  // an attachment point changes the size.
+  const savedRig = pieceRig(fileRig, pieceChoice);
   const propBounds =
-    rig.kind === 'prop'
+    savedRig.kind === 'prop'
       ? partBounds(
-          drawRig(rig, restClip(rig.kind).frameAt(0), { facing: 1 }).node,
+          drawRig(savedRig, restClip(savedRig.kind).frameAt(0), { facing: 1 })
+            .node,
         )
       : null;
   const clipBar = (
@@ -474,8 +479,6 @@ export function App() {
               rig={rig}
               part={selected.part}
               drawing={drawing}
-              zoom={view.zoom}
-              onZoom={(zoom) => setView({ ...view, zoom })}
               onBack={() => setTarget(null)}
               angles={pieceAngles}
               mode={angleMode}

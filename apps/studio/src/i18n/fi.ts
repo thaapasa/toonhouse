@@ -102,6 +102,8 @@ export const fi: Texts = {
   zoomIn: 'Lähennä',
   zoomOut: 'Loitonna',
   zoom: 'Zoomaus',
+  resetView: 'Palauta näkymä',
+  resetViewHint: 'Palauta zoomaus 100 %:iin ja keskitä näkymä',
   camera: 'Kamera',
   cameraHint: 'Siirrä kameraa vetämällä taustaa, ja zoomaa nipistämällä.',
   cameraMiddle: 'Näkymän keskikohta',
@@ -175,9 +177,9 @@ export const fi: Texts = {
   pickHint:
     'Valitse kiinnityskohta, niin voit siirtää sitä hahmossa, tai kappale, niin voit siirtää sen kiertopistettä.',
   attachHint:
-    'Vedä kohtaa tai vedä mistä tahansa näkymässä. Luvut ovat sen kappaleen pikseleinä, jossa kohta on.',
+    'Siirrä kohtaa vetämällä sitä. Luvut ovat sen kappaleen pikseleinä, jossa kohta on.',
   pivotHint:
-    'Kiertopiste on kohta, jonka ympäri kappale kääntyy ja josta se kiinnittyy rigiin. Vedä sitä tai vedä mistä tahansa näkymässä.',
+    'Kiertopiste on kohta, jonka ympäri kappale kääntyy ja josta se kiinnittyy rigiin. Siirrä kiertopistettä vetämällä sitä.',
   attachments: 'Kiinnityskohdat',
   'attach.torso': 'Vartalossa',
   'attach.body': 'Kehossa',
@@ -245,9 +247,9 @@ export const fi: Texts = {
   turnLeft: 'Käännä vastapäivään',
   turnRight: 'Käännä myötäpäivään',
   turnHintArm:
-    'Kulma kääntää kappaletta käsivarren päähän nähden, asteina. Käännä vetämällä mistä tahansa näkymässä.',
+    'Kulma kääntää kappaletta käsivarren päähän nähden, asteina. Käännä vetämällä ympyrällä olevaa pistettä.',
   turnHintBody:
-    'Kulma kääntää kappaletta kehon yläsuuntaan nähden, asteina. Käännä vetämällä mistä tahansa näkymässä.',
+    'Kulma kääntää kappaletta kehon yläsuuntaan nähden, asteina. Käännä vetämällä ympyrällä olevaa pistettä.',
   referenceArm: 'Käsivarsi',
   referenceBody: 'Kehon yläsuunta',
   editWhat: 'Muokattava asia',

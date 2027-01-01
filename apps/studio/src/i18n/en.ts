@@ -100,6 +100,8 @@ export const en = {
   zoomIn: 'Zoom in',
   zoomOut: 'Zoom out',
   zoom: 'Zoom',
+  resetView: 'Reset view',
+  resetViewHint: 'Go back to 100% and center the view',
   camera: 'Camera',
   cameraHint: 'Drag the background to pan the camera, and pinch to zoom.',
   cameraMiddle: 'Middle of the view',
@@ -174,9 +176,9 @@ export const en = {
   pickHint:
     'Pick an attachment point to move it on the character, or a piece to move its pivot.',
   attachHint:
-    'Drag the point, or drag anywhere in the view. The numbers are in the pixels of the piece that the point is on.',
+    'Drag the point to move it. The numbers are in the pixels of the piece that the point is on.',
   pivotHint:
-    'The pivot is the point that the piece turns around and joins the rig at. Drag it, or drag anywhere in the view.',
+    'The pivot is the point that the piece turns around and joins the rig at. Drag it to move it.',
   attachments: 'Attachment points',
   'attach.torso': 'On the torso',
   'attach.body': 'On the body',
@@ -244,9 +246,9 @@ export const en = {
   turnLeft: 'Turn counterclockwise',
   turnRight: 'Turn clockwise',
   turnHintArm:
-    'The angle turns the piece against the end of the arm, in degrees. Drag anywhere in the view to turn it.',
+    'The angle turns the piece against the end of the arm, in degrees. Drag the point on the circle to turn it.',
   turnHintBody:
-    'The angle turns the piece against the up direction of the body, in degrees. Drag anywhere in the view to turn it.',
+    'The angle turns the piece against the up direction of the body, in degrees. Drag the point on the circle to turn it.',
   referenceArm: 'Arm',
   referenceBody: 'Up on the body',
   editWhat: 'What to edit',

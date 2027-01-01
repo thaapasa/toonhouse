@@ -4,20 +4,15 @@ import { Drawing, type PartSources, PartSymbols } from '@toonhouse/stage';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 
 import { useI18n } from '../i18n/index.tsx';
+import type { PanZoom } from '../panZoom.ts';
 import type { Box } from './DragHandles.tsx';
-import {
-  BonesIcon,
-  FlipIcon,
-  GroundIcon,
-  MinusIcon,
-  PlusIcon,
-} from './icons.tsx';
-
-export const ZOOMS = [0.5, 0.75, 1, 1.5, 2] as const;
+import { BonesIcon, FlipIcon, GroundIcon } from './icons.tsx';
+import { usePanZoom } from './usePanZoom.ts';
+import { ZoomBar } from './ZoomBar.tsx';
 
 /** Sheet pixels from the ground to the top of the hair, about. */
 const CHARACTER_HEIGHT = 860;
-/** Where the middle of the character is, from the top of the viewport. */
+/** Where the middle of the character is by default, from the top of the view. */
 const MIDDLE_AT = 0.45;
 /** Ground marks. A walk clip moves a whole number of these per loop. */
 const MARK_SPACING = 81;
@@ -28,7 +23,7 @@ export interface ViewOptions {
   camera: boolean;
   ground: boolean;
   facing: 1 | -1;
-  zoom: number;
+  panZoom: PanZoom;
 }
 
 interface Props {
@@ -98,13 +93,21 @@ export function Viewport({
     (height * 0.7) / fitHeight,
     fitWidth > 0 ? (width * 0.9) / fitWidth : Infinity,
   );
-  const scale = view.zoom * fit || 1;
+  // The larger side of the drawing is the unit of the offset.
+  const size = Math.max(fitHeight, fitWidth);
+  const onPanZoom = (panZoom: PanZoom) => onView({ ...view, panZoom });
+  const panZoomProps = usePanZoom(view.panZoom, onPanZoom, size * fit);
+  const { zoom, offset } = view.panZoom;
+  const scale = zoom * fit || 1;
   const vw = width / scale;
   const vh = height / scale;
-  // Zoom around the middle of the character.
+  const middle = {
+    x: offset.x * size,
+    y: -fitHeight / 2 + (0.5 - MIDDLE_AT) * vh * zoom + offset.y * size,
+  };
   const box = {
-    x: -vw / 2,
-    y: -fitHeight / 2 - vh * MIDDLE_AT,
+    x: middle.x - vw / 2,
+    y: middle.y - vh / 2,
     width: vw,
     height: vh,
   };
@@ -113,15 +116,14 @@ export function Viewport({
   const shift =
     (((-travel * view.facing) % MARK_SPACING) + MARK_SPACING) % MARK_SPACING;
   const marks: number[] = [];
-  const reach = vw / 2 + MARK_SPACING;
+  const right = box.x + vw + MARK_SPACING;
   for (
-    let x = -Math.ceil(reach / MARK_SPACING) * MARK_SPACING;
-    x <= reach;
+    let x = Math.floor((box.x - shift) / MARK_SPACING) * MARK_SPACING + shift;
+    x <= right;
     x += MARK_SPACING
   ) {
-    marks.push(x + shift);
+    marks.push(x);
   }
-  const zoomIndex = ZOOMS.indexOf(view.zoom as (typeof ZOOMS)[number]);
   const px = 1 / scale;
 
   return (
@@ -171,33 +173,12 @@ export function Viewport({
           </button>
         )}
       </div>
-      <div className="toolbar toolbar-right">
-        <button
-          type="button"
-          className="icon"
-          aria-label={tr('zoomOut')}
-          title={tr('zoomOut')}
-          disabled={zoomIndex <= 0}
-          onClick={() => onView({ ...view, zoom: ZOOMS[zoomIndex - 1]! })}
-        >
-          <MinusIcon />
-        </button>
-        <span className="zoom">{Math.round(view.zoom * 100)}%</span>
-        <button
-          type="button"
-          className="icon"
-          aria-label={tr('zoomIn')}
-          title={tr('zoomIn')}
-          disabled={zoomIndex >= ZOOMS.length - 1}
-          onClick={() => onView({ ...view, zoom: ZOOMS[zoomIndex + 1]! })}
-        >
-          <PlusIcon />
-        </button>
-      </div>
+      <ZoomBar panZoom={view.panZoom} onPanZoom={onPanZoom} />
 
       {width > 0 && (
         <svg
-          className={overlay ? 'stage editing' : 'stage'}
+          {...panZoomProps}
+          className="stage pan-stage"
           viewBox={viewBox}
           aria-hidden="true"
         >
@@ -209,12 +190,14 @@ export function Viewport({
           />
           <line
             className="ground-line"
-            x1={-vw}
-            x2={vw}
+            x1={box.x}
+            x2={box.x + vw}
             y1={0}
             y2={0}
             strokeWidth={px}
             strokeDasharray={`${4 * px} ${4 * px}`}
+            // Keeps the dashes in place on the ground when the view moves.
+            strokeDashoffset={box.x}
           />
           {view.ground &&
             marks.map((x) => (

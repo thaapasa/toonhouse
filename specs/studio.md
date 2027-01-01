@@ -6,6 +6,16 @@ asset files in the repo. See [Characters](characters.md).
 
 - [x] Developer can pick a character or a prop and play any of its clips.
 - [x] Developer can pick a background and see it fill the stage.
+- [x] Developer can zoom and move the view of a character or a prop freely, also
+      when editing one piece of it, to see any part of it up close:
+  - [x] The mouse wheel zooms around the pointer.
+  - [x] Dragging an empty place or the drawing moves the view. Dragging a handle
+        moves its point, also while the view is zoomed or moved.
+  - [x] The zoom buttons go to the next larger or smaller step from any zoom,
+        and keep the middle of the view in place.
+  - [x] A button resets the zoom and the place of the view.
+  - [x] The view stays the same when the developer picks another character, to
+        compare the same place in both.
 - [ ] Developer can play a clip on every character that it works on.
 - [x] Developer can move the pivot points of a character and save the rig.
 - [x] Developer can give a part several layers, such as the back hair, the face

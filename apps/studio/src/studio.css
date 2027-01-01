@@ -239,6 +239,16 @@ button:disabled {
   display: block;
 }
 
+.pan-stage {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+
+.pan-stage:active {
+  cursor: grabbing;
+}
+
 .ground-line {
   stroke: var(--stage-line);
 }
@@ -431,14 +441,6 @@ button:disabled {
 
 /* Rig editing in the viewport */
 
-.stage.editing {
-  touch-action: none;
-}
-
-.drag-area {
-  fill: transparent;
-}
-
 .crosshair line {
   stroke: var(--accent);
   opacity: 0.35;
@@ -447,6 +449,10 @@ button:disabled {
 
 .handle {
   cursor: grab;
+}
+
+.handle:active {
+  cursor: grabbing;
 }
 
 .handle .hit {
@@ -470,7 +476,6 @@ button:disabled {
   paint-order: stroke;
   font-weight: 600;
   pointer-events: none;
-  user-select: none;
 }
 
 .attach-point circle {
