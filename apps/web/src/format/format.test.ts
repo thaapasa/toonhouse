@@ -9,13 +9,14 @@ import {
   type ClipKind,
   upgradeContent,
 } from '@toonhouse/model';
-import { clipsFor } from '@toonhouse/renderer';
+import { clipsFor, pieceSettings } from '@toonhouse/renderer';
 import { describe, expect, it } from 'vitest';
 
 import { newBubble } from '../editor/bubbles.ts';
 import { newId, newScene } from '../editor/sceneEdit.ts';
 import { BACKGROUNDS, CHARACTERS, PROPS } from '../library/index.ts';
 import { colorIds } from './colorIds.ts';
+import { pieceIds } from './pieceIds.ts';
 import { v1 } from './v1.ts';
 import { v2 } from './v2.ts';
 
@@ -226,6 +227,21 @@ describe('library', () => {
           ?.presets.map((p) => p.id);
         expect(has, `${id} ${setting}. ${SEE}`).toEqual(
           expect.arrayContaining(presets),
+        );
+      }
+    }
+  });
+
+  it('keeps the piece settings and the options of each character', () => {
+    for (const [id, settings] of Object.entries(pieceIds)) {
+      const asset = CHARACTERS.find((a) => a.id === id);
+      expect(asset, `${id}. ${SEE}`).toBeDefined();
+      for (const [setting, options] of Object.entries(settings)) {
+        const has = pieceSettings(asset!.rig)
+          .find((s) => s.id === setting)
+          ?.options.map((o) => o.id);
+        expect(has, `${id} ${setting}. ${SEE}`).toEqual(
+          expect.arrayContaining(options),
         );
       }
     }

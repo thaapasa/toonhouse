@@ -3,7 +3,6 @@
 import { CONTENT_LIMITS } from '@toonhouse/api';
 import type {
   Action,
-  ActorAsset,
   ArmAction,
   Background,
   Hand,
@@ -65,7 +64,7 @@ export type HandMode = 'menu' | 'pick' | 'give';
 /** What the edits need of the library and the background. */
 export interface Place {
   bg: Background;
-  rigOf(asset: ActorAsset): Rig | undefined;
+  rigOf(actor: CastActor): Rig | undefined;
 }
 
 export const armsOf = (scene: Scene, actorId: string): readonly ArmAction[] =>
@@ -138,7 +137,7 @@ function walkTo(
   t: number,
   target: { x: number; y: number | null; apart: number },
 ): { path: Pt[]; to: Pt } | null {
-  const rig = place.rigOf(actor.asset) as JointedRig;
+  const rig = place.rigOf(actor) as JointedRig;
   const { at, facing } = actorStateAt(actor, 'jointed', place.bg, t);
   const y = target.y ?? at.y;
   const leg =
@@ -308,7 +307,7 @@ export function pickUp(
   let walk: ReturnType<typeof walkTo> = null;
   if (t > 0 && !from) {
     const spot = at.rest(prop).at;
-    const rig = place.rigOf(actor.asset) as JointedRig;
+    const rig = place.rigOf(actor) as JointedRig;
     const { at: feet } = actorStateAt(actor, 'jointed', place.bg, t);
     const size = actorScaleAt(place.bg, feet.y) * actor.settings.scale;
     const { leg, shoulder } = reachOf(rig);
@@ -368,7 +367,7 @@ export function giveTo(
   const ids = { walk: newId(), turn: newId(), hold: newId() };
   const there = actorStateAt(taker, 'jointed', place.bg, t).at;
   const here = actorStateAt(giver, 'jointed', place.bg, t).at;
-  const rig = place.rigOf(giver.asset) as JointedRig;
+  const rig = place.rigOf(giver) as JointedRig;
   const size = actorScaleAt(place.bg, there.y) * giver.settings.scale;
   const level = Math.abs(here.y - there.y) < 0.25 * reachOf(rig).leg * size;
   const walk = walkTo(giver, place, t, {
@@ -546,7 +545,7 @@ export const propsToPick = (
 ): string[] => {
   const own = new Set(heldBy(holds, actorId, t).map((h) => h.prop.id));
   return scene.actors
-    .filter((a) => place.rigOf(a.asset)?.kind === 'prop' && !own.has(a.id))
+    .filter((a) => place.rigOf(a)?.kind === 'prop' && !own.has(a.id))
     .map((a) => a.id);
 };
 
@@ -557,7 +556,7 @@ export const takers = (
   actorId: string,
 ): string[] =>
   scene.actors
-    .filter((a) => a.id !== actorId && place.rigOf(a.asset)?.kind === 'jointed')
+    .filter((a) => a.id !== actorId && place.rigOf(a)?.kind === 'jointed')
     .map((a) => a.id);
 
 /** Moves the place where a hold puts its prop. */

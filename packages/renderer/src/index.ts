@@ -52,6 +52,7 @@ export {
   castMemberOf,
   castScene,
   DEFAULT_SCALE,
+  fullSettings,
   mergeSettings,
 } from './cast.ts';
 export {
@@ -101,7 +102,7 @@ export {
   talkPhase,
 } from './faces.ts';
 export type { Library, PlacedActor, SceneFrame, WalkPreview } from './frame.ts';
-export { actorKind, sceneFrame, walkPreview } from './frame.ts';
+export { actorKind, actorRig, sceneFrame, walkPreview } from './frame.ts';
 export type { Hold } from './hold.ts';
 export {
   gripOfHold,
@@ -119,6 +120,12 @@ export type { HeldProp } from './jointed/arms.ts';
 export { clamp } from './math.ts';
 export type { DrawEntry } from './order.ts';
 export { defaultDrawOrder, drawOrder } from './order.ts';
+export {
+  pickedOption,
+  pieceRig,
+  pieceSettings,
+  pieceVariants,
+} from './pieces.ts';
 export type { ActorState } from './scene.ts';
 export {
   actionSpeed,

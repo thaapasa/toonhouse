@@ -53,6 +53,36 @@ describe('library files', () => {
     expect(() => rigSources(rig, 'a/girl/', files)).toThrow('a/girl/head.svg');
   });
 
+  it('throws on a missing file of an option that is not picked', () => {
+    const rig = {
+      kind: 'jointed',
+      parts: { head: { svg: 'head.svg' } },
+      pieceSettings: [
+        {
+          id: 'head',
+          options: [
+            { id: 'wise' },
+            {
+              id: 'classic',
+              parts: {
+                head: {
+                  svg: 'old.svg',
+                  layers: [{ id: 'hat', svg: 'hat.svg' }],
+                },
+                skirt: null,
+              },
+            },
+          ],
+        },
+      ],
+    } as unknown as Rig;
+    const files = { 'a/head.svg': 1, 'a/old.svg': 2 };
+    expect(() => rigSources(rig, 'a/', files)).toThrow('a/hat.svg');
+    expect(rigSources(rig, 'a/', { ...files, 'a/hat.svg': 3 })).toEqual({
+      head: 1,
+    });
+  });
+
   it('finds the layers of a background', () => {
     const bg = {
       layers: [{ id: 'hills', svg: 'hills.svg' }],

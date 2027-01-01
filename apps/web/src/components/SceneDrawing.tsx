@@ -8,10 +8,11 @@
 // Each asset shows once its SVG files have loaded. Until then, the drawing
 // leaves it out, so that the user doesn't see the limbs of a character
 // without its body.
-import type { RoleColors, RolePatterns, Scene } from '@toonhouse/model';
+import type { RoleColors, RolePatterns } from '@toonhouse/model';
 import {
   type Bounds,
   cameraBounds,
+  type CastScene,
   type DrawNode,
   type SceneFrame,
 } from '@toonhouse/renderer';
@@ -24,7 +25,7 @@ import {
 } from '@toonhouse/stage';
 import { useMemo } from 'react';
 
-import { backgroundAsset, rigAsset, sceneFiles } from '../library/index.ts';
+import { actorAsset, backgroundAsset, sceneFiles } from '../library/index.ts';
 import { loadedSources, useSources } from '../library/sources.ts';
 
 /** A rectangle as SVG path data. */
@@ -43,7 +44,7 @@ function leaveOut(node: DrawNode, ids: ReadonlySet<string>): DrawNode {
 }
 
 export function SceneDrawing(props: {
-  scene: Scene;
+  scene: CastScene;
   /** The frame to draw, from `sceneFrame`. With `offstage`, it is on the ground layer. */
   frame: SceneFrame;
   /** Makes the ids of the symbols unique on the page. */
@@ -65,7 +66,7 @@ export function SceneDrawing(props: {
   const waiting = new Set<string>();
   const actorArt = new Map<string, PartArt>();
   for (const { actor, colors, patterns } of frame.actors) {
-    const asset = rigAsset(actor.asset);
+    const asset = actorAsset(actor);
     const sources = asset && loadedSources(asset.files);
     if (sources) {
       actors.push({

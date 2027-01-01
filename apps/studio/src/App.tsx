@@ -1,4 +1,11 @@
-import type { ClipId, Face, Pt, Rig, WeatherState } from '@toonhouse/model';
+import type {
+  ClipId,
+  Face,
+  PieceChoice,
+  Pt,
+  Rig,
+  WeatherState,
+} from '@toonhouse/model';
 import {
   type Camera,
   clipOf,
@@ -12,6 +19,7 @@ import {
   inWind,
   NOON,
   partBounds,
+  pieceRig,
   presetColors,
   presetPatterns,
   restClip,
@@ -25,7 +33,7 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { SAVE_RIG_URL } from '../server/api.ts';
 import { BACKGROUNDS } from './backgrounds.ts';
-import { CHARACTERS, PROPS, RIGS } from './characters.ts';
+import { CHARACTERS, partsOf, PROPS, RIGS } from './characters.ts';
 import { AssetList, type Selection } from './components/AssetList.tsx';
 import { BackgroundInspector } from './components/BackgroundInspector.tsx';
 import { BackgroundView, type Guest } from './components/BackgroundView.tsx';
@@ -58,6 +66,7 @@ const KNOWN = {
 };
 
 const NO_CHOICE: ColorChoice = {};
+const NO_PIECES: PieceChoice = {};
 
 /**
  * How long the playback of a background loops, in seconds. The rain and the
@@ -130,20 +139,36 @@ export function App() {
     {},
   );
 
+  // The options of the piece settings that the views show, by character. Also
+  // only a preview.
+  const [pieceChoices, setPieceChoices] = useState<Record<string, PieceChoice>>(
+    {},
+  );
+
   const character = RIGS.find((c) => c.id === characterId)!;
   const rigOf = (id: string) => {
     const c = RIGS.find((x) => x.id === id);
     return c && (drafts[id] ?? saved[id] ?? c.rig);
   };
   const fileRig = saved[characterId] ?? character.rig;
-  const rig = drafts[characterId] ?? fileRig;
+  // The rig that the editor changes and saves. The views show `rig`, which has
+  // the picked pieces in it. The editor changes nothing while the two differ,
+  // because the changes of an option would go into the rig file as its own.
+  const baseRig = drafts[characterId] ?? fileRig;
+  const pieceChoice = pieceChoices[characterId] ?? NO_PIECES;
+  const rig = pieceRig(baseRig, pieceChoice);
+  const editable = rig === baseRig;
+  const parts = useMemo(
+    () => (editable ? character.parts : partsOf(character, rig)),
+    [editable, character, rig],
+  );
   const isDirty = (id: string) => {
     const c = RIGS.find((x) => x.id === id);
     const draft = drafts[id];
     return !!c && !!draft && !sameRig(draft, saved[id] ?? c.rig);
   };
   const dirty = isDirty(characterId);
-  const selected = findTarget(rig, target);
+  const selected = editable ? findTarget(rig, target) : null;
 
   const background = BACKGROUNDS.find((b) => b.id === backgroundId) ?? null;
   const clips = clipsFor(rig.kind);
@@ -198,7 +223,16 @@ export function App() {
   // rigs, if it has one, and loops it in the time of the background.
   let guest: Guest | null = null;
   const guestAsset = RIGS.find((c) => c.id === guestId);
-  const guestRig = guestId === null ? undefined : rigOf(guestId);
+  const guestBase = guestId === null ? undefined : rigOf(guestId);
+  const guestRig =
+    guestBase && pieceRig(guestBase, pieceChoices[guestId!] ?? NO_PIECES);
+  const guestParts = useMemo(
+    () =>
+      guestAsset && guestRig && guestRig !== guestBase
+        ? partsOf(guestAsset, guestRig)
+        : guestAsset?.parts,
+    [guestAsset, guestRig, guestBase],
+  );
   const guestChoice = (guestId && colorChoices[guestId]) || NO_CHOICE;
   const guestColors = useMemo(
     () => (guestRig ? presetColors(guestRig, guestChoice) : {}),
@@ -222,7 +256,7 @@ export function App() {
         }).node,
         ...(guestAt ?? background.background.ground.start),
       },
-      parts: guestAsset.parts,
+      parts: guestParts ?? guestAsset.parts,
       colors: guestColors,
       patterns: guestPatterns,
     };
@@ -233,6 +267,7 @@ export function App() {
   };
 
   const setRig = (next: Rig) => {
+    if (!editable) return;
     setDrafts((d) => ({ ...d, [characterId]: next }));
     if (status.state !== 'saving') setStatus({ state: 'idle' });
   };
@@ -256,7 +291,7 @@ export function App() {
   };
   const save = async () => {
     const id = characterId;
-    const next = rig;
+    const next = baseRig;
     setStatus({ state: 'saving' });
     try {
       const res = await fetch(SAVE_RIG_URL, {
@@ -433,7 +468,7 @@ export function App() {
           {selected?.type === 'piece' ? (
             <PieceView
               prefix={prefix}
-              parts={character.parts}
+              parts={parts}
               colors={roleColors}
               patterns={rolePatterns}
               rig={rig}
@@ -451,7 +486,7 @@ export function App() {
           ) : (
             <Viewport
               prefix={prefix}
-              parts={character.parts}
+              parts={parts}
               colors={roleColors}
               patterns={rolePatterns}
               drawing={drawing}
@@ -474,7 +509,8 @@ export function App() {
         </main>
         <Inspector
           rig={rig}
-          target={target}
+          editable={editable}
+          target={editable ? target : null}
           onTarget={setTarget}
           onMove={moveTarget}
           angles={pieceAngles}
@@ -486,6 +522,10 @@ export function App() {
           colorChoice={colorChoice}
           onColorChoice={(c) =>
             setColorChoices((all) => ({ ...all, [characterId]: c }))
+          }
+          pieceChoice={pieceChoice}
+          onPieceChoice={(c) =>
+            setPieceChoices((all) => ({ ...all, [characterId]: c }))
           }
           dirty={dirty}
           status={status}

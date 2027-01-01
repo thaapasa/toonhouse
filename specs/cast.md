@@ -10,7 +10,8 @@ three levels, and each level starts from the one above it:
 3. An actor in a scene can override any setting for that scene only.
 
 The settings are the size and a color preset for each color setting. The user
-picks the colors from the presets of the character or the prop.
+picks the colors from the presets of the character or the prop. A character can
+also have piece settings, such as the head.
 
 - [x] User can make a cast member from a character or a prop in the library, and
       give it a name.
@@ -19,6 +20,12 @@ picks the colors from the presets of the character or the prop.
 - [x] User can change the name of a cast member.
 - [x] User can change the settings of a cast member, such as a color preset or
       the size.
+- [x] User can pick an option for each piece setting of a cast member, such as
+      its head, from pictures of the options. An actor can override it for one
+      scene, in the same way as a color preset.
+- [x] The editor leaves out the color settings that the picked piece options
+      don't use, such as the hat band of a hat without one. The color that the
+      user picked comes back with the piece.
 - [x] User can add a cast member to a scene as an actor.
 - [x] If the user changes a cast member, every actor that uses it changes in
       every scene of the cartoon.

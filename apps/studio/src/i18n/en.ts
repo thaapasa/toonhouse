@@ -488,6 +488,11 @@ export const en = {
   'motion.hipHeight': 'Hip height',
   'motion.feetOffset': 'Feet forward',
   'motion.groundOffset': 'Up from the ground',
+  'pieceSetting.head': 'Head',
+  'pieceOption.head.wise': 'Wise',
+  'pieceOption.head.classic': 'Classic',
+  piecesReadOnly:
+    'The preview has other pieces than the default ones. To edit the rig, pick the first option of each piece on the Colors tab.',
   colors: 'Colors',
   colorsHint:
     "Try the color presets on the character. The studio shows them but doesn't save them to the rig.",
@@ -514,6 +519,8 @@ export const en = {
   'color.black': 'Black',
   'color.white': 'White',
   'color.gray': 'Gray',
+  'color.ash': 'Ash gray',
+  'color.gray-blue': 'Gray-blue',
   'color.blue': 'Blue',
   'color.navy': 'Navy',
   'color.green': 'Green',

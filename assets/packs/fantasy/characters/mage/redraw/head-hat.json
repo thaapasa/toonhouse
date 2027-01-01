@@ -5,24 +5,12 @@
       "color": "#1a100c"
     },
     {
-      "name": "skin-shadow",
-      "color": "#b06a30"
-    },
-    {
       "name": "hat",
       "color": "#20a0e0"
     },
     {
       "name": "hat-shadow",
       "color": "#105070"
-    },
-    {
-      "name": "hat-band",
-      "color": "#e0e0a0"
-    },
-    {
-      "name": "hat-band-shadow",
-      "color": "#909040"
     }
   ],
   "lines": {},

@@ -1,8 +1,7 @@
 // Makes the preview image of a cartoon from a frame of a scene. The editor
 // loads this module only when the user sets the preview, because it pulls in
 // `react-dom/server`.
-import type { Scene } from '@toonhouse/model';
-import type { SceneFrame } from '@toonhouse/renderer';
+import type { CastScene, SceneFrame } from '@toonhouse/renderer';
 import { renderToStaticMarkup } from 'react-dom/server';
 
 import { SceneDrawing } from '../components/SceneDrawing.tsx';
@@ -19,7 +18,7 @@ const QUALITY = 0.85;
  * WebP, such as Safari, gives a PNG.
  */
 export async function makePreviewImage(
-  scene: Scene,
+  scene: CastScene,
   frame: SceneFrame,
 ): Promise<Blob> {
   const { width, height } = frame.background;

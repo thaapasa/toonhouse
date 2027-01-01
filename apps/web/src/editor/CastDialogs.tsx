@@ -3,7 +3,7 @@
 // actor without one.
 import { CONTENT_LIMITS } from '@toonhouse/api';
 import type { CartoonContent, CastMember } from '@toonhouse/model';
-import { DEFAULT_SCALE } from '@toonhouse/renderer';
+import { fullSettings } from '@toonhouse/renderer';
 import { useRef, useState } from 'react';
 
 import { Dialog } from '../components/Dialog.tsx';
@@ -14,6 +14,7 @@ import {
   savedName,
   updateCastMember,
   withColor,
+  withPiece,
   withScale,
 } from './castEdit.ts';
 import type { EditRun } from './history.ts';
@@ -69,10 +70,6 @@ export function CastMemberDialog(props: {
       </Dialog>
     );
 
-  const settings = {
-    scale: member.settings.scale ?? DEFAULT_SCALE,
-    colors: member.settings.colors ?? {},
-  };
   return (
     <Dialog title={tr('cast.edit', { name })} onClose={props.onClose}>
       <div className="cast-dialog">
@@ -81,6 +78,7 @@ export function CastMemberDialog(props: {
             <RigPicture
               asset={asset}
               colors={member.settings.colors}
+              pieces={member.settings.pieces}
               prefix={`member-${member.id}`}
               className="cast-picture"
             />
@@ -110,8 +108,9 @@ export function CastMemberDialog(props: {
             <>
               <p className="muted small">{tr('settings.memberHint')}</p>
               <SettingsFields
-                rig={asset.rig}
-                settings={settings}
+                asset={asset}
+                prefix={`member-${member.id}`}
+                settings={fullSettings(member.settings)}
                 onScale={(v) =>
                   edit((m) => ({ ...m, settings: withScale(m.settings, v) }))
                 }
@@ -119,6 +118,12 @@ export function CastMemberDialog(props: {
                   edit((m) => ({
                     ...m,
                     settings: withColor(m.settings, setting, preset),
+                  }))
+                }
+                onPiece={(setting, option) =>
+                  edit((m) => ({
+                    ...m,
+                    settings: withPiece(m.settings, setting, option),
                   }))
                 }
               />

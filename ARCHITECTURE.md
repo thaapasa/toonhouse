@@ -239,16 +239,45 @@ The colors and the patterns are data of the rig, so the renderer stays pure. A
 test in `apps/studio` checks that every role in a preset is in the SVG layers or
 drawn by the renderer, and that the first preset matches the drawings.
 
+### Piece settings
+
+A jointed character can have piece settings in `pieceSettings` of its rig, such
+as the head, and the user picks one option for each. The first option is the rig
+as it is. Each other option is a set of changes to the rig, so it can bring its
+own parts with their scales, hanging hair, face data and draw order. An option
+changes `parts`, `scales`, `hanging` and `colors` key by key, where null removes
+a key, and it replaces every other field whole. The options of several settings
+apply in the order of the settings.
+
+All the options share the color settings of the rig. So the paths of every
+option use the same color roles, and a change of the head keeps the color of the
+beard.
+
+`pieceRig` in `packages/renderer` makes the rig of a choice. It gives the same
+object for the same choice each time, because the app keeps the SVG files by
+this object, and the renderer some of its work. An unknown option gives the
+default one.
+
+`Library.rig` gives the rig in its default pieces. Code that draws or measures
+an actor takes the rig from `actorRig` instead, and the web app takes the SVG
+files from `actorAsset`. Only the SVG files of the picked options load, but the
+app throws at the start if a file of any option is missing.
+
+In the character studio, the developer can preview the options. The studio edits
+and saves only the rig with the default options. To change another option, edit
+`rig.json`.
+
 ### The cast
 
 The content of a cartoon has a `cast`: the cast members, each with a name, the
 character or the prop of the library, and its `settings`. An actor can name a
 cast member in `cast`, and it keeps the asset of the cast member in `asset` too,
 so the code that needs only the rig doesn't look up the cast. The settings of an
-actor in its scene are in `overrides`. The settings are the size and the preset
-of each color setting, by the id of the setting. A setting that a level leaves
-out comes from the level above: an actor from its cast member, and a cast member
-from the library, which has the size 1 and the first preset of each color
+actor in its scene are in `overrides`. The settings are the size, the preset of
+each color setting and the option of each piece setting, by the id of the
+setting. A setting that a level leaves out comes from the level above: an actor
+from its cast member, and a cast member from the library, which has the size 1,
+the first preset of each color setting and the first option of each piece
 setting.
 
 `castScene` in `packages/renderer` works out the settings of each actor of a
@@ -538,9 +567,9 @@ Users have saved cartoons in the deployed app, so every change that breaks the
 saved cartoons needs a new version and a converter. The tests in
 `apps/web/src/format` keep a saved cartoon of version 1 that uses every field,
 and a list of the library ids that saved cartoons refer to, with the ids of the
-color settings and their presets. They fail when a change could break the saved
-cartoons. If they fail, add a new version and a converter instead of updating
-the tests.
+color settings and their presets, and of the piece settings and their options.
+They fail when a change could break the saved cartoons. If they fail, add a new
+version and a converter instead of updating the tests.
 
 Every save from the web app includes the version that the web app knows. If the
 version is older than the latest, the server refuses the save with 409, and the

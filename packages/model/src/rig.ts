@@ -622,6 +622,11 @@ export type JointedPartId =
 export interface JointedRig extends RigBase {
   kind: 'jointed';
   /**
+   * The pieces that the user can change, such as the head, in the order that
+   * the app shows them. Every option keeps the color settings of the rig.
+   */
+  pieceSettings?: PieceSetting[];
+  /**
    * The pivot of each part is the joint that it hangs from: the neck of the
    * heads, the waist of the torso, the hip of the skirt and the leg, the clasp
    * of the cloak, the shoulder, the ankle and the wrist.
@@ -755,6 +760,45 @@ export interface JointedHand {
      */
     angle: number;
   };
+}
+
+/** A piece of a character that the user can change, such as the head. */
+export interface PieceSetting {
+  /** A kebab-case name, unique within the rig, such as `head`. */
+  id: string;
+  /**
+   * The first option is the default. It is the rig as it is, so it has only an
+   * id. Saved cartoons refer to the options by id.
+   */
+  options: PieceOption[];
+}
+
+/**
+ * The fields of a rig that an option changes key by key. A key that the option
+ * leaves out stays as it is in the rig, and null removes it.
+ */
+interface MergedPatch {
+  parts?: Partial<Record<JointedPartId, RigPart | null>>;
+  scales?: Partial<Record<JointedPartId, number | Pt | null>>;
+  hanging?: Record<string, Hanging | null>;
+  colors?: Partial<Record<keyof JointedRig['colors'], string | null>>;
+}
+
+/** The fields that an option replaces whole. Null removes an optional one. */
+type ReplacedField = Exclude<
+  keyof JointedRig,
+  keyof MergedPatch | 'kind' | 'colorSettings' | 'pieceSettings'
+>;
+type ReplacedPatch = {
+  [K in ReplacedField]?: undefined extends JointedRig[K]
+    ? JointedRig[K] | null
+    : JointedRig[K];
+};
+
+/** One choice for a piece, as the changes that it makes to the rig. */
+export interface PieceOption extends MergedPatch, ReplacedPatch {
+  /** A kebab-case name, unique within the setting, such as `wise`. */
+  id: string;
 }
 
 /**

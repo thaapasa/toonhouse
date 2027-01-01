@@ -6,12 +6,13 @@
 // so a view of the whole stage would show the frame small. The editor opens
 // at the home view instead: the frame with a thin margin. The user can zoom
 // out from it to see the whole band.
-import type { Background, Pt } from '@toonhouse/model';
+import type { Background, Pt, Rig } from '@toonhouse/model';
 import {
   type Bounds,
   clamp,
   drawRig,
   partBounds,
+  pieceVariants,
   restClip,
 } from '@toonhouse/renderer';
 
@@ -43,10 +44,9 @@ export interface StageView {
   y: number;
 }
 
-/** The box of a character or a prop in its first clip, in its own pixels. */
-function rigBox(asset: RigAsset): Bounds | null {
-  const kind = asset.rig.kind;
-  const { node } = drawRig(asset.rig, restClip(kind).frameAt(0), {
+/** The box of a rig in its first clip, in its own pixels. */
+function rigBox(rig: Rig): Bounds | null {
+  const { node } = drawRig(rig, restClip(rig.kind).frameAt(0), {
     facing: 1,
   });
   return partBounds(node);
@@ -54,7 +54,7 @@ function rigBox(asset: RigAsset): Bounds | null {
 
 /**
  * How wide the band is on each side of the frame: the largest box of the
- * characters and props, at the size that the background gives the actors. So
+ * characters and props, with each option of their pieces, at the size that the background gives the actors. So
  * the largest actor fits in the band whole, outside the frame. The band is
  * never narrower than the margin of the home view.
  */
@@ -62,7 +62,7 @@ export function bandSize(bg: Background, rigs: readonly RigAsset[]): Pt {
   const s = bg.ground.actorScale;
   let x = bg.width * MARGIN.x;
   let y = bg.height * MARGIN.y;
-  for (const r of rigs) {
+  for (const r of rigs.flatMap((a) => pieceVariants(a.rig))) {
     const b = rigBox(r);
     if (!b) continue;
     x = Math.max(x, b.width * s);

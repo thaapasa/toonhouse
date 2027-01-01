@@ -62,6 +62,8 @@ asset files in the repo. See [Characters](characters.md).
 - [x] Developer can try the color presets of a character or a prop while a clip
       plays. The studio shows the character in them, but doesn't save the choice
       to the rig.
+- [x] Developer can preview the piece options of a character while a clip plays.
+      The choice isn't saved to the rig.
 - [x] The URL names the picked character or prop and the picked background, so
       that a reload shows them again.
 - [x] The studio isn't part of the production build.

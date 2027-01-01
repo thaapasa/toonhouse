@@ -75,7 +75,7 @@ const placed = (actors: Actor[], id: string, t: number) =>
   frame(actors, t).actors.find((p) => p.actor.id === id)!;
 const holdsOf = (actors: Actor[]) =>
   sceneHolds(castScene({ id: 's', background: 'b', actors }, []).actors, (a) =>
-    library.rig(a),
+    library.rig(a.asset),
   );
 const gap = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
 

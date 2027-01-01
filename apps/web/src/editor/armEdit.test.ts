@@ -29,7 +29,8 @@ import { moveActor, removeActor } from './sceneEdit.ts';
 
 const place: Place = {
   bg: testHills as Background,
-  rigOf: (a) => (a.kind === 'prop' ? lantern : explorer) as unknown as Rig,
+  rigOf: (a) =>
+    (a.asset.kind === 'prop' ? lantern : explorer) as unknown as Rig,
 };
 const actor = (id: string, x: number, more: Partial<Actor> = {}): Actor => ({
   id,

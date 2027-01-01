@@ -47,6 +47,7 @@ import {
   clearOverride,
   hasSetting,
   overrideColor,
+  overridePiece,
   overrideScale,
 } from './castEdit.ts';
 import type { FaceSelection } from './faceEdit.ts';
@@ -333,7 +334,7 @@ function ActorSection(props: Props & { actor: CastActor }) {
   const names = useNames();
   const { actor } = props;
   const member = castMemberOf(actor, props.cast);
-  const rig = rigAsset(actor.asset)?.rig;
+  const asset = rigAsset(actor.asset);
   const edit = (fn: (a: Actor) => Actor) =>
     props.onEdit((s) => updateActor(s, actor.id, fn));
   const move = (p: Partial<Pt>) =>
@@ -393,18 +394,22 @@ function ActorSection(props: Props & { actor: CastActor }) {
           ))}
         </div>
       </div>
-      {rig && (
+      {asset && (
         <>
           <h4>{tr('settings.title')}</h4>
           {member && <p className="muted small">{tr('settings.actorHint')}</p>}
           <SettingsFields
-            rig={rig}
+            asset={asset}
+            prefix={`actor-${actor.id}`}
             settings={actor.settings}
             isOverride={(key) => hasSetting(actor.overrides, key)}
             hasMember={member !== undefined}
             onScale={(v) => edit((a) => overrideScale(a, v))}
             onColor={(setting, preset) =>
               edit((a) => overrideColor(a, setting, preset))
+            }
+            onPiece={(setting, option) =>
+              edit((a) => overridePiece(a, setting, option))
             }
             onClear={(key) => edit((a) => clearOverride(a, key))}
           />

@@ -5,14 +5,18 @@ import {
   type Background,
   type Clip,
   EXPRESSION_KINDS,
+  type JointedRig,
   type Pt,
   type SkyArt,
 } from '@toonhouse/model';
 import {
+  type CastActor,
   clipsFor,
   drawnEyeOf,
   drawRig,
   drawScene,
+  pieceSettings,
+  pieceVariants,
   restClip,
   restingSky,
   SHARED_SKY,
@@ -22,7 +26,15 @@ import {
 import { describe, expect, it } from 'vitest';
 
 import { isTextKey } from '../i18n/index.tsx';
-import { BACKGROUNDS, CHARACTERS, LIBRARY, PROPS } from './index.ts';
+import {
+  actorAsset,
+  BACKGROUNDS,
+  CHARACTERS,
+  LIBRARY,
+  pieceAsset,
+  PROPS,
+  type RigAsset,
+} from './index.ts';
 
 const skySvgs = import.meta.glob<string>(
   ['../../../../assets/packs/*/sky/*.svg', '../../../../assets/sky/*.svg'],
@@ -45,10 +57,16 @@ function numbers(v: unknown): number[] {
 const frameTimes = (clip: Clip) =>
   Array.from({ length: Math.floor(clip.duration * 30) + 1 }, (_, i) => i / 30);
 
-const rigCases = [...CHARACTERS, ...PROPS].flatMap((asset) =>
-  clipsFor(asset.rig.kind).map(
-    (clip) => [`${asset.id} ${clip.id}`, asset.rig, clip] as const,
-  ),
+/** Each rig with its name, and with each other option of its pieces. */
+const variants = (assets: readonly RigAsset[]) =>
+  assets.flatMap(({ id, rig }) =>
+    pieceVariants(rig).map(
+      (r, i) => [i === 0 ? id : `${id} variant ${i}`, r] as const,
+    ),
+  );
+
+const rigCases = variants([...CHARACTERS, ...PROPS]).flatMap(([name, rig]) =>
+  clipsFor(rig.kind).map((clip) => [`${name} ${clip.id}`, rig, clip] as const),
 );
 
 describe('library rigs', () => {
@@ -100,32 +118,29 @@ describe('library rigs', () => {
 });
 
 describe('library faces', () => {
-  describe.each(CHARACTERS.map((c) => [c.id, c.rig] as const))(
-    '%s',
-    (_, rig) => {
-      it('draws every expression, talking or not, with finite numbers', () => {
-        for (const blink of [0, 1]) {
-          const frame = { ...restClip(rig.kind).frameAt(0), blink };
-          for (const kind of EXPRESSION_KINDS) {
-            for (const strength of [0.5, 1]) {
-              for (const open of [0, 0.5, 1]) {
-                const face = {
-                  talking: open > 0,
-                  open,
-                  expression: { [kind]: strength, neutral: 1 - strength },
-                };
-                const drawing = drawRig(rig, frame, { facing: 1, face });
-                for (const n of numbers(drawing))
-                  expect(Number.isFinite(n)).toBe(true);
-                // The numbers in the path data don't show to `numbers`.
-                expect(JSON.stringify(drawing)).not.toContain('NaN');
-              }
+  describe.each(variants(CHARACTERS))('%s', (_, rig) => {
+    it('draws every expression, talking or not, with finite numbers', () => {
+      for (const blink of [0, 1]) {
+        const frame = { ...restClip(rig.kind).frameAt(0), blink };
+        for (const kind of EXPRESSION_KINDS) {
+          for (const strength of [0.5, 1]) {
+            for (const open of [0, 0.5, 1]) {
+              const face = {
+                talking: open > 0,
+                open,
+                expression: { [kind]: strength, neutral: 1 - strength },
+              };
+              const drawing = drawRig(rig, frame, { facing: 1, face });
+              for (const n of numbers(drawing))
+                expect(Number.isFinite(n)).toBe(true);
+              // The numbers in the path data don't show to `numbers`.
+              expect(JSON.stringify(drawing)).not.toContain('NaN');
             }
           }
         }
-      });
-    },
-  );
+      }
+    });
+  });
 });
 
 /**
@@ -414,7 +429,60 @@ describe('library skies', () => {
   });
 });
 
+describe('the pieces of an asset', () => {
+  const elf = CHARACTERS.find((c) => c.id === 'fantasy/elf')!;
+  const dwarf = CHARACTERS.find((c) => c.id === 'fantasy/dwarf')!;
+  const head = { ...(dwarf.rig as JointedRig).parts.head };
+  head.svg = `../dwarf/${head.svg}`;
+  head.layers = [];
+  const asset: RigAsset = {
+    ...elf,
+    rig: {
+      ...(elf.rig as JointedRig),
+      pieceSettings: [
+        {
+          id: 'head',
+          options: [{ id: 'own' }, { id: 'dwarf', parts: { head } }],
+        },
+      ],
+    },
+  };
+
+  it('have SVG files of their own', () => {
+    expect(pieceAsset(asset, undefined)).toBe(asset);
+    expect(pieceAsset(asset, { head: 'own' })).toBe(asset);
+    const other = pieceAsset(asset, { head: 'dwarf' });
+    expect(other.files.head).toBe(dwarf.files.head);
+    expect(other.files.torso).toBe(elf.files.torso);
+    // The drawings keep what they have loaded by this object.
+    expect(pieceAsset(asset, { head: 'dwarf' })).toBe(other);
+  });
+
+  it('come from the settings of the actor', () => {
+    const actor: CastActor = {
+      id: 'a',
+      asset: { kind: 'character', id: elf.id },
+      at: { x: 0, y: 0 },
+      facing: 1,
+      actions: [],
+      settings: { scale: 1, colors: {}, pieces: { head: 'gone' } },
+    };
+    expect(actorAsset(actor)).toBe(elf);
+  });
+});
+
 describe('library texts', () => {
+  // The user picks the pieces by the names of the settings and the options.
+  it('has a name for every piece setting and its options', () => {
+    const keys = CHARACTERS.flatMap((c) =>
+      pieceSettings(c.rig).flatMap((s) => [
+        `pieceSetting.${s.id}`,
+        ...s.options.map((o) => `pieceOption.${s.id}.${o.id}`),
+      ]),
+    );
+    expect(keys.filter((key) => !isTextKey(key))).toEqual([]);
+  });
+
   // The user picks the colors by the names of the color settings.
   it('has a name for every color setting', () => {
     const ids = [...CHARACTERS, ...PROPS].flatMap(

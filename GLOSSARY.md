@@ -87,6 +87,11 @@ for something else or too vague.
   same in every part, so `skin` colors the head, the hands and the drawn limbs.
   Each role belongs to one character or prop, and isn't shared with others. Not:
   palette, color slot.
+- **Piece setting**: a setting for what a character is made of, such as its head
+  or its robe. It has a list of piece options, and the user picks one of them.
+- **Piece option**: one choice in a piece setting, such as the wise head of the
+  mage. It can change several parts of the rig, such as the head from the side
+  and from the front. Not: variant, or preset, which is for colors.
 - **Override**: a setting that an actor sets for one scene, instead of taking it
   from its cast member.
 - **Timeline**: the time axis of one scene. The cartoon has no timeline of its
@@ -190,7 +195,8 @@ for something else or too vague.
   the part of a slot, or one of its other layers, with the id `slot.layer`.
 - **Piece**: an image that the asset scripts cut from a generated parts sheet
   and redraw as SVG. A piece becomes a layer of a part when it goes on a rig.
-  The word belongs to the asset scripts in `assets/` and `prototypes/`.
+  The word belongs to the asset scripts in `assets/` and `prototypes/`, apart
+  from the piece settings of a character.
 - **Rubber hose**: an arm or a leg that the renderer draws as a bending line
   between two parts, instead of a traced part.
 - **Clip**: a short motion that a character or a prop can play, such as a walk

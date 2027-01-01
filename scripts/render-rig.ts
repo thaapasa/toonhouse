@@ -16,6 +16,7 @@ import type {
   Hand,
   JointedFrame,
   Matrix,
+  PieceChoice,
   Rig,
 } from '../packages/model/src/index.ts';
 import type { CastActor, DrawNode } from '../packages/renderer/src/index.ts';
@@ -27,6 +28,8 @@ import {
   drawRig,
   multiplyColor,
   partBounds,
+  pieceRig,
+  pieceSettings,
   presetColors,
   presetPatterns,
   sceneFrame,
@@ -59,6 +62,7 @@ Options:
   --talk <n>         How open the mouth is from the talking, from 0 to 1
   --blink <n>        How closed the eyes are, from 0 to 1
   --colors <list>    Color presets, such as hair=black,jacket=red
+  --pieces <list>    Options of the piece settings, such as head=classic
   --box <x,y,w,h>    What to show, in rig pixels from the ground point
                      (default: the whole character)
   --scale <n>        Image pixels for each rig pixel (default: 1)
@@ -81,6 +85,7 @@ const { values: o, positionals } = parseArgs({
     talk: { type: 'string', default: '0' },
     blink: { type: 'string' },
     colors: { type: 'string' },
+    pieces: { type: 'string' },
     box: { type: 'string' },
     scale: { type: 'string', default: '1' },
     columns: { type: 'string' },
@@ -96,9 +101,24 @@ if (o.help || !folder || !output) {
   process.exit(o.help ? 0 : 1);
 }
 
-async function readRig(folder: string) {
+/** The choices of a list such as `hair=black,jacket=red`. */
+const choices = (list: string | undefined): Record<string, string> =>
+  Object.fromEntries(
+    (list ?? '')
+      .split(',')
+      .filter(Boolean)
+      .map((c) => c.split('=') as [string, string]),
+  );
+
+async function readRig(folder: string, pieces: PieceChoice = {}) {
   const file = join(folder, 'rig.json');
-  const rig = JSON.parse(await readFile(file, 'utf8')) as Rig;
+  const base = JSON.parse(await readFile(file, 'utf8')) as Rig;
+  for (const [id, option] of Object.entries(pieces)) {
+    const setting = pieceSettings(base).find((s) => s.id === id);
+    if (!setting?.options.some((o) => o.id === option))
+      throw new Error(`${file} has no piece option ${id}=${option}`);
+  }
+  const rig = pieceRig(base, pieces);
   const sources: Record<string, string> = {};
   for (const [id, part] of Object.entries(rig.parts)) {
     const read = (svg: string) => readFile(resolve(dirname(file), svg), 'utf8');
@@ -109,13 +129,8 @@ async function readRig(folder: string) {
   return { rig, sources };
 }
 
-const { rig: library, sources } = await readRig(folder);
-const choice = Object.fromEntries(
-  (o.colors ?? '')
-    .split(',')
-    .filter(Boolean)
-    .map((c) => c.split('=') as [string, string]),
-);
+const { rig: library, sources } = await readRig(folder, choices(o.pieces));
+const choice = choices(o.colors);
 const colors = presetColors(library, choice);
 const rig = colorRig(library, colors);
 let art: PartArt = {
@@ -180,7 +195,7 @@ const waves = o.wave.map((text, i): ArmAction => {
 /** The character with its props, as a scene draws them. */
 function withProps(t: number) {
   const [x = 0, y = 0] = o['prop-at'].split(',').map(Number);
-  const settings = { colors: {}, scale: 1 };
+  const settings = { colors: {}, pieces: {}, scale: 1 };
   const actor = {
     id: 'a',
     asset: { kind: 'character' as const, id: 'a' },
@@ -260,7 +275,7 @@ function frameAt(t: number): { frame: ClipFrame; x: number; facing: 1 | -1 } {
     at: { x: 0, y: 0 },
     facing,
     actions,
-    settings: { colors: {}, scale: 1 },
+    settings: { colors: {}, pieces: {}, scale: 1 },
   } as unknown as CastActor;
   const state = actorStateAt(actor, rig.kind, BG, t);
   const clip = clipOf(rig.kind, state.clip);

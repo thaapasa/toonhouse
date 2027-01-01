@@ -6,7 +6,8 @@
   "hair": {
     "roles": ["hair"],
     "presets": [
-      "white",
+      "ash",
+      "white=#eeebe4/#c9c4bc",
       "gray",
       "light-blond",
       "blond",
@@ -20,7 +21,8 @@
   "beard": {
     "roles": ["beard"],
     "presets": [
-      "white",
+      "ash",
+      "white=#eeebe4/#c9c4bc",
       "gray",
       "light-blond",
       "blond",
@@ -34,8 +36,8 @@
   "eyes": {
     "roles": ["iris"],
     "presets": [
-      "blue",
       "gray",
+      "blue",
       "green",
       "hazel",
       "brown",
@@ -46,7 +48,8 @@
   "robe": {
     "roles": ["robe"],
     "presets": [
-      "blue",
+      "gray-blue",
+      "blue=#2b4f94/#1c3769",
       "gray",
       "white",
       "red",
@@ -74,7 +77,8 @@
   "hat": {
     "roles": ["hat"],
     "presets": [
-      "blue",
+      "gray-blue",
+      "blue=#2b4f94/#1c3769",
       "gray",
       "white",
       "red",

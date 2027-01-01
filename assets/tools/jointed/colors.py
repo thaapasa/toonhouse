@@ -10,7 +10,8 @@ The first preset is the drawing as it is, with the colors of `redraw/roles.json`
 The others give their color to each of the roles. A color comes from the list
 below by its name, or after a `=`. If a role has a `-shadow` role, that one gets
 a darker color, and a `-light` role gets a lighter one. Skin also colors the
-blush and the lower lip.
+blush and the lower lip. To set the darker color too, write both colors, such as
+`white=#eeebe4/#c9c4bc`.
 """
 
 import colorsys
@@ -25,7 +26,7 @@ SKIN = {
 HAIR = {
     "black": "#2b2423", "espresso": "#38251c", "brown": "#6e4526", "auburn": "#8a3f22",
     "red": "#c2552a", "blond": "#dfb458", "light-blond": "#f0d894", "gray": "#9a9b9e",
-    "white": "#e9e6de", "blue": "#3f6fb8", "green": "#4c8a50", "pink": "#dc7fa4",
+    "white": "#e9e6de", "ash": "#9b958d", "blue": "#3f6fb8", "green": "#4c8a50", "pink": "#dc7fa4",
 }  # fmt: skip
 EYES = {
     "black": "#1d1714", "dark-brown": "#4a2812", "brown": "#7a4418", "hazel": "#8d6a28",
@@ -38,6 +39,7 @@ CLOTH = {
     "purple": "#6f479e", "plum": "#5d3350", "pink": "#e08aa8", "brown": "#7a5030",
     "dark-brown": "#50331f", "tan": "#b98a54", "khaki": "#c49e67", "cream": "#f2e6c8",
     "white": "#f3f1ea", "gray": "#8b9096", "charcoal": "#4a4e55", "black": "#2f2f35",
+    "gray-blue": "#566880",
 }  # fmt: skip
 METAL = {
     "steel": "#a9b4bf", "silver": "#cdd6de", "iron": "#6f7780", "black": "#3a3d44",
@@ -91,6 +93,7 @@ def main(folder):
         presets = []
         for i, preset in enumerate(data["presets"]):
             name, _, color = preset.partition("=")
+            color, _, dark = color.partition("/")
             color = color or palette.get(name)
             colors = {}
             for role in data["roles"]:
@@ -98,7 +101,7 @@ def main(folder):
                     sys.exit(f"{setting}: no color for {name}, write {name}=#rrggbb")
                 colors[role] = color
                 if f"{role}-shadow" in drawn:
-                    colors[f"{role}-shadow"] = color and shadow(color, setting)
+                    colors[f"{role}-shadow"] = dark or (color and shadow(color, setting))
                 if f"{role}-light" in drawn:
                     colors[f"{role}-light"] = color and mix(color, "#ffffff", 0.5)
                 if role == "skin":

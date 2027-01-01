@@ -7,6 +7,7 @@ import type {
   ActorSettings,
   CastMember,
   ColorChoice,
+  PieceChoice,
   Scene,
 } from '@toonhouse/model';
 
@@ -15,6 +16,8 @@ export interface Settings {
   scale: number;
   /** Only the color settings that some level sets. The rest use the library. */
   colors: ColorChoice;
+  /** Only the piece settings that some level sets. The rest use the library. */
+  pieces: PieceChoice;
 }
 
 /** An actor with its settings worked out. */
@@ -37,11 +40,20 @@ export function mergeSettings(
 ): ActorSettings {
   const scale = top?.scale ?? base?.scale;
   const colors = { ...base?.colors, ...top?.colors };
+  const pieces = { ...base?.pieces, ...top?.pieces };
   return {
     ...(scale !== undefined && { scale }),
     ...(Object.keys(colors).length > 0 && { colors }),
+    ...(Object.keys(pieces).length > 0 && { pieces }),
   };
 }
+
+/** The settings with the defaults of the library for what they leave out. */
+export const fullSettings = (s: ActorSettings): Settings => ({
+  scale: s.scale ?? DEFAULT_SCALE,
+  colors: s.colors ?? {},
+  pieces: s.pieces ?? {},
+});
 
 /** The cast member that an actor uses, if the cast has it. */
 export const castMemberOf = (
@@ -59,7 +71,7 @@ export function actorSettings(
   cast: readonly CastMember[] | undefined,
 ): Settings {
   const s = mergeSettings(castMemberOf(actor, cast)?.settings, actor.overrides);
-  return { scale: s.scale ?? DEFAULT_SCALE, colors: s.colors ?? {} };
+  return fullSettings(s);
 }
 
 export const castActor = (

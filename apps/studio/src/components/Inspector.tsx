@@ -1,4 +1,4 @@
-import type { Pt, Rig } from '@toonhouse/model';
+import type { PieceChoice, Pt, Rig } from '@toonhouse/model';
 import type { ColorChoice } from '@toonhouse/renderer';
 import { useState } from 'react';
 
@@ -19,6 +19,7 @@ import { ColorPanel } from './ColorPanel.tsx';
 import { DrawOrderPanel } from './DrawOrderPanel.tsx';
 import { FacePanel } from './FacePanel.tsx';
 import { ArrowIcon, TurnIcon } from './icons.tsx';
+import { PiecePanel } from './PiecePanel.tsx';
 import { TuningPanel } from './TuningPanel.tsx';
 
 export type SaveStatus =
@@ -31,6 +32,11 @@ const STEPS = [1, 5, 10] as const;
 
 interface Props {
   rig: Rig;
+  /**
+   * False while the rig has pieces other than the default ones. Then the panels
+   * that change the rig don't show.
+   */
+  editable: boolean;
   target: RigTarget | null;
   onTarget(target: RigTarget | null): void;
   /** Moves the selected point to `p`. */
@@ -48,6 +54,9 @@ interface Props {
   /** The color presets that the views preview. They aren't saved. */
   colorChoice: ColorChoice;
   onColorChoice(choice: ColorChoice): void;
+  /** The options of the piece settings that the views preview. */
+  pieceChoice: PieceChoice;
+  onPieceChoice(choice: PieceChoice): void;
   dirty: boolean;
   status: SaveStatus;
   onSave(): void;
@@ -57,7 +66,7 @@ interface Props {
 const fmt = (p: Pt) => `${p.x}, ${p.y}`;
 
 export function Inspector(props: Props) {
-  const { rig, target, dirty, status } = props;
+  const { rig, editable, target, dirty, status } = props;
   const { tr } = useI18n();
   const names = useRigNames();
   const [step, setStep] = useState<number>(1);
@@ -123,12 +132,17 @@ export function Inspector(props: Props) {
         )}
       </div>
 
-      {tab === 'tuning' && (
+      {!editable && tab !== 'colors' && (
+        <div className="inspector-body">
+          <div className="hint">{tr('piecesReadOnly')}</div>
+        </div>
+      )}
+      {editable && tab === 'tuning' && (
         <div className="inspector-body">
           <TuningPanel rig={rig} onRig={props.onRig} />
         </div>
       )}
-      {tab === 'face' && (
+      {editable && tab === 'face' && (
         <div className="inspector-body">
           <FacePanel
             rig={rig}
@@ -138,13 +152,18 @@ export function Inspector(props: Props) {
           />
         </div>
       )}
-      {tab === 'drawOrder' && (
+      {editable && tab === 'drawOrder' && (
         <div className="inspector-body">
           <DrawOrderPanel rig={rig} onRig={props.onRig} />
         </div>
       )}
       {tab === 'colors' && (
         <div className="inspector-body">
+          <PiecePanel
+            rig={rig}
+            choice={props.pieceChoice}
+            onChoice={props.onPieceChoice}
+          />
           <ColorPanel
             rig={rig}
             choice={props.colorChoice}
@@ -153,7 +172,7 @@ export function Inspector(props: Props) {
         </div>
       )}
       {/* Hidden rather than removed, so that it keeps its scroll position. */}
-      <div className="inspector-body" hidden={tab !== 'rig'}>
+      <div className="inspector-body" hidden={!editable || tab !== 'rig'}>
         <section className="inspector-section">
           <div className="section-title">{tr('selected')}</div>
           {found ? (

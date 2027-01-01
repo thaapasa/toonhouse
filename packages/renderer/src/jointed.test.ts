@@ -372,7 +372,7 @@ describe('actions one after another', () => {
       asset: { kind: 'character', id: 'x' },
       at: { x: 100, y: 700 },
       facing: 1,
-      settings: { scale: 1, colors: {} },
+      settings: { scale: 1, colors: {}, pieces: {} },
       actions,
     };
     const state = actorStateAt(actor, 'jointed', ground, t);

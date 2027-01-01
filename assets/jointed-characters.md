@@ -107,7 +107,19 @@ tall as these from the ground to the top of the hair:
 
 ### 1. Generate the images
 
-Look at the concept art of the character first. Write `$X/redraw/prompts.json`:
+Look at the concept art of the character first. The faces of the pack have
+character, but they are pleasant to look at:
+
+- Give each face its own shape, nose, brows, and age. Faces that are all smooth
+  and even look like manga art.
+- The neutral face is calm and kind. Ask for "relaxed eyebrows", and avoid words
+  such as "stern" and "fierce", which give an angry face.
+- Ask for "modest natural eyes with small irises", not for large or friendly
+  eyes.
+- Draw no blush. The nose has the color of the skin, never red.
+- Ask for "very few lines inside the face". Many wrinkles make the face ugly.
+
+Write `$X/redraw/prompts.json`:
 
 ```json
 {
@@ -417,13 +429,18 @@ $E right 616 570 132 100 --line 0.14 --rig $X/rig.json
 ```
 
 The numbers are the middle, the width, and the height of the white of the eye.
-Make the eyes 20 to 30% larger than in the image, and check that the white shows
-on both sides of the iris at the size of the stage. Use `--lash 0` for a man.
+Keep the eyes at the size that they have in the image, because larger eyes make
+the face look cute. Use `--shape calm` for a natural eye with a low outer
+corner, a small `--glint`, such as 0.16, and `--iris 0.5`, so that the lids
+cover the edge of the iris. Use `--lash 0` for a man. The mage has an example in
+his [log](packs/fantasy/characters/mage/LOG.md). Check that the white shows at
+the size of the stage.
 
 Then set by hand, in `face` and in `faceFront`:
 
 - `brow`: the middle, the length, the angle, the arch, and the width. A dwarf or
-  an old mage has a wide brow. The color role of the brow is in `colorRoles`.
+  an old mage has a wide brow. The color role of the brow is in `colorRoles`. If
+  the hair has almost the brightness of the skin, use `hair-shadow`.
 - `mouth`: the corners `back` and `front`, and `control` for the curve. In the
   side view, `front` is on the outline of the lips.
 - `turn`: the ellipse of the face on each head, and `slide`, how far the face
@@ -457,8 +474,9 @@ python3 assets/tools/jointed/colors.py $X
 
 Every character needs settings for the skin, the hair, the eyes, each piece of
 clothing, and the outline. Give each 5 to 9 presets. The names of the ready-made
-colors are at the top of `colors.py`. Setting ids and preset ids are permanent
-after the character is in the app. Reuse the ids of other characters, which have
+colors are at the top of `colors.py`. To set the shadow of a color too, write
+`white=#eeebe4/#c9c4bc`. Setting ids and preset ids are permanent after the
+character is in the app. Reuse the ids of other characters, which have
 translations already.
 
 ### 9. Check
@@ -504,6 +522,53 @@ run `sheet.py` again.
 4. Commit the SVGs, `rig.json`, `LOG.md`, and `redraw/`. Leave out the PNG
    files.
 5. Run `pnpm typecheck`, `pnpm lint`, `pnpm format:check`, and `pnpm test`.
+
+## Add another head
+
+The user can pick the head of a character if `rig.json` has more than one. The
+mage has an example. The first option is the rig as it is, and each of the
+others lists what it changes:
+
+```json
+{
+  "pieceSettings": [
+    {
+      "id": "head",
+      "options": [
+        { "id": "wise" },
+        {
+          "id": "classic",
+          "parts": { "head": {}, "headFront": {} },
+          "scales": { "head": 0.215, "headFront": 0.215 },
+          "hanging": { "head.beard": {}, "headFront.beard": {} },
+          "face": {},
+          "faceFront": {},
+          "turn": {}
+        }
+      ]
+    }
+  ]
+}
+```
+
+The objects that are empty here have the same content as in the rig. `parts`,
+`scales`, `hanging`, and `colors` change only the keys that the option lists,
+and `null` removes a key. Any other field replaces the whole field of the rig.
+Leave out what doesn't differ.
+
+1. Name the pieces `head-<option>` and `head-<option>-front`, and their layers
+   `head-<option>-hat` and so on. Write a function for each view in `prep.py`.
+2. Use the color roles and the layer ids of the other head, so that the color
+   settings and the draw order work for both.
+3. Set the pivot and the scale so that the neck, the eyes, and the mouth are at
+   about the same place on the body as those of the other head.
+4. Draw the head with `pnpm render-rig $X out.png --pieces head=<option>`. Check
+   the head in both views, with each expression, in the bow, and in the wave.
+   `sheet.py` draws only the first option.
+
+Option ids are permanent after the character is in the app, like preset ids. To
+change the default head of a character that is in the app, keep the old one as
+an option.
 
 ## Usual mistakes
 

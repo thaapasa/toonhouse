@@ -489,6 +489,11 @@ export const fi: Texts = {
   'motion.hipHeight': 'Lonkkien korkeus',
   'motion.feetOffset': 'Jalat eteenpäin',
   'motion.groundOffset': 'Ylös maasta',
+  'pieceSetting.head': 'Pää',
+  'pieceOption.head.wise': 'Viisas',
+  'pieceOption.head.classic': 'Klassinen',
+  piecesReadOnly:
+    'Esikatselussa on muita kuin oletusosia. Muokkaa rigiä valitsemalla Värit-välilehdeltä jokaisen osan ensimmäinen vaihtoehto.',
   colors: 'Värit',
   colorsHint:
     'Kokeile hahmon värivalintoja. Studio näyttää ne, mutta ei tallenna niitä rigiin.',
@@ -515,6 +520,8 @@ export const fi: Texts = {
   'color.black': 'Musta',
   'color.white': 'Valkoinen',
   'color.gray': 'Harmaa',
+  'color.ash': 'Tuhkanharmaa',
+  'color.gray-blue': 'Harmaansininen',
   'color.blue': 'Sininen',
   'color.navy': 'Tummansininen',
   'color.green': 'Vihreä',

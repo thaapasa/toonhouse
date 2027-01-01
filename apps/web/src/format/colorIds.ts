@@ -447,6 +447,7 @@ export const colorIds: Record<string, Record<string, string[]>> = {
   'fantasy/mage': {
     skin: ['tan', 'pale', 'light', 'olive', 'brown', 'dark-brown', 'deep'],
     hair: [
+      'ash',
       'white',
       'gray',
       'light-blond',
@@ -458,6 +459,7 @@ export const colorIds: Record<string, Record<string, string[]>> = {
       'blue',
     ],
     beard: [
+      'ash',
       'white',
       'gray',
       'light-blond',
@@ -470,6 +472,7 @@ export const colorIds: Record<string, Record<string, string[]>> = {
     ],
     eyes: ['blue', 'gray', 'green', 'hazel', 'brown', 'dark-brown', 'violet'],
     robe: [
+      'gray-blue',
       'blue',
       'gray',
       'white',
@@ -491,6 +494,7 @@ export const colorIds: Record<string, Record<string, string[]>> = {
       'green',
     ],
     hat: [
+      'gray-blue',
       'blue',
       'gray',
       'white',

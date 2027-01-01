@@ -12,7 +12,9 @@ import {
   castFromActor,
   castUsers,
   clearOverride,
+  hasSetting,
   overrideColor,
+  overridePiece,
   overrideScale,
   removeCastMember,
   savedName,
@@ -23,7 +25,11 @@ const member: CastMember = {
   id: 'm',
   name: 'Grandma',
   asset,
-  settings: { scale: 1.4, colors: { hair: 'white', dress: 'blue' } },
+  settings: {
+    scale: 1.4,
+    colors: { hair: 'white', dress: 'blue' },
+    pieces: { head: 'classic' },
+  },
 };
 const actor = (id: string, a: Partial<Actor> = {}): Actor => ({
   id,
@@ -49,6 +55,13 @@ describe('overrides', () => {
     const red = overrideColor(a, 'dress', 'red');
     expect(red.overrides).toEqual({ colors: { dress: 'red' } });
     expect(clearOverride(red, { type: 'color', id: 'dress' })).toEqual(a);
+    const old = overridePiece(a, 'head', 'classic');
+    expect(old.overrides).toEqual({ pieces: { head: 'classic' } });
+    expect(hasSetting(old.overrides, { type: 'piece', id: 'head' })).toBe(true);
+    expect(hasSetting(old.overrides, { type: 'color', id: 'head' })).toBe(
+      false,
+    );
+    expect(clearOverride(old, { type: 'piece', id: 'head' })).toEqual(a);
     const big = overrideScale(a, 2);
     expect(clearOverride(big, { type: 'scale' })).toEqual(a);
   });
@@ -86,7 +99,11 @@ describe('removing a cast member', () => {
 describe('a cast member from an actor', () => {
   it('takes the settings of the actor, which then has no overrides', () => {
     const a = actor('a', {
-      overrides: { scale: 0.7, colors: { hair: 'red' } },
+      overrides: {
+        scale: 0.7,
+        colors: { hair: 'red' },
+        pieces: { head: 'wise' },
+      },
     });
     const b = actor('b', { overrides: { scale: 2 } });
     const before = content([[a, b]]);
@@ -94,7 +111,11 @@ describe('a cast member from an actor', () => {
     expect(member).toMatchObject({
       name: 'Mum',
       asset,
-      settings: { scale: 0.7, colors: { hair: 'red' } },
+      settings: {
+        scale: 0.7,
+        colors: { hair: 'red' },
+        pieces: { head: 'wise' },
+      },
     });
     const [na, nb] = after.scenes[0]!.actors;
     expect(na).toEqual({ ...actor('a'), cast: member!.id });

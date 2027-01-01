@@ -5,13 +5,16 @@
 """Prints the data of an eye for `face` or `faceFront.eyes` in a rig.json.
 
 Usage: uv run --script assets/tools/jointed/eye.py side|left|right <x> <y> \
-  <width> <height> [--iris 0.46] [--line 0.1] [--lash 0.13] [--rig <rig.json>]
+  <width> <height> [--iris 0.46] [--line 0.1] [--lash 0.13] \
+  [--shape round|calm] [--glint 0.24] [--rig <rig.json>]
 
 `x` and `y` are the middle of the white, in head pixels. `side` is the eye of
 the side view, and `left` and `right` are the eyes of the front view as they are
 in the picture. `--iris` is the radius of the iris, `--line` the width of the
 upper line and `--lash` the length of the lash at the outer corner, all against
-the height. Use `--lash 0` for a man. With `--rig`, the script writes the data
+the height. Use `--lash 0` for a man. `--shape calm` is a small, natural eye with
+a low outer corner, and the lids cover the edge of the iris. `--glint` is the
+radius of the white dot against the iris, and 0 leaves the dot out. With `--rig`, the script writes the data
 into the rig and keeps the brow and the mouth that are there.
 """
 
@@ -29,6 +32,8 @@ for name in ("x", "y", "width", "height"):
 p.add_argument("--iris", type=float, default=0.46)
 p.add_argument("--line", type=float, default=0.1)
 p.add_argument("--lash", type=float, default=0.13)
+p.add_argument("--shape", choices=["round", "calm"], default="round")
+p.add_argument("--glint", type=float, default=0.24)
 p.add_argument("--rig", type=Path)
 a = p.parse_args()
 
@@ -70,6 +75,17 @@ else:
     front = [(0.32, -0.48), (0.46, -0.16), (0.5, 0.18)]
     lower = [(0.36, 0.44), (-0.3, 0.6), (-0.5, 0.06)]
     look, narrow = 0.03, 1
+if a.shape == "calm":
+    if a.view == "side":
+        upper = [(-0.5, 0.26), (-0.3, -0.08), (0.02, -0.4), (0.44, -0.5)]
+        front = [(0.5, -0.2), (0.5, 0.2), (0.42, 0.5)]
+        lower = [(0.1, 0.52), (-0.26, 0.42), (-0.5, 0.26)]
+        look, narrow = 0.34, 0.56
+    else:
+        upper = [(-0.5, 0.26), (-0.38, -0.14), (-0.14, -0.52), (0.07, -0.5)]
+        front = [(0.27, -0.48), (0.42, -0.1), (0.5, 0.3)]
+        lower = [(0.3, 0.52), (-0.26, 0.58), (-0.5, 0.26)]
+        look = 0.04
 shape = (
     text("M", at(*upper[0]))
     + text("C", *[at(*q) for q in upper[1:]])
@@ -129,6 +145,9 @@ box = {
     "rx": round(float(high[0] - low[0]) / 2, 1),
     "ry": round(float(high[1] - low[1]) / 2, 1),
 }
+glint = circle(
+    look - flip * 0.3 * narrow * r / W, -0.02 - 0.36 * r / H, a.glint * r, a.glint * r
+)
 data = {
     "eye": box,
     "eyeClip": clip,
@@ -138,9 +157,7 @@ data = {
         "shape": shape,
         "iris": circle(look, -0.02, narrow * r, r),
         "pupil": circle(look, -0.02, narrow * 0.52 * r, 0.52 * r),
-        "glint": circle(look - 0.3 * narrow * r / W, -0.02 - 0.36 * r / H, 0.24 * r, 0.24 * r)
-        if flip == 1
-        else circle(look + 0.3 * narrow * r / W, -0.02 - 0.36 * r / H, 0.24 * r, 0.24 * r),
+        **({"glint": glint} if a.glint else {}),
         "pupilAt": {"x": middle[0], "y": middle[1]},
         "lines": lines,
         "grow": {"x": 0.06, "y": 0.18},

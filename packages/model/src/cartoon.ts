@@ -56,6 +56,13 @@ export const emptyContent = (): CartoonContent => ({
 export type ColorChoice = Record<string, string>;
 
 /**
+ * The option that the user picked for each piece setting, by setting id, such
+ * as `{ "head": "classic" }`. A setting that it leaves out uses the option of
+ * the level above it, and in the library the first option.
+ */
+export type PieceChoice = Record<string, string>;
+
+/**
  * The settings of a character or a prop that the user can change. Each one
  * that is left out comes from the level above: an actor from its cast member,
  * and a cast member from the library.
@@ -65,6 +72,8 @@ export interface ActorSettings {
   scale?: number;
   /** Each color setting is a setting of its own. */
   colors?: ColorChoice;
+  /** Each piece setting is a setting of its own. */
+  pieces?: PieceChoice;
 }
 
 /**

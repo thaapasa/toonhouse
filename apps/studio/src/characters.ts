@@ -21,18 +21,25 @@ const svgs = import.meta.glob<string>(
 
 export interface Character {
   id: string;
+  /** The rig file, relative to this folder. */
+  path: string;
   /** The rig file, relative to the repo root. */
   file: string;
   rig: Rig;
   parts: PartSources;
 }
 
+/** The SVG layers of `rig`, which is the rig of `c` in other pieces. */
+export const partsOf = (c: Character, rig: Rig): PartSources =>
+  rigSources(rig, assetFolder(c.path).dir, svgs);
+
 /** The path of a file in assets/, relative to the repo root. */
 export const repoPath = (path: string) => path.replace(/^(\.\.\/)+/, '');
 
 function load(path: string, rig: Rig): Character {
   const { dir, id } = assetFolder(path);
-  return { id, file: repoPath(path), rig, parts: rigSources(rig, dir, svgs) };
+  const parts = rigSources(rig, dir, svgs);
+  return { id, path, file: repoPath(path), rig, parts };
 }
 
 const loadAll = (rigs: Record<string, Rig>) =>

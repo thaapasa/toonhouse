@@ -2,7 +2,6 @@
 // has put down. An arm action gives only when it starts and how long it takes,
 // and the rest follows from the actions of all the actors.
 import type {
-  ActorAsset,
   ArmAction,
   ArmLayer,
   Background,
@@ -76,16 +75,14 @@ const putTime = (grab: number, end: number) => Math.max(grab, end - REACH_TIME);
  */
 export function sceneHolds(
   actors: readonly CastActor[],
-  rigOf: (asset: ActorAsset) => Rig | undefined,
+  rigOf: (actor: CastActor) => Rig | undefined,
 ): Hold[] {
   const holds: Hold[] = [];
   let props: Map<string, CastActor> | null = null;
   for (const holder of actors) {
-    if (!holder.arms?.length || !hasArms(rigOf(holder.asset))) continue;
+    if (!holder.arms?.length || !hasArms(rigOf(holder))) continue;
     props ??= new Map(
-      actors
-        .filter((a) => rigOf(a.asset)?.kind === 'prop')
-        .map((a) => [a.id, a]),
+      actors.filter((a) => rigOf(a)?.kind === 'prop').map((a) => [a.id, a]),
     );
     const own = sortedArms(holder.arms).flatMap((action) => {
       const prop = action.type === 'hold' && props!.get(action.prop);
@@ -242,17 +239,17 @@ export interface HoldsAt {
 
 export function holdsAt(
   holds: readonly Hold[],
-  rigOf: (asset: ActorAsset) => Rig | undefined,
+  rigOf: (actor: CastActor) => Rig | undefined,
   bg: Background,
   t: number,
 ): HoldsAt {
   const states = new Map<string, { at: Pt; facing: 1 | -1; scale: number }>();
   const bodies = new Map<string, Body & { shoulder: number }>();
-  const propRig = (a: CastActor) => rigOf(a.asset) as PropRig;
+  const propRig = (a: CastActor) => rigOf(a) as PropRig;
   const bodyFor = (a: CastActor) => {
     let body = bodies.get(a.id);
     if (!body) {
-      const rig = rigOf(a.asset) as JointedRig;
+      const rig = rigOf(a) as JointedRig;
       const b = bodyOf(rig);
       bodies.set(a.id, (body = { ...b, shoulder: shoulderHeight(rig, b) }));
     }
@@ -398,8 +395,7 @@ export function holdsAt(
       return last ? holdingOf(last).to : prop;
     },
     arms(holder) {
-      if (!holder.arms?.length || !hasArms(rigOf(holder.asset)))
-        return undefined;
+      if (!holder.arms?.length || !hasArms(rigOf(holder))) return undefined;
       const layers: ArmLayers = {};
       const push = (hand: Hand, layer: ArmLayer) =>
         (layers[hand] ??= []).push(layer);

@@ -42,6 +42,12 @@ with the [character studio](studio.md).
       in code, so it stays sharp and moves with the part.
 - [x] If a character gets new parts, a saved cartoon still shows its actors in
       the colors that the user picked.
+- [x] A character can have piece settings, such as the head, and the user picks
+      one piece option for each. The first option is the default.
+- [x] The color presets that the user picked stay when the user changes a piece,
+      and they color every piece option.
+- [x] The mage has a piece setting for the head.
+- [ ] A character has piece settings for its other pieces too, such as the robe.
 - [x] Each layer of a character has its own place in the draw order, so the
       front hair can be in front of the arms while the back hair is behind the
       torso.

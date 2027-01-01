@@ -15,5 +15,6 @@ export type { PartSymbolsProps } from './PartSymbols.tsx';
 export { PartSymbols } from './PartSymbols.tsx';
 export { BENT_UNIT } from './paths.ts';
 export { patternIcon } from './patterns.ts';
+export { colorsSomething } from './roles.ts';
 export type { Playback, PlaybackOptions } from './usePlayback.ts';
 export { usePlayback } from './usePlayback.ts';

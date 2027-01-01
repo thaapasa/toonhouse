@@ -184,6 +184,7 @@ function CastPanel(props: Props) {
                   <RigPicture
                     asset={asset}
                     colors={m.settings.colors}
+                    pieces={m.settings.pieces}
                     prefix={`cast-${m.id}`}
                   />
                 )}

@@ -82,6 +82,10 @@ export const CONTENT_LIMITS = {
   castMembers: 1000,
   /** The color settings of one character or prop. */
   colorSettings: 100,
+  /** The ids of the piece settings and their options of the library. */
+  pieceId: 64,
+  /** The piece settings of one character or prop. */
+  pieceSettings: 100,
   scenes: 1000,
   actors: 1000,
   actions: 10_000,
@@ -133,11 +137,19 @@ const Asset = z.looseObject({
 // the first preset for it.
 const ColorId = z.string().min(1).max(L.colorId);
 
+// The ids of the piece settings and their options come from the library too, and
+// an unknown id gives the first option.
+const PieceId = z.string().min(1).max(L.pieceId);
+
 const Settings = z.looseObject({
   scale: range(L.scale).exactOptional(),
   colors: z
     .record(ColorId, ColorId)
     .refine((c) => Object.keys(c).length <= L.colorSettings)
+    .exactOptional(),
+  pieces: z
+    .record(PieceId, PieceId)
+    .refine((p) => Object.keys(p).length <= L.pieceSettings)
     .exactOptional(),
 });
 

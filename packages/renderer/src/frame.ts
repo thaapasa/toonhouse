@@ -53,12 +53,13 @@ import { faceAt } from './faces.ts';
 import { type Hold, holdsAt, sceneHolds } from './hold.ts';
 import type { ArmLayers, HeldProp } from './jointed/arms.ts';
 import { clamp, multiply, transformPoint } from './math.ts';
+import { pieceRig } from './pieces.ts';
 import { type ActorState, actorStateAt, walkArrival } from './scene.ts';
 import { type SkyWeather, skyWeatherAt } from './skyDraw.ts';
 
 /** The library assets that a scene refers to. */
 export interface Library {
-  /** The rig of a character or a prop, or `undefined` if the library doesn't have it. */
+  /** The rig of a character or a prop in its default pieces, or `undefined` if the library doesn't have it. */
   rig(asset: ActorAsset): Rig | undefined;
   /** A background by its id, or `undefined` if the library doesn't have it. */
   background(id: string): Background | undefined;
@@ -79,10 +80,19 @@ export const actorKind = (
   asset: ActorAsset,
 ): ClipKind | null => library.rig(asset)?.kind ?? null;
 
+/** The rig of an actor with its pieces, or `undefined` if the library doesn't have it. */
+export function actorRig(
+  library: Pick<Library, 'rig'>,
+  actor: Pick<CastActor, 'asset' | 'settings'>,
+): Rig | undefined {
+  const rig = library.rig(actor.asset);
+  return rig && pieceRig(rig, actor.settings.pieces);
+}
+
 /** An actor at the time of the frame, on the ground layer. */
 export interface PlacedActor {
   actor: CastActor;
-  /** The rig as the library has it, without the colors of the actor. */
+  /** The rig with the pieces of the actor, but without the colors of the actor. */
   rig: Rig;
   /** The colors of the color roles of the actor, to paint its parts with. */
   colors: RoleColors;
@@ -254,7 +264,7 @@ function placeActors(
   t: number,
   wind: number,
 ): PlacedActor[] {
-  const rigOf = (asset: ActorAsset) => library.rig(asset);
+  const rigOf = (actor: CastActor) => actorRig(library, actor);
   const bubbles = scene.bubbles ?? [];
   const holds = sceneHolds(scene.actors, rigOf);
   const at = holdsAt(holds, rigOf, bg, t);
@@ -262,7 +272,7 @@ function placeActors(
   const out = new Map<string, PlacedActor>();
   // The props first, since the drawings of their holders need them.
   for (const actor of scene.actors) {
-    const rig = rigOf(actor.asset);
+    const rig = rigOf(actor);
     if (rig?.kind !== 'prop') continue;
     const hold = at.of(actor.id);
     if (!hold) {
@@ -288,7 +298,7 @@ function placeActors(
     inHands.set(actor.id, { prop: { ...prop, rig }, hold });
   }
   for (const actor of scene.actors) {
-    const rig = rigOf(actor.asset);
+    const rig = rigOf(actor);
     if (!rig || rig.kind === 'prop') continue;
     const held: Partial<Record<Hand, HeldProp>> = {};
     const own = [...inHands.values()].filter(
@@ -340,7 +350,7 @@ export function walkPreview(
   actionId: string,
   index: number,
 ): WalkPreview | null {
-  const rig = library.rig(actor.asset);
+  const rig = actorRig(library, actor);
   const arrival = rig && walkArrival(actor, rig.kind, bg, actionId, index);
   if (!arrival) return null;
   const { t, state, stop } = arrival;

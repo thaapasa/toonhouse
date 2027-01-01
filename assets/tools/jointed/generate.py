@@ -27,7 +27,8 @@ STYLE = (
 )
 NEGATIVE = (
     "gradient, texture, soft shading, blush, freckles, loose hairs, sketch lines, scenery, "
-    "ground shadow, thick outlines, chibi, stern face, 3D render, photo, text, labels"
+    "ground shadow, thick outlines, chibi, manga, big eyes, red nose, "
+    "stern face, angry face, 3D render, photo, text, labels"
 )
 
 if len(sys.argv) < 4:

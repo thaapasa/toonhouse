@@ -3,7 +3,7 @@
 // them here as a record by path. The value of a file can be its SVG text or
 // what loads it.
 import type { Background, Rig, SkyArt } from '@toonhouse/model';
-import { SHARED_SKY, skyParts } from '@toonhouse/renderer';
+import { pieceSettings, SHARED_SKY, skyParts } from '@toonhouse/renderer';
 
 import { layerKey } from './Drawing.tsx';
 
@@ -44,7 +44,8 @@ function fileAt<T>(
 
 /**
  * The SVG files of the layers of the parts of a rig in the folder `dir`, by
- * `layerKey`. Throws if a file is missing.
+ * `layerKey`. Throws if a file is missing, also one that only another option of
+ * a piece setting uses.
  */
 export function rigSources<T>(
   rig: Rig,
@@ -56,6 +57,12 @@ export function rigSources<T>(
     out[part] = fileAt(files, dir, p.svg);
     for (const l of p.layers ?? [])
       out[layerKey(part, l.id)] = fileAt(files, dir, l.svg);
+  }
+  for (const { options } of pieceSettings(rig)) {
+    for (const p of options.flatMap((o) => Object.values(o.parts ?? {}))) {
+      for (const { svg } of p ? [p, ...(p.layers ?? [])] : [])
+        fileAt(files, dir, svg);
+    }
   }
   return out;
 }

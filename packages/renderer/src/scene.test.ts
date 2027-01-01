@@ -39,7 +39,7 @@ const actor = (
   asset: { kind: 'character', id: 'boy' },
   at,
   facing: 1,
-  settings: { scale: 1, colors: {} },
+  settings: { scale: 1, colors: {}, pieces: {} },
   actions,
 });
 

@@ -50,11 +50,11 @@ import { CameraFitIcon, ZoomFitIcon } from '../components/icons.tsx';
 import { SceneDrawing } from '../components/SceneDrawing.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import {
+  actorAsset,
   type BackgroundAsset,
   CHARACTERS,
   LIBRARY,
   PROPS,
-  rigAsset,
 } from '../library/index.ts';
 import { loadedSources, useSources } from '../library/sources.ts';
 import { type Corner, cornersOf, panCamera, zoomCamera } from './cameraEdit.ts';
@@ -284,7 +284,7 @@ const middle = (a: Pt, b: Pt): Pt => ({
  */
 function PreviewDrawing({ preview }: { preview: WalkPreview }) {
   const { actor, colors, patterns } = preview.placed;
-  const files = rigAsset(actor.asset)?.files;
+  const files = actorAsset(actor)?.files;
   useSources(files ? [files] : []);
   const sources = files && loadedSources(files);
   if (!sources) return null;

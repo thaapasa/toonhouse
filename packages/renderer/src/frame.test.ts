@@ -1,13 +1,21 @@
-import type { Actor, Background, CutoutRig, Scene } from '@toonhouse/model';
+import type {
+  Actor,
+  Background,
+  CutoutRig,
+  JointedRig,
+  Scene,
+} from '@toonhouse/model';
 import { describe, expect, it } from 'vitest';
 
 import testHills from '../../../assets/fixtures/backgrounds/test-hills/background.json';
+import explorer from '../../../assets/packs/fantasy/characters/explorer/rig.json';
 import boy from '../../../assets/packs/sunny/characters/blond-boy/rig.json';
 import { actorScaleAt } from './background.ts';
 import { cameraBounds } from './camera.ts';
 import { type CastScene, castScene } from './cast.ts';
 import { clipOf } from './clips/index.ts';
 import { actorKind, type Library, sceneFrame, walkPreview } from './frame.ts';
+import { pieceRig } from './pieces.ts';
 
 const bg = testHills as Background;
 const rig = boy as CutoutRig;
@@ -110,6 +118,52 @@ describe('scene frame', () => {
     ).actors[0]!;
     expect(p.drawing!.scale).toBe(2);
     expect(p.colors).toMatchObject(red.colors);
+  });
+
+  it('draws each actor with the pieces that it has', () => {
+    const mage = {
+      ...(explorer as unknown as JointedRig),
+      pieceSettings: [
+        {
+          id: 'head',
+          options: [
+            { id: 'wise' },
+            {
+              id: 'classic',
+              parts: {
+                head: { ...explorer.parts.head, width: 5000 },
+              },
+            },
+          ],
+        },
+      ],
+    };
+    const cast = [
+      {
+        id: 'm',
+        name: 'Mage',
+        asset: { kind: 'character' as const, id: 'mage' },
+        settings: { pieces: { head: 'classic' } },
+      },
+    ];
+    const actors = [
+      { ...actor('wise', 'mage'), overrides: {} },
+      { ...actor('classic', 'mage'), cast: 'm', overrides: {} },
+      {
+        ...actor('again', 'mage'),
+        cast: 'm',
+        overrides: { pieces: { head: 'wise' } },
+      },
+    ];
+    const s = castScene({ ...stored, actors }, cast);
+    const lib = { ...library, rig: () => mage };
+    const placed = sceneFrame(s, bg, lib, 0).actors;
+    const classic = pieceRig(mage, { head: 'classic' });
+    expect(placed[0]!.rig).toBe(mage);
+    expect(placed[1]!.rig).toBe(classic);
+    expect(placed[2]!.rig).toBe(mage);
+    expect(placed[1]!.box).not.toEqual(placed[0]!.box);
+    expect(placed[2]!.box).toEqual(placed[0]!.box);
   });
 
   it('previews an actor at a point of its walk as the scene shows it there', () => {

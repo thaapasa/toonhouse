@@ -11,15 +11,19 @@ import type {
   BubbleFontId,
   CartoonContent,
   ClipKind,
+  PieceChoice,
   Rig,
-  Scene,
   SkyArt,
 } from '@toonhouse/model';
 import {
   actorKind,
+  type CastActor,
+  type CastScene,
+  castScene,
   DEFAULT_BUBBLE_FONT,
   fontByFamily,
   type Library,
+  pieceRig,
 } from '@toonhouse/renderer';
 import {
   assetFolder,
@@ -68,6 +72,8 @@ const skyOf = skyLibrary(
 export interface RigAsset {
   kind: ActorAsset['kind'];
   id: string;
+  /** The folder of the asset, which its SVG files are relative to. */
+  dir: string;
   rig: Rig;
   /** The URL of the SVG of each layer of the parts. */
   files: PartFiles;
@@ -89,7 +95,7 @@ function loadRigs(
   return Object.entries(rigs)
     .map(([path, rig]) => {
       const { dir, id } = assetFolder(path);
-      return { kind, id, rig, files: rigSources(rig, dir, svgUrls) };
+      return { kind, id, dir, rig, files: rigSources(rig, dir, svgUrls) };
     })
     .sort((a, b) => a.id.localeCompare(b.id));
 }
@@ -146,9 +152,37 @@ const rigsById = {
 };
 const backgroundsById = new Map(BACKGROUNDS.map((b) => [b.id, b]));
 
-/** The library character or prop of an actor, if the library has it. */
+/** The library character or prop, in its default pieces, if the library has it. */
 export const rigAsset = (asset: ActorAsset): RigAsset | undefined =>
   rigsById[asset.kind].get(asset.id);
+
+// An object for each rig, so that the drawings find the SVG files that they
+// have loaded for it.
+const withPieces = new WeakMap<Rig, RigAsset>();
+
+/**
+ * A library asset in the pieces that `choice` picks, with the SVG files of
+ * those pieces. The same choice always gives the same object.
+ */
+export function pieceAsset(
+  asset: RigAsset,
+  choice: PieceChoice | undefined,
+): RigAsset {
+  const rig = pieceRig(asset.rig, choice);
+  if (rig === asset.rig) return asset;
+  let result = withPieces.get(rig);
+  if (!result) {
+    result = { ...asset, rig, files: rigSources(rig, asset.dir, svgUrls) };
+    withPieces.set(rig, result);
+  }
+  return result;
+}
+
+/** The library asset of an actor in the pieces of the actor. */
+export function actorAsset(actor: CastActor): RigAsset | undefined {
+  const asset = rigAsset(actor.asset);
+  return asset && pieceAsset(asset, actor.settings.pieces);
+}
 
 export const backgroundAsset = (
   id: string | null,
@@ -168,12 +202,12 @@ export const kindOf = (asset: ActorAsset): ClipKind | null =>
   actorKind(LIBRARY, asset);
 
 /** The SVG files of the sky, the background and the actors of a scene. */
-export function sceneFiles(scene: Scene): PartFiles[] {
+export function sceneFiles(scene: CastScene): PartFiles[] {
   const bg = backgroundAsset(scene.background);
   return [
     ...(bg ? [bg.skyFiles, bg.files] : []),
     ...scene.actors.flatMap((a) => {
-      const asset = rigAsset(a.asset);
+      const asset = actorAsset(a);
       return asset ? [asset.files] : [];
     }),
   ];
@@ -181,5 +215,7 @@ export function sceneFiles(scene: Scene): PartFiles[] {
 
 /** The SVG files of every scene of a cartoon, each asset once. */
 export const cartoonFiles = (content: CartoonContent): PartFiles[] => [
-  ...new Set(content.scenes.flatMap(sceneFiles)),
+  ...new Set(
+    content.scenes.flatMap((s) => sceneFiles(castScene(s, content.cast))),
+  ),
 ];

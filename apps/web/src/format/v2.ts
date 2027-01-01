@@ -21,6 +21,9 @@ export const v2 = {
           hair: 'black',
           shirt: 'red',
         },
+        pieces: {
+          head: 'classic',
+        },
       },
     },
     {
@@ -54,6 +57,9 @@ export const v2 = {
             scale: 1.4,
             colors: {
               shirt: 'blue',
+            },
+            pieces: {
+              head: 'wise',
             },
           },
           actions: [

@@ -23,8 +23,10 @@ import type {
   TalkSpan,
 } from '@toonhouse/model';
 import {
+  actorRig,
   actorStateAt,
   cameraHolder,
+  type CastActor,
   castScene,
   clipsFor,
   FPS,
@@ -356,7 +358,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
   // An undo can take away the selected talk span or expression.
   const face = faceSel && bg && hasFaceItem(scene, faceSel) ? faceSel : null;
   const arm = armSel && bg && hasArm(scene, armSel) ? armSel : null;
-  const rigOf = (asset: Actor['asset']) => LIBRARY.rig(asset);
+  const rigOf = (actor: CastActor) => actorRig(LIBRARY, actor);
   const holds = sceneHolds(scene.actors, rigOf);
   const handActor =
     (hands && scene.actors.find((a) => a.id === hands.actorId)) || null;

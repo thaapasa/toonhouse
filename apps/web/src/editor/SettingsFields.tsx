@@ -1,18 +1,28 @@
-// The settings of a character or a prop: its size and a color preset for each
-// color setting. The cast member dialog shows the settings of a cast member,
+// The settings of a character or a prop: its size, an option for each piece
+// setting, and a color preset for each color setting. The cast member dialog shows the settings of a cast member,
 // and the properties pane those of an actor, with its overrides marked.
-import type { ColorPreset, Rig } from '@toonhouse/model';
-import type { Settings } from '@toonhouse/renderer';
+import type { ColorPreset, PartId, PieceSetting } from '@toonhouse/model';
+import {
+  pickedOption,
+  pieceSettings,
+  type Settings,
+} from '@toonhouse/renderer';
+import { colorsSomething } from '@toonhouse/stage';
 import type { CSSProperties } from 'react';
 
 import { IconButton } from '../components/IconButton.tsx';
 import { ResetIcon } from '../components/icons.tsx';
 import { isTextKey, useI18n } from '../i18n/index.tsx';
+import { pieceAsset, type RigAsset } from '../library/index.ts';
+import { loadedSources, useSources } from '../library/sources.ts';
 import type { SettingKey } from './castEdit.ts';
 import { NumberField } from './NumberField.tsx';
+import { RigPicture } from './RigPicture.tsx';
 
 interface Props {
-  rig: Rig;
+  asset: RigAsset;
+  /** Makes the ids of the pictures of the pieces unique on the page. */
+  prefix: string;
   /** The settings with every level applied. */
   settings: Settings;
   /**
@@ -24,6 +34,7 @@ interface Props {
   hasMember?: boolean;
   onScale(scale: number, closed: boolean): void;
   onColor(setting: string, preset: string): void;
+  onPiece(setting: string, option: string): void;
   onClear?(key: SettingKey): void;
 }
 
@@ -40,13 +51,28 @@ function swatchStyle(preset: ColorPreset): CSSProperties {
   };
 }
 
+/** The parts that the options of a setting change, for their pictures. */
+const changedParts = (setting: PieceSetting): PartId[] =>
+  setting.options.flatMap((o) => Object.keys(o.parts ?? {}));
+
 export function SettingsFields(props: Props) {
   const { tr } = useI18n();
-  const { rig, settings } = props;
-  const settingName = (id: string) => {
-    const key = `colorSetting.${id}`;
-    return isTextKey(key) ? tr(key) : id;
-  };
+  const { asset, settings } = props;
+  const { rig } = asset;
+  // The colors that the picked pieces don't have, such as the band of a hat
+  // without one, don't show.
+  const picked = pieceAsset(asset, settings.pieces);
+  useSources([picked.files]);
+  const sources = loadedSources(picked.files);
+  const colorSettings = (rig.colorSettings ?? []).filter(
+    (setting) =>
+      pieceSettings(rig).length === 0 ||
+      !sources ||
+      picked.rig.kind !== 'jointed' ||
+      colorsSomething(setting, picked.rig, sources),
+  );
+  const text = (key: string, fallback: string) =>
+    isTextKey(key) ? tr(key) : fallback;
 
   /** The mark and the reset button of a setting that the actor sets itself. */
   const override = (key: SettingKey, label: string) =>
@@ -82,8 +108,41 @@ export function SettingsFields(props: Props) {
         />
         {override({ type: 'scale' }, sizeLabel)}
       </div>
-      {(rig.colorSettings ?? []).map((setting) => {
-        const label = settingName(setting.id);
+      {pieceSettings(rig).map((setting) => {
+        const label = text(`pieceSetting.${setting.id}`, setting.id);
+        const picked = pickedOption(setting, settings.pieces);
+        return (
+          <div key={setting.id} className="setting">
+            <div className="setting-head">
+              <span className="pane-label">{label}</span>
+              {override({ type: 'piece', id: setting.id }, label)}
+            </div>
+            <div className="piece-options" role="group" aria-label={label}>
+              {setting.options.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className="piece-option"
+                  aria-pressed={option === picked}
+                  onClick={() => props.onPiece(setting.id, option.id)}
+                >
+                  <RigPicture
+                    asset={asset}
+                    colors={settings.colors}
+                    pieces={{ ...settings.pieces, [setting.id]: option.id }}
+                    focus={changedParts(setting)}
+                    prefix={`${props.prefix}-${setting.id}-${option.id}`}
+                    className="piece-picture"
+                  />
+                  {text(`pieceOption.${setting.id}.${option.id}`, option.id)}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+      {colorSettings.map((setting) => {
+        const label = text(`colorSetting.${setting.id}`, setting.id);
         const picked =
           setting.presets.find((p) => p.id === settings.colors[setting.id]) ??
           setting.presets[0];
@@ -95,15 +154,15 @@ export function SettingsFields(props: Props) {
             </div>
             <div className="swatches" role="group" aria-label={label}>
               {setting.presets.map((preset, i) => {
-                const text = tr('settings.preset', { label, n: i + 1 });
+                const name = tr('settings.preset', { label, n: i + 1 });
                 return (
                   <button
                     key={preset.id}
                     type="button"
                     className="swatch"
                     aria-pressed={preset === picked}
-                    aria-label={text}
-                    title={text}
+                    aria-label={name}
+                    title={name}
                     style={swatchStyle(preset)}
                     onClick={() => props.onColor(setting.id, preset.id)}
                   />
