@@ -132,11 +132,11 @@ interface Props {
   /** Whether a tap adds a bubble. */
   bubbleTool: boolean;
   /**
-   * The actors that the next tap chooses from, or null. A tap elsewhere gives
-   * null to `onChoose`.
+   * The actors that the next tap chooses from, or null. `onChoose` also gets the
+   * point of the tap. A tap elsewhere gives it null and the point.
    */
   choices: readonly string[] | null;
-  onChoose(actorId: string | null): void;
+  onChoose(actorId: string | null, at: Pt): void;
   walk: WalkEdit | null;
   /** Whether the next tap adds a point to the walk. */
   adding: boolean;
@@ -493,8 +493,8 @@ export function EditorStage(props: Props) {
       g = {
         type: 'tap',
         start: client(e),
-        onTap: () =>
-          props.onChoose(choice?.getAttribute('data-choice') ?? null),
+        onTap: (at) =>
+          props.onChoose(choice?.getAttribute('data-choice') ?? null, at),
       };
     } else if (props.bubbleTool) {
       const id = actor?.getAttribute('data-actor');
@@ -748,7 +748,9 @@ export function EditorStage(props: Props) {
   }, [ref]);
 
   // The toolbar goes above the selected actor, or below it if there is no
-  // room above, and stays inside the stage.
+  // room above, and stays inside the stage. While the user chooses something, it
+  // goes to the top edge, away from what the user may want to tap, or to the
+  // bottom edge if the actor is at the top.
   const k = size.width / view.width;
   const box = selectedBubble?.box ?? selected?.box;
   let barStyle: { left: number; top: number } | null = null;
@@ -764,8 +766,15 @@ export function EditorStage(props: Props) {
     );
     const above = (box.y - view.y) * k - bar.height - gap;
     const below = (box.y - view.y + box.height) * k + gap;
-    const top =
-      above >= 8 ? above : below + bar.height <= size.height - 8 ? below : 8;
+    const top = props.choices
+      ? (box.y - view.y) * k > bar.height + 2 * gap
+        ? 8
+        : size.height - bar.height - 8
+      : above >= 8
+        ? above
+        : below + bar.height <= size.height - 8
+          ? below
+          : 8;
     barStyle = { left, top };
   }
 

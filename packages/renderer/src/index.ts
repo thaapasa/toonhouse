@@ -105,6 +105,7 @@ export type { Library, PlacedActor, SceneFrame, WalkPreview } from './frame.ts';
 export { actorKind, actorRig, sceneFrame, walkPreview } from './frame.ts';
 export type { Hold } from './hold.ts';
 export {
+  GESTURE_IN,
   gripOfHold,
   gripsOf,
   hasArms,

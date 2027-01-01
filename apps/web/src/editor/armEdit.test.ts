@@ -4,6 +4,7 @@ import type {
   Actor,
   ArmAction,
   Background,
+  PointTarget,
   Rig,
   Scene,
 } from '@toonhouse/model';
@@ -18,12 +19,14 @@ import {
   canUseHand,
   dragArm,
   giveTo,
-  newWave,
+  type HandAction,
+  newHandAction,
   pickUp,
   type Place,
   putDown,
   setArmLength,
   setPutPlace,
+  setTarget,
 } from './armEdit.ts';
 import { moveActor, removeActor } from './sceneEdit.ts';
 
@@ -231,6 +234,17 @@ describe('giving', () => {
     );
   });
 
+  it('keeps a prop from the start, also with an action at the start', () => {
+    const arms = [hold('h', 0)];
+    const s = scene(
+      actor('a', 200, { arms, actions: [act('d', 0)] }),
+      actor('b', 1200),
+      prop('p', 200),
+    );
+    const next = giveTo(cast(s), place, holds(s)[0]!, 'b', 0, ids())!.edit(s);
+    expect(armsOf(next, 'a')[0]!.t).toBe(0);
+  });
+
   it('ends the hold of the giver when the taker has the prop', () => {
     const s = scene(
       actor('a', 400, { arms: [hold('h', 0)] }),
@@ -255,11 +269,65 @@ describe('arm actions', () => {
     expect(down.t).toBeCloseTo(4.8);
   });
 
-  it('wave with the hand that is free', () => {
-    const s = scene(actor('a', 0, { arms: [hold('h', 0)] }), prop('p', 0));
-    const wave = newWave(armsOf(s, 'a'), holds(s), 'a', 'w', 1)!;
-    expect(wave).toMatchObject({ hand: 'far', t: 1, length: 2 });
-    expect(newWave([wave], holds(s), 'a', 'x', 2)).toBeNull();
+  const add = (s: Scene, what: HandAction, t: number) =>
+    newHandAction(armsOf(s, 'a'), holds(s), 'a', 'w', t, what);
+  const hip: HandAction = { type: 'gesture', gesture: 'hip' };
+  const raise: HandAction = { type: 'gesture', gesture: 'raise' };
+  const point: HandAction = { type: 'point', target: { actor: 'b' } };
+
+  it('go to a hand that is free, the near one first', () => {
+    const s = scene(actor('a', 0));
+    for (const what of [{ type: 'wave' } as const, hip, raise, point])
+      expect(add(s, what, 1)).toEqual({
+        action: { ...what, id: 'w', hand: 'near', t: 1, length: 2 },
+      });
+    const held = scene(actor('a', 0, { arms: [hold('h', 0)] }), prop('p', 0));
+    expect(add(held, hip, 1)).toMatchObject({ action: { hand: 'far' } });
+  });
+
+  it('do not overlap in a hand', () => {
+    const wave: ArmAction = {
+      type: 'wave',
+      id: 'v',
+      t: 1,
+      hand: 'near',
+      length: 2,
+    };
+    const one = actor('a', 0, { arms: [wave] });
+    expect(add(scene(one), hip, 2)).toMatchObject({ action: { hand: 'far' } });
+    expect(add(scene(one), hip, 0)).toMatchObject({
+      action: { hand: 'near', length: 1 },
+    });
+    const both = actor('a', 0, {
+      arms: [wave, { ...wave, id: 'x', hand: 'far' }],
+    });
+    expect(add(scene(both), point, 2)).toEqual({ needs: 'hands.noRoom' });
+    const arms: ArmAction[] = [wave, { ...wave, ...hip, id: 'g', t: 4 }];
+    expect(dragArm(arms, 'g', 'block', 0)[1]!.t).toBeCloseTo(3, 3);
+  });
+
+  it('point at another target with the same arm', () => {
+    const arms: ArmAction[] = [
+      { ...point, id: 'o', t: 1, hand: 'near', length: 2 } as ArmAction,
+      hold('h', 0),
+    ];
+    const at = { at: { x: 5, y: 6 } };
+    expect(setTarget(arms, 'o', at)).toEqual([
+      { ...arms[0], target: at },
+      arms[1],
+    ]);
+  });
+
+  it('raise, wave and point with a prop, but need a free hand for the rest', () => {
+    const arms = [hold('h', 0), { ...hold('k', 0), hand: 'far', prop: 'q' }];
+    const s = scene(
+      actor('a', 0, { arms: arms as ArmAction[] }),
+      prop('p', 0),
+      prop('q', 0),
+    );
+    expect(add(s, hip, 1)).toEqual({ needs: 'hands.needsFreeHand' });
+    expect(add(s, raise, 1)).toMatchObject({ action: { hand: 'near' } });
+    expect(add(s, point, 1)).toMatchObject({ action: { hand: 'near' } });
   });
 
   it('stop at the ones beside them when the user drags them', () => {
@@ -313,6 +381,23 @@ describe('the actors of a hold', () => {
   it('drop the hold when the prop goes', () => {
     expect(removeActor(s, 'p').actors[0]).not.toHaveProperty('arms');
     expect(removeActor(s, 'a').actors).toHaveLength(1);
+  });
+
+  it('drop the pointing at an actor that goes', () => {
+    const point = (id: string, target: PointTarget): ArmAction => ({
+      type: 'point',
+      id,
+      t: 0,
+      hand: 'near',
+      length: 1,
+      target,
+    });
+    const arms = [
+      point('o', { actor: 'b' }),
+      { ...point('x', { at: { x: 1, y: 2 } }), t: 3 },
+    ];
+    const s = scene(actor('a', 0, { arms }), actor('b', 100));
+    expect(armsOf(removeActor(s, 'b'), 'a').map((a) => a.id)).toEqual(['x']);
   });
 
   it('take the place to put the prop with them', () => {

@@ -649,6 +649,10 @@ export const en = {
   'menu.body': 'Body',
   'menu.hands': 'Hands',
   'menu.face': 'Face',
+  'menu.point': 'Point…',
+  'menu.raise': 'Raise a hand',
+  'menu.hip': 'Hand on hip',
+  'menu.think': 'Think',
   'menu.pickUp': 'Pick up…',
   'menu.give': 'Give…',
   'menu.giveProp': 'Give: {name}…',
@@ -674,6 +678,21 @@ export const en = {
   'hands.holdHint':
     '{name} picks this up at the start and puts it down at the end. With the start at 0, {name} has it when the scene starts.',
   'hands.waveHint': '{name} waves with one hand and goes on with the action.',
+  'hands.tapTarget': 'Tap what to point at, or any place',
+  'hands.needsFreeHand': 'Needs a free hand',
+  'hands.pointing': 'Pointing',
+  'hands.pointingAt': 'Points at: {name}',
+  'hands.doing.raise': 'Hand up',
+  'hands.doing.hip': 'Hand on hip',
+  'hands.doing.think': 'Thinking',
+  'hands.pointHint':
+    '{name} points with one hand and goes on with the action. The arm follows the target if it moves.',
+  'hands.raiseHint':
+    '{name} raises one hand and goes on with the action. A prop in the hand goes up too.',
+  'hands.freeHint':
+    '{name} goes on with the action. The gesture shows only while the hand holds nothing.',
+  'hands.changeTarget': 'Change the target',
+  'hands.pointPlace': 'Where it points',
   'hands.hand': 'Hand',
   'hands.near': 'Near',
   'hands.far': 'Far',

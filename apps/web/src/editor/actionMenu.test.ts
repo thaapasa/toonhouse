@@ -65,7 +65,9 @@ describe('the action menu', () => {
         .flat()
         .filter((k) => k === 'wave'),
     ).toHaveLength(1);
-    expect(keys.hands).toContain('wave');
+    expect(keys.hands).toEqual(
+      expect.arrayContaining(['wave', 'point', 'raise', 'hip', 'think']),
+    );
     expect(keys.face).toEqual(['talk', 'expression', 'look']);
   });
 
@@ -116,6 +118,21 @@ describe('the action menu', () => {
         'putDown hold-q',
       ]),
     );
+  });
+
+  it('needs a free hand for the hip and the chin', () => {
+    const arms = [hold('p', 'near'), hold('q', 'far')];
+    const { needs } = menu([
+      actor('a', 'fantasy/elf', { arms }),
+      lantern('p'),
+      lantern('q'),
+    ]);
+    expect(needs).toMatchObject({
+      hip: 'hands.needsFreeHand',
+      think: 'hands.needsFreeHand',
+    });
+    expect(needs).not.toHaveProperty('raise');
+    expect(needs).not.toHaveProperty('point');
   });
 
   it('marks what goes on now', () => {

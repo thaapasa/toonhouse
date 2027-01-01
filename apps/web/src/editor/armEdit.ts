@@ -1,17 +1,19 @@
 // The edits of the arms of the actors: picking up, giving and putting down
-// props, and waving. An arm action runs beside the actions of the body.
+// props, waving, the gestures and pointing. An arm action runs beside the actions of the body.
 import { CONTENT_LIMITS } from '@toonhouse/api';
 import type {
   Action,
   ArmAction,
   Background,
+  GestureAction,
   Hand,
   HoldAction,
   JointedRig,
+  PointAction,
+  PointTarget,
   Pt,
   Rig,
   Scene,
-  WaveAction,
 } from '@toonhouse/model';
 import {
   actorEnd,
@@ -59,7 +61,7 @@ export interface ArmSelection {
 }
 
 /** What the user chooses on the stage for the hands of an actor. */
-export type HandMode = 'pick' | 'give';
+export type HandMode = 'pick' | 'give' | 'point';
 
 /** What the edits need of the library and the background. */
 export interface Place {
@@ -102,25 +104,29 @@ export const heldBy = (
     .filter((h) => h.holder.id === actorId && h.action.t <= t && t < h.end)
     .reverse();
 
-/**
- * A hand that holds nothing from `t` on for `length` seconds, the near one
- * first. If neither is free that long, it is the one that is free longer,
- * because the next hold of the same hand ends a hold.
- */
-function freeHand(
+/** How long a hand holds nothing from `t` on. */
+const freeFor = (
   holds: readonly Hold[],
   actorId: string,
+  hand: Hand,
   t: number,
-  length = Infinity,
-): Hand {
-  const freeFor = (hand: Hand) => {
-    const own = holds.filter(
-      (h) => h.holder.id === actorId && h.action.hand === hand && h.end > t,
-    );
-    return Math.min(length, ...own.map((h) => Math.max(0, h.action.t - t)));
-  };
-  return freeFor('far') > freeFor('near') ? 'far' : 'near';
-}
+) =>
+  Math.min(
+    ...holds
+      .filter(
+        (h) => h.holder.id === actorId && h.action.hand === hand && h.end > t,
+      )
+      .map((h) => Math.max(0, h.action.t - t)),
+  );
+
+/**
+ * The hand that holds nothing for the longest time from `t` on, the near one
+ * if they are the same. The next hold of the same hand ends a hold.
+ */
+const freeHand = (holds: readonly Hold[], actorId: string, t: number): Hand =>
+  freeFor(holds, actorId, 'far', t) > freeFor(holds, actorId, 'near', t)
+    ? 'far'
+    : 'near';
 
 /** How far in front of an actor a thing is good to take, in legs. */
 const NEAREST = 0.15;
@@ -161,8 +167,8 @@ type Doings = Pick<CastActor, 'actions' | 'arms'>;
  * actions and the holds that would start before the hand gets there move to
  * start after it, in the same order. Otherwise they would stop the walk, or
  * the actor would take their props from somewhere else. The ones after them
- * move as far as they need. The start of a wave and the end of a hold move
- * with the action that they are in.
+ * move as far as they need. The start of the other arm actions and the
+ * end of a hold move with the action that they are in.
  */
 function withWalk(
   actor: CastActor,
@@ -213,9 +219,10 @@ function withWalk(
   };
   const newStart = new Map(moved.map((m) => [m.id, m.to]));
   const arms = actor.arms?.map((a): ArmAction => {
-    const from = newStart.get(a.id) ?? savedTime(a.t + shiftAt(a.t));
-    // A wave keeps its length, and a hold ends where it did in the actions.
-    if (a.type !== 'hold') return { ...a, t: from };
+    // They keep their length, and a hold ends where it did in the actions.
+    if (a.type !== 'hold') return { ...a, t: savedTime(a.t + shiftAt(a.t)) };
+    // A hold that goes on at `t` stays, because the actor has the prop.
+    const from = newStart.get(a.id) ?? a.t;
     if (a.length === undefined) return { ...a, t: from };
     const end = a.t + a.length;
     const by = end + shiftAt(end) - from;
@@ -439,31 +446,67 @@ export function putDown(
   return { arms: next, t: end };
 }
 
-/** The arm actions of the same hand and type, which don't overlap. */
-const sameLine = (arms: readonly ArmAction[], action: ArmAction) =>
-  arms
-    .filter((a) => a.hand === action.hand && a.type === action.type)
-    .sort((a, b) => a.t - b.t);
+/** What a hand does other than holding, without its time. */
+export type HandAction =
+  | { type: 'wave' }
+  | Pick<GestureAction, 'type' | 'gesture'>
+  | Pick<PointAction, 'type' | 'target'>;
 
 /**
- * A new wave at `t` with a hand that is free, or with the near hand if both
- * hold something. Null if that hand waves already.
+ * The arm actions on the line of an action, in the order of their times. The
+ * ones on a line don't overlap. Each hand has one line for the holds and one
+ * for everything else, because a hand can wave with a prop in it.
  */
-export function newWave(
+const sameLine = (arms: readonly ArmAction[], action: ArmAction) =>
+  arms
+    .filter(
+      (a) =>
+        a.hand === action.hand &&
+        (a.type === 'hold') === (action.type === 'hold'),
+    )
+    .sort((a, b) => a.t - b.t);
+
+/** Whether a hand with a prop can't do it. */
+const needsFreeHand = (what: HandAction) =>
+  what.type === 'gesture' && what.gesture !== 'raise';
+
+/**
+ * A new arm action at `t`, other than a hold. It goes to a hand that holds
+ * nothing, the near one first. If both hold something, the near hand does it
+ * with its prop. If no hand can do it, this gives the reason.
+ */
+export function newHandAction(
   arms: readonly ArmAction[],
   holds: readonly Hold[],
   actorId: string,
   id: string,
   t: number,
-): WaveAction | null {
+  what: HandAction,
+): { action: ArmAction } | { needs: 'hands.noRoom' | 'hands.needsFreeHand' } {
   const at = savedTime(Math.min(t, lastStart));
-  const hand = freeHand(holds, actorId, at, NEW_BLOCK_LENGTH);
-  const waves = arms.filter(
-    (a): a is WaveAction => a.type === 'wave' && a.hand === hand,
+  const free = (['near', 'far'] as const).filter(
+    (hand) => freeFor(holds, actorId, hand, at) >= NEW_BLOCK_LENGTH,
   );
-  const length = newBlockLength(waves, at);
-  return length === null ? null : { id, t: at, hand, type: 'wave', length };
+  if (free.length === 0) {
+    if (needsFreeHand(what)) return { needs: 'hands.needsFreeHand' };
+    free.push(freeHand(holds, actorId, at));
+  }
+  for (const hand of free) {
+    const action = { ...what, id, t: at, hand, length: NEW_BLOCK_LENGTH };
+    const line = sameLine(arms, action);
+    const length = newBlockLength(line as (typeof action)[], at);
+    if (length !== null) return { action: { ...action, length } };
+  }
+  return { needs: 'hands.noRoom' };
 }
+
+/** The arm actions after the user picks another target for a pointing. */
+export const setTarget = (
+  arms: readonly ArmAction[],
+  id: string,
+  target: PointTarget,
+): ArmAction[] =>
+  arms.map((a) => (a.id === id && a.type === 'point' ? { ...a, target } : a));
 
 /**
  * The arm actions after the user drags a part of the action `id` to `t`: the
@@ -522,7 +565,7 @@ export function setArmLength(
   return updateHold(arms, id, endless);
 }
 
-/** Whether the hand of an action has no other action of the type over it. */
+/** Whether the hand of an action has no other action of its line over it. */
 export const canUseHand = (
   arms: readonly ArmAction[],
   action: ArmAction,

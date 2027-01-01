@@ -1,10 +1,12 @@
-// A held prop or a wave in the properties pane: the hand, the times, how the
-// arm carries the prop, and where it puts the prop.
+// An arm action in the properties pane: the hand, the times, how the arm carries
+// a prop and where it puts it, and what it points at.
 import type {
   ArmAction,
   CastMember,
+  Gesture,
   HoldPose,
   PropRig,
+  Pt,
   Scene,
 } from '@toonhouse/model';
 import {
@@ -14,7 +16,7 @@ import {
   holdPose,
 } from '@toonhouse/renderer';
 
-import { isTextKey, useI18n } from '../i18n/index.tsx';
+import { isTextKey, type TextKey, useI18n } from '../i18n/index.tsx';
 import { rigAsset } from '../library/index.ts';
 import {
   type ArmSelection,
@@ -22,12 +24,23 @@ import {
   canUseHand,
   dragArm,
   setArmLength,
+  setTarget,
   updateArms,
   updateHold,
 } from './armEdit.ts';
 import { useNames } from './names.ts';
 import { NumberField } from './NumberField.tsx';
 import { savedPoint } from './sceneEdit.ts';
+
+const HINTS: Record<Exclude<ArmAction['type'], 'gesture'> | Gesture, TextKey> =
+  {
+    hold: 'hands.holdHint',
+    wave: 'hands.waveHint',
+    point: 'hands.pointHint',
+    raise: 'hands.raiseHint',
+    hip: 'hands.freeHint',
+    think: 'hands.freeHint',
+  };
 
 const POSES: readonly HoldPose[] = ['up', 'front', 'hang', 'staff'];
 
@@ -39,6 +52,8 @@ interface Props {
   holds: readonly Hold[];
   /** Where the prop of a hold stands after it. */
   placeAfter(hold: Hold): { x: number; y: number } | null;
+  /** Starts to choose another target for the pointing on the stage. */
+  onChangeTarget(): void;
   onEdit(fn: (scene: Scene) => Scene): void;
   onSeek(t: number): void;
 }
@@ -57,18 +72,15 @@ export function ArmSection(props: Props) {
   const hold = props.holds.find(
     (h) => h.holder.id === actorId && h.action.id === id,
   );
-  const wave = arm.type !== 'hold';
   return (
     <div className="pane-section">
       <h3>
         {arm.type === 'hold'
-          ? tr('hands.holding', {
-              prop: actors.get(arm.prop) ?? tr('hands.missing'),
-            })
-          : tr('hands.waving')}
+          ? tr('hands.holding', { prop: names.arm(arm, actors) })
+          : names.arm(arm, actors)}
       </h3>
       <p className="muted small">
-        {tr(wave ? 'hands.waveHint' : 'hands.holdHint', {
+        {tr(HINTS[arm.type === 'gesture' ? arm.gesture : arm.type], {
           name: actors.get(actorId) ?? '',
         })}
       </p>
@@ -124,7 +136,7 @@ export function ArmSection(props: Props) {
             unit={tr('properties.seconds')}
             onChange={(v) => edit((l) => setArmLength(l, id, v))}
           />
-          {!wave && (
+          {arm.type === 'hold' && (
             <div className="pane-row">
               <span />
               <button
@@ -136,6 +148,27 @@ export function ArmSection(props: Props) {
               </button>
             </div>
           )}
+        </>
+      )}
+      {arm.type === 'point' && (
+        <div className="pane-row">
+          <span />
+          <button
+            type="button"
+            className="button small"
+            onClick={props.onChangeTarget}
+          >
+            {tr('hands.changeTarget')}
+          </button>
+        </div>
+      )}
+      {arm.type === 'point' && 'at' in arm.target && (
+        <>
+          <h4>{tr('hands.pointPlace')}</h4>
+          <PlaceFields
+            at={arm.target.at}
+            onChange={(at) => edit((l) => setTarget(l, id, { at }))}
+          />
         </>
       )}
       {hold && <HoldFields {...props} hold={hold} edit={edit} />}
@@ -211,25 +244,29 @@ function HoldFields(
       {place && (
         <>
           <h4>{tr('hands.putPlace')}</h4>
-          {(['x', 'y'] as const).map((axis) => (
-            <NumberField
-              key={axis}
-              label={tr(`properties.${axis}`)}
-              value={place[axis]}
-              step={10}
-              decimals={1}
-              onChange={(v) =>
-                edit((l) =>
-                  updateHold(l, id, (h) => ({
-                    ...h,
-                    to: savedPoint({ ...place, [axis]: v }),
-                  })),
-                )
-              }
-            />
-          ))}
+          <PlaceFields
+            at={place}
+            onChange={(to) =>
+              edit((l) => updateHold(l, id, (h) => ({ ...h, to })))
+            }
+          />
         </>
       )}
     </>
   );
+}
+
+/** The two fields of a point on the ground layer. */
+function PlaceFields({ at, onChange }: { at: Pt; onChange(at: Pt): void }) {
+  const { tr } = useI18n();
+  return (['x', 'y'] as const).map((axis) => (
+    <NumberField
+      key={axis}
+      label={tr(`properties.${axis}`)}
+      value={at[axis]}
+      step={10}
+      decimals={1}
+      onChange={(v) => onChange(savedPoint({ ...at, [axis]: v }))}
+    />
+  ));
 }

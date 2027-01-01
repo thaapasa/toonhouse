@@ -29,6 +29,7 @@ import {
   type CastActor,
   castScene,
   FPS,
+  GESTURE_IN,
   holdsAt,
   isMoving,
   sceneFrame,
@@ -85,15 +86,17 @@ import {
   armsOf,
   dragArm,
   giveTo,
+  type HandAction,
   type HandMode,
   hasArm,
   heldBy,
-  newWave,
+  newHandAction,
   pickUp,
   propsToPick,
   putDown,
   removeArm,
   setPutPlace,
+  setTarget,
   takers,
   updateArms,
 } from './armEdit.ts';
@@ -271,12 +274,17 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
   // And a selected hold or wave in the hand lane of an actor.
   const [armSel, setArmSel] = useState<ArmSelection | null>(null);
   // The actor whose hands the user works on. The next tap on the stage chooses
-  // the prop to pick up, or who gets the prop of the hold `give`.
+  // the prop to pick up, who gets the prop of the hold `give`, or what to point
+  // at, with a new action or with the pointing `change`.
   const [hands, setHands] = useState<{
     actorId: string;
     mode: HandMode;
     give?: string;
+    change?: string;
   } | null>(null);
+  // The playhead moved from `from` to `to` to show a new arm action. It goes
+  // back with the selection, so that the next action starts at the same time.
+  const [shown, setShown] = useState<{ from: number; to: number } | null>(null);
   // Whether the menu of the actions of the selected actor is open.
   const [menuOpen, setMenuOpen] = useState(false);
   // The actors whose lanes are hidden on the timeline, in all scenes.
@@ -335,6 +343,8 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     seekLimit: timelineLength(duration),
   });
   const t = playback.t;
+  // The user moved the playhead or played the cartoon.
+  if (shown && shown.to !== t) setShown(null);
 
   // An undo can take away the selected actor or action. An actor whose
   // character or prop isn't in the library can't be selected.
@@ -361,7 +371,11 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
   const rigOf = (actor: CastActor) => actorRig(LIBRARY, actor);
   const holds = sceneHolds(scene.actors, rigOf);
   const handActor =
-    (hands && scene.actors.find((a) => a.id === hands.actorId)) || null;
+    (hands &&
+      (hands.change === undefined ||
+        hasArm(scene, { actorId: hands.actorId, id: hands.change })) &&
+      scene.actors.find((a) => a.id === hands.actorId)) ||
+    null;
   const selectedAction = selectedActor?.actions.find(
     (a) => a.id === selection?.actionId,
   );
@@ -421,6 +435,8 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     setFaceSel(null);
     setArmSel(null);
     setHands(null);
+    if (shown) playback.seek(shown.from);
+    setShown(null);
   };
   /**
    * Selects a bubble. This, `selectFace` and `selectArm` also open the actor, so that the
@@ -617,12 +633,28 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     playback.setPlaying(false);
     setHands({ actorId, mode, ...(give !== undefined && { give }) });
   };
-  /** The user tapped a prop or a character, or something else with null. */
-  const choose = (id: string | null) => {
+  /** Lets the user choose another target for the selected pointing. */
+  const changeTarget = ({ actorId, id }: ArmSelection) => {
+    playback.setPlaying(false);
+    setHands({ actorId, mode: 'point', change: id });
+  };
+  /** The user tapped an actor at a point, or something else with null. */
+  const choose = (id: string | null, tap: Pt) => {
     if (!hands || !bg) return;
-    const { actorId, give } = hands;
+    const { actorId, give, change } = hands;
     const place = { bg: bg.background, rigOf };
     const at = now();
+    if (hands.mode === 'point') {
+      setHands(null);
+      const target = id === null ? { at: tap } : { actor: id };
+      if (change === undefined)
+        addHandAction(actorId, { type: 'point', target });
+      else
+        editScene((s) =>
+          updateArms(s, actorId, (l) => setTarget(l, change, target)),
+        );
+      return;
+    }
     if (id === null) {
       setHands(null);
       return;
@@ -650,12 +682,19 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     );
     playback.seek(down.t);
   };
-  const addWave = (actorId: string) => {
+  const addHandAction = (actorId: string, what: HandAction) => {
+    const at = now();
     const arms = armsOf(scene, actorId);
-    const wave = newWave(arms, holds, actorId, newId(), now());
-    if (!wave) return;
-    selectArm({ actorId, id: wave.id });
-    editScene((s) => updateArms(s, actorId, (list) => [...list, wave]));
+    const made = newHandAction(arms, holds, actorId, newId(), at, what);
+    if (!('action' in made)) return;
+    const { action } = made;
+    selectArm({ actorId, id: action.id });
+    editScene((s) => updateArms(s, actorId, (list) => [...list, action]));
+    // The stage shows the gesture, which starts from the pose of the body.
+    if (action.type === 'wave') return;
+    const to = at + GESTURE_IN;
+    playback.seek(to);
+    setShown({ from: at, to });
   };
 
   const editWalk = (fn: (path: Pt[]) => Pt[], run?: EditRun) => {
@@ -754,7 +793,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     else if (command === 'end') playback.seek(duration);
     else if (command === 'cancel') {
       setAddingPoint(false);
-      if (choosing) choose(null);
+      if (choosing) setHands(null);
     } else if (command === 'remove') removePicked?.();
     else if (command === 'undo') undo();
     else doc.redo();
@@ -819,7 +858,10 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       case 'clip':
         return startClip(action.clip);
       case 'wave':
-        return addWave(id);
+      case 'gesture':
+        return addHandAction(id, action);
+      case 'point':
+        return openHands(id, 'point');
       case 'pickUp':
         return openHands(id, 'pick');
       case 'give':
@@ -916,9 +958,11 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
         hint={
           hands!.mode === 'give'
             ? 'hands.tapTaker'
-            : now() > 0
-              ? 'hands.tapProp'
-              : 'hands.tapPropAtStart'
+            : hands!.mode === 'point'
+              ? 'hands.tapTarget'
+              : now() > 0
+                ? 'hands.tapProp'
+                : 'hands.tapPropAtStart'
         }
         onClose={() => setHands(null)}
       />
@@ -928,9 +972,14 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     toolbar = (
       <HandBar
         held={heldTool(arm)}
+        onChangeTarget={
+          armsOf(scene, actorId).find((a) => a.id === id)?.type === 'point'
+            ? () => changeTarget(arm)
+            : undefined
+        }
         onRemove={() => {
           editScene((s) => updateArms(s, actorId, (l) => removeArm(l, id)));
-          setArmSel(null);
+          select(null);
         }}
         onClose={() => select({ actorId, actionId: null })}
       />
@@ -1060,6 +1109,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       face={face}
       arm={arm}
       holds={holds}
+      onChangeTarget={() => arm && changeTarget(arm)}
       placeAfter={(hold) =>
         bg && hold.end < Infinity
           ? holdsAt(scene.actors, holds, rigOf, bg.background, hold.end).rest(
@@ -1222,7 +1272,15 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
                         hands.actorId,
                         t,
                       )
-                    : takers(scene, { bg: bg.background, rigOf }, hands.actorId)
+                    : hands.mode === 'point'
+                      ? scene.actors
+                          .filter((a) => a.id !== hands.actorId)
+                          .map((a) => a.id)
+                      : takers(
+                          scene,
+                          { bg: bg.background, rigOf },
+                          hands.actorId,
+                        )
               }
               onChoose={choose}
               walk={playback.playing ? null : walk}

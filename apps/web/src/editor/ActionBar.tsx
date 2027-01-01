@@ -14,6 +14,7 @@ import {
   ExpressionIcon,
   GiveIcon,
   PlusIcon,
+  PointIcon,
   PutDownIcon,
   RemoveActionIcon,
   RemovePointIcon,
@@ -327,14 +328,16 @@ export interface HeldTool {
 }
 
 /**
- * The toolbar of a selected arm action. While the user chooses a prop or a
- * character on the stage, it tells what to tap.
+ * The toolbar of a selected arm action. While the user chooses something on the
+ * stage, it tells what to tap.
  */
 export function HandBar(props: {
   /** What to tap on the stage, if the user is choosing something there. */
   hint?: TextKey | undefined;
   /** The prop of the selected arm action, while the hand has it. */
   held?: HeldTool | undefined;
+  /** Starts to choose another target for a pointing. */
+  onChangeTarget?: (() => void) | undefined;
   onRemove?: (() => void) | undefined;
   onClose(): void;
 }) {
@@ -366,6 +369,15 @@ export function HandBar(props: {
                 <GiveIcon />
               </IconButton>
             </>
+          )}
+          {props.onChangeTarget && (
+            <IconButton
+              className="bar-button"
+              label="hands.changeTarget"
+              onClick={props.onChangeTarget}
+            >
+              <PointIcon />
+            </IconButton>
           )}
           {props.onRemove && (
             <IconButton

@@ -3,6 +3,7 @@
 import type {
   Actor,
   ActorAsset,
+  ArmAction,
   CastMember,
   ClipId,
   Scene,
@@ -20,6 +21,21 @@ export function useNames() {
     asset,
     background: (id: string) => name(`background.${id}`, id),
     clip: (id: ClipId) => name(`clip.${id}`, id),
+    /** What an arm action does. `actors` has the names of the actors. */
+    arm(arm: ArmAction, actors: ReadonlyMap<string, string>): string {
+      switch (arm.type) {
+        case 'hold':
+          return actors.get(arm.prop) ?? tr('hands.missing');
+        case 'wave':
+          return tr('hands.waving');
+        case 'gesture':
+          return tr(`hands.doing.${arm.gesture}`);
+        case 'point': {
+          const name = 'actor' in arm.target && actors.get(arm.target.actor);
+          return name ? tr('hands.pointingAt', { name }) : tr('hands.pointing');
+        }
+      }
+    },
     /** The name of a cast member, or of its character or prop if it has none. */
     member: (m: CastMember) => m.name.trim() || asset(m.asset),
     /**

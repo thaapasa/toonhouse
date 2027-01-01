@@ -163,6 +163,12 @@ apply only to the new characters that it describes.
       down. The prop stays in the hand through the other actions of the actor,
       and stays where the actor puts it down.
 - [x] User can make an actor give a prop to another actor.
+- [x] User can make an actor point at another actor, a prop or any place on the
+      ground layer, also while it walks or sits. If the target moves, the arm
+      follows it. User can change the target of a pointing.
+- [x] User can make an actor raise a hand, put a hand on its hip, or hold its
+      chin to think, also while it walks or sits. A raised hand that holds a
+      prop raises the prop. The other two need a hand that holds nothing.
 - [ ] User can make an actor use a prop, such as sitting on a chair or drinking
       from a cup.
 - [ ] User can turn an actor to face the camera or to the side at any point on

@@ -1,6 +1,6 @@
 // The menu of everything that an actor can do: which actions it has, in which
 // groups, which ones go on now, and what the dimmed ones need first.
-import type { ClipId } from '@toonhouse/model';
+import type { ClipId, Gesture } from '@toonhouse/model';
 import {
   actorStateAt,
   type CastActor,
@@ -14,8 +14,9 @@ import {
 import type { TextKey } from '../i18n/index.tsx';
 import {
   armsOf,
+  type HandAction,
   heldBy,
-  newWave,
+  newHandAction,
   type Place,
   propsToPick,
   takers,
@@ -24,7 +25,9 @@ import { newTalk, talksOf } from './faceEdit.ts';
 
 export type MenuAction =
   | { type: 'clip'; clip: ClipId }
-  | { type: 'wave' | 'pickUp' | 'talk' | 'expression' | 'look' }
+  | { type: 'wave' }
+  | { type: 'gesture'; gesture: Gesture }
+  | { type: 'point' | 'pickUp' | 'talk' | 'expression' | 'look' }
   /** Without a prop in the hand, there is no `hold`. */
   | { type: 'give' | 'putDown'; hold?: Hold };
 
@@ -41,13 +44,17 @@ export interface MenuGroup {
   items: MenuItem[];
 }
 
+const GESTURES: readonly Gesture[] = ['raise', 'hip', 'think'];
+
 /** A name for an item that no other item of the menu has. */
 export const itemKey = ({ action }: MenuItem) =>
   action.type === 'clip'
     ? action.clip
-    : 'hold' in action
-      ? `${action.type} ${action.hold?.action.id}`
-      : action.type;
+    : action.type === 'gesture'
+      ? action.gesture
+      : 'hold' in action
+        ? `${action.type} ${action.hold?.action.id}`
+        : action.type;
 
 /** What the body of an actor does at `t`. */
 export function currentClip(actor: CastActor, place: Place, t: number): ClipId {
@@ -82,17 +89,30 @@ export function actionGroups(
   const hands = (): MenuItem[] => {
     const held = heldBy(holds, id, t);
     const canGive = takers(scene, place, id).length > 0;
+    const own = armsOf(scene, id);
+    const now = own.filter((a) => a.t <= t && t < a.t + (a.length ?? Infinity));
+    const needs = (what: HandAction) => {
+      const made = newHandAction(own, holds, id, '', t, what);
+      return 'needs' in made ? made.needs : undefined;
+    };
     const each = held.length > 0 ? held : [undefined];
     return [
       {
         action: { type: 'wave' },
-        on: armsOf(scene, id).some(
-          (a) => a.type === 'wave' && a.t <= t && t < a.t + a.length,
-        ),
-        needs: newWave(armsOf(scene, id), holds, id, '', t)
-          ? undefined
-          : 'hands.noRoom',
+        on: now.some((a) => a.type === 'wave'),
+        needs: needs({ type: 'wave' }),
       },
+      {
+        action: { type: 'point' },
+        on: now.some((a) => a.type === 'point'),
+        // It needs the same for any target.
+        needs: needs({ type: 'point', target: { at: { x: 0, y: 0 } } }),
+      },
+      ...GESTURES.map((gesture) => ({
+        action: { type: 'gesture' as const, gesture },
+        on: now.some((a) => a.type === 'gesture' && a.gesture === gesture),
+        needs: needs({ type: 'gesture', gesture }),
+      })),
       {
         action: { type: 'pickUp' },
         on: false,

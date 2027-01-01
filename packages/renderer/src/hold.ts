@@ -35,8 +35,9 @@ const RETURN_TIME = 0.5;
 /** How long a prop slides if the hand doesn't get all the way to its place. */
 const SLIDE_TIME = 0.25;
 
-/** How long an arm takes into a gesture or to point, and back out of it. */
-const GESTURE_IN = 0.5;
+/** How long an arm takes into a gesture or to point. */
+export const GESTURE_IN = 0.5;
+/** How long it takes back out of it. */
 const GESTURE_OUT = 0.4;
 
 /** A hold with its times worked out from the holds around it. */

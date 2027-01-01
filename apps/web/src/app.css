@@ -2376,6 +2376,10 @@ button:disabled {
   background: #f0d9ae;
 }
 
+.arm-bar svg {
+  flex: none;
+}
+
 /* The name of an expression after its mark in the face lane. */
 .expression-label {
   position: absolute;

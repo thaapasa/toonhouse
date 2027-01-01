@@ -146,9 +146,13 @@ one.
   view during a blink, and the face slides to its place. The body stays in the
   side view.
 - **Arm actions.** `arms` of an actor lists what its hands do apart from the
-  body: waves and holds. `drawJointed` first makes the pose of the clip and then
-  moves the arms on top of it, so an actor can wave or carry something in any
-  clip. To reach a prop, the body bends as far as the arm needs.
+  body: waves, holds, gestures and pointing. `drawJointed` first makes the pose
+  of the clip and then moves the arms on top of it, so an actor can wave or
+  carry something in any clip. To reach a prop, the body bends as far as the arm
+  needs. An arm that points gets its target again for each frame, so it follows
+  a target that moves. A prop in a hand counts as being in front of the chest of
+  its holder, because its exact place is known only after the holder is drawn,
+  and two actors could point at each other's props.
 - **Held props.** A held prop stays an actor of the scene, and only the holder
   has the data of the hold. `sceneHolds` works out from the actions when each
   prop changes hands, and `holdsAt` gives who has it at `t` and where it was put

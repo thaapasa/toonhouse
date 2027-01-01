@@ -111,6 +111,8 @@ interface Props {
   holds: readonly Hold[];
   /** Where the prop of a hold stands after it, or null if it has no end. */
   placeAfter(hold: Hold): Pt | null;
+  /** Starts to choose another target for the selected pointing. */
+  onChangeTarget(): void;
   onEdit(fn: (scene: Scene) => Scene, run?: EditRun): void;
   onSeek(t: number): void;
   /** `run` changed the clip of the selected action, so it may now be a walk without points. */

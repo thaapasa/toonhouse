@@ -661,6 +661,10 @@ export const fi: Texts = {
   'menu.body': 'Keho',
   'menu.hands': 'Kädet',
   'menu.face': 'Kasvot',
+  'menu.point': 'Osoita…',
+  'menu.raise': 'Nosta käsi',
+  'menu.hip': 'Käsi lanteelle',
+  'menu.think': 'Mieti',
   'menu.pickUp': 'Poimi esine…',
   'menu.give': 'Anna esine…',
   'menu.giveProp': 'Anna: {name}…',
@@ -686,6 +690,21 @@ export const fi: Texts = {
   'hands.holdHint':
     '{name} poimii esineen alussa ja laskee sen lopussa. Jos alku on 0, {name} pitää esinettä kohtauksen alusta asti.',
   'hands.waveHint': '{name} vilkuttaa yhdellä kädellä ja jatkaa toimintoaan.',
+  'hands.tapTarget': 'Napauta osoitettavaa kohdetta tai paikkaa',
+  'hands.needsFreeHand': 'Toisen käden pitää olla vapaa',
+  'hands.pointing': 'Osoittaa',
+  'hands.pointingAt': 'Osoittaa: {name}',
+  'hands.doing.raise': 'Käsi ylhäällä',
+  'hands.doing.hip': 'Käsi lanteella',
+  'hands.doing.think': 'Miettii',
+  'hands.pointHint':
+    '{name} osoittaa yhdellä kädellä ja jatkaa toimintoaan. Käsi seuraa kohdetta, jos se liikkuu.',
+  'hands.raiseHint':
+    '{name} nostaa yhden käden ja jatkaa toimintoaan. Kädessä oleva esine nousee mukana.',
+  'hands.freeHint':
+    '{name} jatkaa toimintoaan. Ele näkyy vain, kun kädessä ei ole esinettä.',
+  'hands.changeTarget': 'Vaihda kohde',
+  'hands.pointPlace': 'Mihin osoittaa',
   'hands.hand': 'Käsi',
   'hands.near': 'Etummainen',
   'hands.far': 'Taempi',

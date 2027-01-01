@@ -418,6 +418,34 @@ export const HoldIcon = ({ size = 20 }: { size?: number }) => (
   </Icon>
 );
 
+/** A hand with a finger out to the left. */
+export const PointIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M3 9h5l3-2h9a1.5 1.5 0 0 1 0 3h-6M14 10v2.5h-2M13 12.5V15h-2M12 15v2H7l-4-1" />
+  </Icon>
+);
+
+export const RaiseHandIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
+    <circle cx="10" cy="8" r="2" />
+    <path d="M10 11v6M10 12l5-3V3M10 12l-4 3M10 17l-2 4M10 17l2 4" />
+  </Icon>
+);
+
+export const HandOnHipIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
+    <circle cx="12" cy="4" r="2" />
+    <path d="M12 7v7M12 8l5 2.5-4.5 3M12 8l-4 5M12 14l-3 7M12 14l3 7" />
+  </Icon>
+);
+
+export const ThinkIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
+    <path d="M6 9c1-4 4-5 7-5s6 2 6 6c0 3-2 5-5 5M9 20c0-3 1-5 3-5h2v-3a1.5 1.5 0 0 0-3 0" />
+    <path d="M10 9h.01M15 9h.01" />
+  </Icon>
+);
+
 /** An arrow up from the ground into a hand. */
 export const PickUpIcon = () => (
   <Icon>

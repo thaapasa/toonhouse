@@ -16,6 +16,7 @@ import {
   GiveIcon,
   LookIcon,
   PickUpIcon,
+  PointIcon,
   PutDownIcon,
   TalkIcon,
   WaveIcon,
@@ -27,12 +28,15 @@ import {
   type MenuGroup,
   type MenuItem,
 } from './actionMenu.ts';
-import { CLIP_ICONS } from './clipIcons.tsx';
+import { CLIP_ICONS, GESTURE_ICONS } from './clipIcons.tsx';
 import { useNames } from './names.ts';
 
 const HappyIcon = () => <ExpressionIcon kind="happy" />;
 
-const ICONS: Record<Exclude<MenuAction['type'], 'clip'>, ComponentType> = {
+type Other = Exclude<MenuAction['type'], 'clip' | 'gesture'>;
+
+const ICONS: Record<Other, ComponentType> = {
+  point: PointIcon,
   wave: WaveIcon,
   pickUp: PickUpIcon,
   give: GiveIcon,
@@ -43,7 +47,8 @@ const ICONS: Record<Exclude<MenuAction['type'], 'clip'>, ComponentType> = {
 };
 
 /** The texts of the actions that don't name a prop. */
-const TITLES: Record<Exclude<MenuAction['type'], 'clip'>, TextKey> = {
+const TITLES: Record<Other, TextKey> = {
+  point: 'menu.point',
   wave: 'hands.wave',
   pickUp: 'menu.pickUp',
   give: 'menu.give',
@@ -162,6 +167,7 @@ function Menu(props: ActionMenuProps & { anchor(): HTMLElement | null }) {
 
   const title = ({ action }: MenuItem) => {
     if (action.type === 'clip') return names.clip(action.clip);
+    if (action.type === 'gesture') return tr(`menu.${action.gesture}`);
     if ('hold' in action && action.hold) {
       const name = props.names.get(action.hold.prop.id) ?? '';
       return tr(action.type === 'give' ? 'menu.giveProp' : 'hands.putDown', {
@@ -216,7 +222,9 @@ function Menu(props: ActionMenuProps & { anchor(): HTMLElement | null }) {
                 const Icon =
                   action.type === 'clip'
                     ? CLIP_ICONS[action.clip]
-                    : ICONS[action.type];
+                    : action.type === 'gesture'
+                      ? GESTURE_ICONS[action.gesture]
+                      : ICONS[action.type];
                 return (
                   <button
                     key={itemKey(item)}

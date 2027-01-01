@@ -1,4 +1,4 @@
-import type { ClipId } from '@toonhouse/model';
+import type { ArmAction, ClipId, Gesture } from '@toonhouse/model';
 import type { ComponentType } from 'react';
 
 import {
@@ -7,16 +7,21 @@ import {
   CrouchIcon,
   DanceIcon,
   FlapIcon,
+  HandOnHipIcon,
+  HoldIcon,
   HopIcon,
   JumpIcon,
   KneelIcon,
   LaughIcon,
   LookoutIcon,
   PeckIcon,
+  PointIcon,
+  RaiseHandIcon,
   RunIcon,
   RustleIcon,
   SitIcon,
   StandIcon,
+  ThinkIcon,
   WalkIcon,
   WaveIcon,
 } from '../components/icons.tsx';
@@ -40,6 +45,21 @@ export const CLIP_ICONS: Record<ClipId, ComponentType> = {
   laugh: LaughIcon,
   kneel: KneelIcon,
 };
+
+export const GESTURE_ICONS: Record<
+  Gesture,
+  ComponentType<{ size?: number }>
+> = {
+  raise: RaiseHandIcon,
+  hip: HandOnHipIcon,
+  think: ThinkIcon,
+};
+
+/** The icon of an arm action. */
+export const armIcon = (arm: ArmAction): ComponentType<{ size?: number }> =>
+  arm.type === 'gesture'
+    ? GESTURE_ICONS[arm.gesture]
+    : { wave: WaveIcon, hold: HoldIcon, point: PointIcon }[arm.type];
 
 /** The colors of the actions of each clip on the timeline. */
 export const CLIP_COLORS: Record<ClipId, string> = {

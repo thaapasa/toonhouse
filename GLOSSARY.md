@@ -167,10 +167,15 @@ for something else or too vague.
 - **Grip point**: the point of a prop where a hand holds it, and the point of a
   hand that goes there.
 - **Arm action**: an action for one hand of a jointed character, next to the
-  action of its body. It is either a wave or a hold. The hand lane of the actor
-  on the timeline shows it.
+  action of its body. It is a wave, a hold, a gesture or pointing. The hand lane
+  of the actor on the timeline shows it.
 - **Hold**: the arm action in which an actor picks up a prop, carries it, and
   puts it down or gives it to another actor. The actor is the **holder**.
+- **Gesture**: the arm action in which an actor raises a hand, puts a hand on
+  its hip, or holds its chin to think. Not: a movement of the fingers on a touch
+  screen, except in the code for the pointer.
+- **Pointing**: the arm action in which an actor points at a **target**, which
+  is another actor or a place on the ground layer.
 - **Near hand**, **far hand**: the hand on the side of the viewer, and the hand
   on the other side of the body. Not: left hand, right hand, because they swap
   places when the actor turns around.

@@ -96,18 +96,22 @@ export function withArms(actor: Actor, arms: ArmAction[]): Actor {
 
 /**
  * Removes an actor, the bubbles attached to it, and the actions of the arms
- * that held it.
+ * that held it or pointed at it.
  */
 export const removeActor = (scene: Scene, actorId: string): Scene => ({
   ...scene,
   actors: scene.actors
     .filter((a) => a.id !== actorId)
     .map((a) => {
-      const holds = (x: ArmAction) => x.type === 'hold' && x.prop === actorId;
-      return a.arms?.some(holds)
+      const uses = (x: ArmAction) =>
+        (x.type === 'hold' && x.prop === actorId) ||
+        (x.type === 'point' &&
+          'actor' in x.target &&
+          x.target.actor === actorId);
+      return a.arms?.some(uses)
         ? withArms(
             a,
-            a.arms.filter((x) => !holds(x)),
+            a.arms.filter((x) => !uses(x)),
           )
         : a;
     }),
