@@ -27,6 +27,10 @@
     "size": [896, 1600],
     "prompt": "One single object: one short sturdy leg in green knee breeches in exact side profile view facing right, on an invisible mannequin, standing straight, so that only the near leg is visible and it covers the other leg completely. The green breeches go from the waist to just below the knee, where they are gathered in a narrow green band. Below them is the bare shin and calf with warm light tan skin, straight down to the ankle. No shoes, no foot, no upper body, no belt."
   },
+  "hand-point": {
+    "size": [1152, 896],
+    "prompt": "One single object: the right hand of a small round man with warm light tan skin, pointing to the right, in exact side view with the back of the hand facing the viewer. The short plump index finger is fully stretched and points straight to the right at the top of the hand. The plump middle, ring and little fingers are curled under it into a fist. The thumb is relaxed and lies along the top, mostly hidden behind the index finger. A short straight bare wrist comes in from the left. No sleeve, no arm, no body."
+  },
   "foot": {
     "size": [1152, 1024],
     "prompt": "One single object: one large bare foot of a man with warm light tan skin, in exact side view, the toes pointing right, standing flat on the ground, with a short straight ankle at the top left, five simple round toes, and a small tuft of curly brown hair on top of the foot. The foot fills the image. No leg, no shoe."

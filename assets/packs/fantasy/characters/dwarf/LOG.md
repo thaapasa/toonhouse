@@ -18,18 +18,19 @@ He has three heads, which are the options of the piece setting `head` in
 
 ## Images
 
-| Image           | Pieces                                                                                                                      |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `heads-711`     | `head`, `head-front`, `head-helmeted`, and `head-helmeted-front`, with the layers `beard` and `moustache`                   |
-| `heads-401`     | `head-classic` and `head-classic-front`, the side neck, both `moustache` layers, and the `helmet` layers of `head-helmeted` |
-| `beard-401`     | both `beard` layers of `head-classic`, with the braids                                                                      |
-| `torso-412`     | `torso`, `torso-collar`, `skirt`, turned by 7 degrees                                                                       |
-| `leg-412`       | `leg`, `foot`                                                                                                               |
-| `arm-412`       | `arm`, `hand`                                                                                                               |
-| `hand-open-411` | `hand-open`                                                                                                                 |
-| `hand-hold-501` | `hand-hold`                                                                                                                 |
-| `heads-bare-*`  | not used, because the face under the beard is only plain skin                                                               |
-| `foot-411`      | not used, because the boot of `leg-412` matches the shaft better                                                            |
+| Image            | Pieces                                                                                                                      |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `heads-711`      | `head`, `head-front`, `head-helmeted`, and `head-helmeted-front`, with the layers `beard` and `moustache`                   |
+| `heads-401`      | `head-classic` and `head-classic-front`, the side neck, both `moustache` layers, and the `helmet` layers of `head-helmeted` |
+| `beard-401`      | both `beard` layers of `head-classic`, with the braids                                                                      |
+| `torso-412`      | `torso`, `torso-collar`, `skirt`, turned by 7 degrees                                                                       |
+| `leg-412`        | `leg`, `foot`                                                                                                               |
+| `arm-412`        | `arm`, `hand`                                                                                                               |
+| `hand-open-411`  | `hand-open`                                                                                                                 |
+| `hand-hold-501`  | `hand-hold`                                                                                                                 |
+| `hand-point-504` | `hand-point`                                                                                                                |
+| `heads-bare-*`   | not used, because the face under the beard is only plain skin                                                               |
+| `foot-411`       | not used, because the boot of `leg-412` matches the shaft better                                                            |
 
 ## Redo the SVGs
 
@@ -73,6 +74,9 @@ The head `classic` and the body:
 - The front view has no neck in the image, so it is drawn. The beard covers it.
 - `head-classic-front-beard.json` has a higher `smooth` and `minArea`, to stay
   near 25 kB.
+- The wrist of `hand-point-504` is made wider, so that it meets the wide cuff of
+  the glove. Its scale and pivot are a compromise, because the hand is mirrored
+  when the dwarf points back, and the end of the sleeve isn't symmetric.
 
 ## Eyes
 

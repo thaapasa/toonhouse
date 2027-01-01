@@ -27,6 +27,7 @@ She has two heads, which are the options of the piece setting `head` in
 | `arm-411`   | `arm`, `hand`                                                  |
 | `open-411`  | `hand-open`                                                    |
 | `fist-501`  | `hand-hold`; seeds 502 and 503 were tried too                  |
+| `point-622` | `hand-point`                                                   |
 | `boot-411`  | `foot`, turned by 5.3 degrees to stand flat on the ground      |
 
 ## Redo the SVGs
@@ -64,6 +65,8 @@ python3 assets/tools/jointed/colors.py $X
 - The waist of the trousers was wider than the jacket, so it is squeezed to 84%.
 - The back edge of the sleeve was ragged. `shade_back` with `line` draws it
   again.
+- The nail of `point-622` looks like dirt at the size of the stage, so it is
+  painted over.
 
 ## Eyes
 

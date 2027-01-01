@@ -17,16 +17,17 @@ He has two heads, which are the options of the piece setting `head` in
 
 ## Images
 
-| Image           | Pieces                                                                           |
-| --------------- | -------------------------------------------------------------------------------- |
-| `heads-711`     | `head` and `head-front`, with the layers `neck`, `beard`, `moustache`, and `hat` |
-| `heads-401`     | `head-classic` and `head-classic-front`, with the same layers                    |
-| `robe-402`      | `torso`, `torso-collar`, and `skirt`, from one image that is 20% wider           |
-| `arm-402`       | `arm`, `arm-inside`, and `hand`                                                  |
-| `hand-open-401` | `hand-open`                                                                      |
-| `hand-hold-402` | `hand-hold`                                                                      |
-| `foot-401`      | `foot`, turned by 2.1 degrees, with a longer shaft                               |
-| `pouch-401`     | `skirt-pouch`                                                                    |
+| Image            | Pieces                                                                           |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `heads-711`      | `head` and `head-front`, with the layers `neck`, `beard`, `moustache`, and `hat` |
+| `heads-401`      | `head-classic` and `head-classic-front`, with the same layers                    |
+| `robe-402`       | `torso`, `torso-collar`, and `skirt`, from one image that is 20% wider           |
+| `arm-402`        | `arm`, `arm-inside`, and `hand`                                                  |
+| `hand-open-401`  | `hand-open`                                                                      |
+| `hand-hold-402`  | `hand-hold`                                                                      |
+| `hand-point-403` | `hand-point`                                                                     |
+| `foot-401`       | `foot`, turned by 2.1 degrees, with a longer shaft                               |
+| `pouch-401`      | `skirt-pouch`                                                                    |
 
 `prep.py` draws the `leg` without an image. It is a narrow under-robe that joins
 the boot to the robe when a foot swings out in front of the hem.
@@ -65,6 +66,8 @@ python3 assets/tools/jointed/colors.py $X
   narrower than the belt, or it would stick out behind the belt in a bow.
 - The inside of the wide sleeve is a layer of its own, so that the hand comes
   out of the sleeve.
+- The nail and the creases of the finger in `hand-point-403` look like dirt at
+  the size of the stage, so they are painted over.
 
 ## Eyes
 

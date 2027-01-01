@@ -321,6 +321,18 @@ def hand_hold():
     p.save(OUT, "hand-hold")
 
 
+def hand_point():
+    colors = {"outline": BLACK, "skin": [(252, 188, 126)], "skin-shadow": [(214, 152, 100)]}
+    # The crop ends at the fingertip, because the renderer takes the right edge as the tip.
+    p = Piece(ROLES, SRC / "hand-point-403.png", (160, 228, 970, 725), colors, faint=110, bold=3.5, rim=5.5)
+    p.erase((0, 0), (110, 0), (110, 497), (0, 497))
+    # A narrower wrist, to fit the arm. `squeeze` works along y, and the hand lies along x.
+    p.role = p.role.T.copy()
+    p.squeeze([(110, 0.8), (170, 0.83), (250, 0.93), (340, 1)])
+    p.role = p.role.T.copy()
+    p.save(OUT, "hand-point")
+
+
 def foot():
     colors = {"outline": BLACK, "skin": [(245, 183, 116)], "skin-shadow": [(208, 150, 92)]}
     p = Piece(ROLES, SRC / "foot-401.png", (40, 0, 1140, 900), colors, line=0.72, faint=120, turn=7, bold=5, rim=7)
@@ -375,6 +387,6 @@ def oval(x, y, rx, ry):
             [(1, 0), (d, d), (0, 1), (-d, d), (-1, 0), (-d, -d), (0, -1), (d, -d)]]  # fmt: skip
 
 
-PIECES = [head_side, head_front, classic_side, classic_front, torso, arm, hand_open, hand_hold, leg, foot, cloak]
+PIECES = [head_side, head_front, classic_side, classic_front, torso, arm, hand_open, hand_hold, hand_point, leg, foot, cloak]
 for piece in PIECES:
     piece()

@@ -16,16 +16,17 @@ She has two heads, which are the options of the piece setting `head` in
 
 ## Images
 
-| Image           | Pieces                                                              |
-| --------------- | ------------------------------------------------------------------- |
-| `heads-711`     | `head` and `head-front`, with the layers `neck`, `long`, and `lock` |
-| `heads-401`     | `head-classic` and `head-classic-front`, with the same layers       |
-| `tunic-402`     | `torso` and `skirt`                                                 |
-| `arm-402`       | `arm` and `hand`                                                    |
-| `leg-401`       | `leg`, with the shaft of the boot                                   |
-| `foot-401`      | `foot`                                                              |
-| `hand-open-401` | `hand-open`                                                         |
-| `hand-hold-401` | `hand-hold`                                                         |
+| Image            | Pieces                                                              |
+| ---------------- | ------------------------------------------------------------------- |
+| `heads-711`      | `head` and `head-front`, with the layers `neck`, `long`, and `lock` |
+| `heads-401`      | `head-classic` and `head-classic-front`, with the same layers       |
+| `tunic-402`      | `torso` and `skirt`                                                 |
+| `arm-402`        | `arm` and `hand`                                                    |
+| `leg-401`        | `leg`, with the shaft of the boot                                   |
+| `foot-401`       | `foot`                                                              |
+| `hand-open-401`  | `hand-open`                                                         |
+| `hand-hold-401`  | `hand-hold`                                                         |
+| `hand-point-501` | `hand-point`                                                        |
 
 `prep.py` draws the `cloak` with its layers `inside`, `lining`, and `cape`,
 without an image. The generated cloaks have the hood up.
@@ -62,6 +63,8 @@ python3 assets/tools/jointed/colors.py $X
 - The hips of the leg are narrower, or they show in front of the skirt.
 - The skirt has no fold lines at the front of the hips, because they tangle when
   she sits.
+- The nail of `hand-point-501` looks like dirt at the size of the stage, so it
+  is painted over.
 
 ## Eyes
 

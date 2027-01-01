@@ -23,6 +23,10 @@
     "size": [1152, 1600],
     "prompt": "One single object: only the lower part of a plain blue cloth surcoat, like a knee-length skirt, from the waist to the hem, on an invisible mannequin, in side view, hanging straight down in a few long folds, a little wider at the hem, with a gold edge band along the level hem. No belt, no upper body, no legs, no feet."
   },
+  "hand-point": {
+    "size": [1152, 896],
+    "prompt": "One single object: the strong right hand of a young man with warm light tan skin, pointing to the right, in exact side view with the back of the hand facing the viewer. The index finger is fully stretched and points straight to the right at the top of the hand. The middle, ring and little fingers are curled under it into a fist. The thumb is relaxed and lies along the top, mostly hidden behind the index finger. A short straight bare wrist comes in from the left. No sleeve, no arm, no body."
+  },
   "foot": {
     "size": [1152, 1024],
     "prompt": "One single object: one steel gray plate armor shoe of a knight in exact side view, the toe pointing right, a sabaton with four large smooth overlapping plates across the foot, a round ankle plate, a flat sole and a slightly pointed toe. Simple large shapes, few details, no rivets, no spurs. The shoe fills the image. No leg."

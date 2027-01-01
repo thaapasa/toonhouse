@@ -15,17 +15,18 @@ He has two heads, which are the options of the piece setting `head` in
 
 ## Images
 
-| Image           | Pieces                                                         |
-| --------------- | -------------------------------------------------------------- |
-| `heads-711`     | `head` and `head-front`, with the layer `neck`                 |
-| `heads-403`     | `head-classic` and `head-classic-front`, with the layer `neck` |
-| `torso-411`     | `torso`, `torso-collar`, `skirt`                               |
-| `leg-411`       | `leg`                                                          |
-| `arm-413`       | `arm`, `hand`                                                  |
-| `foot-412`      | `foot`, turned by 4 degrees to stand flat on the ground        |
-| `hand-open-411` | `hand-open`                                                    |
-| `hand-hold-501` | `hand-hold`                                                    |
-| `skirt-*`       | not used, because the skirts were too long and had many frills |
+| Image            | Pieces                                                         |
+| ---------------- | -------------------------------------------------------------- |
+| `heads-711`      | `head` and `head-front`, with the layer `neck`                 |
+| `heads-403`      | `head-classic` and `head-classic-front`, with the layer `neck` |
+| `torso-411`      | `torso`, `torso-collar`, `skirt`                               |
+| `leg-411`        | `leg`                                                          |
+| `arm-413`        | `arm`, `hand`                                                  |
+| `foot-412`       | `foot`, turned by 4 degrees to stand flat on the ground        |
+| `hand-open-411`  | `hand-open`                                                    |
+| `hand-hold-501`  | `hand-hold`                                                    |
+| `hand-point-403` | `hand-point`                                                   |
+| `skirt-*`        | not used, because the skirts were too long and had many frills |
 
 ## Redo the SVGs
 

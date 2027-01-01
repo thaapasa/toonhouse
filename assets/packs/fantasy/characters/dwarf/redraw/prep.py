@@ -349,6 +349,18 @@ def hand_hold():
     p.save(OUT, "hand-hold")
 
 
+def hand_point():
+    colors = {"outline": BLACK, "glove": [(148, 100, 44)], "glove-shadow": [(120, 78, 26)]}
+    # The crop ends at the fingertip, because the renderer takes the right edge as the tip.
+    p = Piece(ROLES, SRC / "hand-point-504.png", (90, 220, 1103, 760), colors, line=0.55, faint=260, bold=5.5, rim=7.5)
+    p.erase((0, 0), (125, 0), (125, 540), (0, 540))
+    # A wider wrist, to fit the arm. `squeeze` works along y, and the hand lies along x.
+    p.role = p.role.T.copy()
+    p.squeeze([(125, 1.12), (200, 1.26), (330, 1.08), (450, 1)])
+    p.role = p.role.T.copy()
+    p.save(OUT, "hand-point")
+
+
 def enlarged(left):
     """A view of the new head. Another size of the image would be another drawing."""
     image = Image.open(SRC / "heads-711.png").convert("RGBA")
@@ -677,6 +689,6 @@ def head_front():
     p.save(OUT, "head-front-neck")
 
 
-PIECES = [classic_side, classic_front, head_side, head_front, torso, skirt, leg_and_foot, arm, hand_open, hand_hold]
+PIECES = [classic_side, classic_front, head_side, head_front, torso, skirt, leg_and_foot, arm, hand_open, hand_hold, hand_point]
 for piece in PIECES:
     piece()

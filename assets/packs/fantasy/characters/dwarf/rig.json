@@ -124,6 +124,15 @@
         "x": 315,
         "y": 192
       }
+    },
+    "handPoint": {
+      "svg": "hand-point.svg",
+      "width": 1013,
+      "height": 540,
+      "pivot": {
+        "x": 200,
+        "y": 290
+      }
     }
   },
   "scales": {
@@ -151,7 +160,11 @@
       "x": 0.108,
       "y": 0.098
     },
-    "handHold": 0.1
+    "handHold": 0.1,
+    "handPoint": {
+      "x": 0.11,
+      "y": 0.121
+    }
   },
   "torso": {
     "neck": {
@@ -230,6 +243,9 @@
         },
         "angle": 90
       }
+    },
+    "handPoint": {
+      "angle": 90
     }
   },
   "colors": {

@@ -16,17 +16,18 @@ He has two heads, which are the options of the piece setting `head` in
 
 ## Images
 
-| Image           | Pieces                                                              |
-| --------------- | ------------------------------------------------------------------- |
-| `heads-711`     | `head` and `head-front`, with their necks                           |
-| `heads-413`     | `head-classic` and `head-classic-front`, with their necks           |
-| `torso-402`     | `torso` and `torso-collar`                                          |
-| `arm-402`       | `arm`, from an image that is 40% wider, and `hand`                  |
-| `hand-open-401` | `hand-open`                                                         |
-| `hand-hold-401` | `hand-hold`                                                         |
-| `leg-401`       | `leg`, from an image that is 30% wider                              |
-| `foot-401`      | `foot`, turned by 7 degrees                                         |
-| `cloak-402`     | `cloak`, `cloak-inside`, and `cloak-cape`, 30% wider than the image |
+| Image            | Pieces                                                              |
+| ---------------- | ------------------------------------------------------------------- |
+| `heads-711`      | `head` and `head-front`, with their necks                           |
+| `heads-413`      | `head-classic` and `head-classic-front`, with their necks           |
+| `torso-402`      | `torso` and `torso-collar`                                          |
+| `arm-402`        | `arm`, from an image that is 40% wider, and `hand`                  |
+| `hand-open-401`  | `hand-open`                                                         |
+| `hand-hold-401`  | `hand-hold`                                                         |
+| `hand-point-403` | `hand-point`                                                        |
+| `leg-401`        | `leg`, from an image that is 30% wider                              |
+| `foot-401`       | `foot`, turned by 7 degrees                                         |
+| `cloak-402`      | `cloak`, `cloak-inside`, and `cloak-cape`, 30% wider than the image |
 
 ## Redo the SVGs
 
@@ -57,6 +58,7 @@ python3 assets/tools/jointed/colors.py $X
   step.
 - The hood and the shoulders of the cloak are the layer `cape`, which goes in
   front of the arm.
+- The wrist of `hand-point-403` is made narrower, so that it fits the bare arm.
 
 ## Eyes
 

@@ -53,6 +53,7 @@ arm, leg, hand, and foot reuse the pieces of the near ones, drawn darker.
 | `hand-hold`      | `handHold`  | 896x1152   | the wrist   | to hold props |
 | `skirt`          | `skirt`     | 1152x1600  | the hip     | no            |
 | `cloak`          | `cloak`     | 896x1600   | the clasp   | no            |
+| `hand-point`     | `handPoint` | 1152x896   | the wrist   | to point      |
 | beard, hat, hair | layers      | with heads | as the head | no            |
 
 - `head-neck` and `head-front-neck` are layers of the heads with the neck only.
@@ -168,7 +169,11 @@ the clothes. These words matter:
   invisible person facing right. No person, no body."
 - **Hands**: `hand-open` is the palm to the viewer with the fingers up and the
   thumb on the left. `hand-hold` is a closed fist on a wrist that comes from the
-  top, with the back of the fingers to the viewer and no handle.
+  top, with the back of the fingers to the viewer and no handle. `hand-point`
+  points to the right, "in exact side view with the back of the hand facing the
+  viewer and the palm facing away", with the other fingers curled and the thumb
+  hidden behind the hand. Look at each image before you use it, because a prompt
+  with the finger up gave a rude gesture.
 - **Foot**: "in exact side view, the toe pointing right."
 
 Repeat the exact words for each color and material in every prompt, such as
@@ -272,7 +277,10 @@ pixels. Go in this order, and draw `body.png` after each step:
 7. `arm`: `elbow`, `wrist`, and `bend`.
 8. `hands`: `angle` turns the piece so that it hangs down. It is 180 for
    `handOpen`. `grip` of `handHold` is the middle of the fist, and its angle is
-   90 if the handle points forward when the arm hangs down.
+   90 if the handle points forward when the arm hangs down. The angle of
+   `handPoint` is 90. End its crop at the fingertip, because the renderer takes
+   the right edge of the piece as the tip. A rig without `handPoint` points with
+   the relaxed hand.
 9. `shadow`: `rx` is about 1.3 times the length of the foot from the ankle to
    the toe.
 
@@ -506,7 +514,10 @@ that:
 7. The mouth and the eyes work in every expression, and shut eyes show a line.
 8. In `holds`, the fist closes around the handle of the sword and the staff, and
    the hand reaches the lantern on the ground.
-9. The darkest and the lightest presets still show the folds and the lines.
+9. The finger points in every direction, and the wrist fits the sleeve, also
+   when the character points back. `sheet.py` doesn't draw this. Use
+   `pnpm render-rig` with `--point`, such as `--point 'near -600,-620'`.
+10. The darkest and the lightest presets still show the folds and the lines.
 
 Then open the character studio with `pnpm studio`. Its "Rig" panel moves the
 joints on the posed character, and the camera button turns the head. Save, and

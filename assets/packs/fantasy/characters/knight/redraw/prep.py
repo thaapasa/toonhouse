@@ -378,6 +378,14 @@ def hand_hold():
     p.save(OUT, "hand-hold")
 
 
-PIECES = [head_side, head_front, classic_side, classic_front, torso, skirt, leg, arm, foot, hand_open, hand_hold]
+def hand_point():
+    colors = {"outline": BLACK, "skin": [(252, 180, 110)], "skin-shadow": [(228, 148, 92)]}
+    # The crop ends at the fingertip, because the renderer takes the right edge as the tip.
+    p = Piece(ROLES, SRC / "hand-point-403.png", (90, 180, 1059, 695), colors, faint=110, bold=3.5, rim=5.5)
+    p.erase((0, 0), (60, 0), (60, 515), (0, 515))
+    p.save(OUT, "hand-point")
+
+
+PIECES = [head_side, head_front, classic_side, classic_front, torso, skirt, leg, arm, foot, hand_open, hand_hold, hand_point]
 for piece in PIECES:
     piece()

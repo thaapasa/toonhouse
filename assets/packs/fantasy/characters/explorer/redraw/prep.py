@@ -361,6 +361,16 @@ def hand_hold():
     p.save(OUT, "hand-hold")
 
 
+def hand_point():
+    colors = {"outline": BLACK, "skin": [(240, 178, 120)], "skin-shadow": [(208, 142, 90)]}
+    # The crop ends at the fingertip, because the renderer takes the right edge as the tip.
+    p = Piece(ROLES, SRC / "point-622.png", (40, 220, 1086, 640), colors, faint=110, bold=4, rim=6.5)
+    # The nail and the small creases look like dirt at the final size.
+    p.fill("skin", (960, 46), (1025, 47), (1029, 52), (1031, 60), (1015, 75), (960, 75), only=["outline"])
+    p.erase((0, 0), (170, 0), (170, 420), (0, 420))
+    p.save(OUT, "hand-point")
+
+
 def foot():
     colors = {
         "outline": BLACK,
@@ -382,5 +392,5 @@ def oval(x, y, rx, ry):
             [(1, 0), (d, d), (0, 1), (-d, d), (-1, 0), (-d, -d), (0, -1), (d, -d)]]  # fmt: skip
 
 
-for piece in (head_side, head_front, classic_side, classic_front, torso, leg, arm, hand_open, hand_hold, foot):
+for piece in (head_side, head_front, classic_side, classic_front, torso, leg, arm, hand_open, hand_hold, hand_point, foot):
     piece()

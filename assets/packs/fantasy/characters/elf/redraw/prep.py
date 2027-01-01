@@ -604,6 +604,16 @@ def hand_hold():
     p.save(OUT, "hand-hold")
 
 
+def hand_point():
+    colors = {"outline": BLACK, "skin": [(244, 180, 120)], "skin-shadow": [(216, 148, 92)]}
+    # The crop ends at the fingertip, because the renderer takes the right edge as the tip.
+    p = Piece(ROLES, SRC / "hand-point-501.png", (60, 236, 1093, 680), colors, faint=110, bold=5, rim=7.5)
+    # The nail and the small creases look like dirt at the final size.
+    p.fill("skin", (950, 57), (980, 57), (1004, 60), (1014, 68), (1015, 74), (1005, 88), (950, 88), only=["outline"])
+    p.erase((0, 0), (60, 0), (60, 444), (0, 444))
+    p.save(OUT, "hand-point")
+
+
 def cloak():
     """Draws the cloak. In every image that was tried, the hood is on the head.
 
@@ -677,6 +687,6 @@ def oval(x, y, rx, ry):
             [(1, 0), (d, d), (0, 1), (-d, d), (-1, 0), (-d, -d), (0, -1), (d, -d)]]  # fmt: skip
 
 
-PIECES = [head_side, head_front, classic_side, classic_front, tunic, arm, leg, foot, hand_open, hand_hold, cloak]
+PIECES = [head_side, head_front, classic_side, classic_front, tunic, arm, leg, foot, hand_open, hand_hold, hand_point, cloak]
 for piece in PIECES:
     piece()
