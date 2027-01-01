@@ -58,8 +58,8 @@ export interface ArmSelection {
   id: string;
 }
 
-/** What a tap on the stage does while the user works on the hands. */
-export type HandMode = 'menu' | 'pick' | 'give';
+/** What the user chooses on the stage for the hands of an actor. */
+export type HandMode = 'pick' | 'give';
 
 /** What the edits need of the library and the background. */
 export interface Place {

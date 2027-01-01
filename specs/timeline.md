@@ -131,6 +131,26 @@ talking and the expressions of the actors are in [Faces](faces.md).
       A walk at speed zero would never get anywhere, and at the top speed a walk
       crosses the frame in less than one frame of the video.
 
+## Picking an action
+
+- [x] User picks an action from a menu that opens from one button in the toolbar
+      of the actor. Each action in the menu has an icon and a title, and the
+      actions are in groups with titles: moving, body, hands and face.
+- [x] The button shows the icon and the title of what the body of the actor does
+      at the current time. The menu marks what its hands do then.
+- [x] The menu has every action that the actor can do, including picking up a
+      prop, giving it and putting it down. An action that needs something first,
+      such as giving without a prop in the hand, is dimmed and tells what it
+      needs.
+- [x] If an action needs a target, such as a prop to pick up, the toolbar tells
+      the user to tap the target on the stage.
+- [x] Talking and the expressions are in the menu, and they also keep their own
+      buttons in the toolbar, because they are used often.
+- [x] The menu has one wave for each character. For a character that can wave
+      during another action, it is the arm action.
+- [x] The menu works with a finger on an iPad and with the keyboard, and it
+      scrolls if it doesn't fit on the screen.
+
 ## Arms, props and views
 
 What the characters can do is in [Characters](characters.md). These requirements

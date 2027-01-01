@@ -28,12 +28,9 @@ import {
   cameraHolder,
   type CastActor,
   castScene,
-  clipsFor,
   FPS,
-  hasArms,
   holdsAt,
   isMoving,
-  restClip,
   sceneFrame,
   sceneHolds,
   sceneLength,
@@ -82,6 +79,7 @@ import {
   HandBar,
   type HeldTool,
 } from './ActionBar.tsx';
+import { actionGroups, currentClip, type MenuAction } from './actionMenu.ts';
 import {
   type ArmSelection,
   armsOf,
@@ -272,13 +270,15 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
   const [picking, setPicking] = useState<string | null>(null);
   // And a selected hold or wave in the hand lane of an actor.
   const [armSel, setArmSel] = useState<ArmSelection | null>(null);
-  // The actor whose hands the user works on. While the user chooses a prop to
-  // pick up or who gets the prop `give`, the next tap on the stage chooses.
+  // The actor whose hands the user works on. The next tap on the stage chooses
+  // the prop to pick up, or who gets the prop of the hold `give`.
   const [hands, setHands] = useState<{
     actorId: string;
     mode: HandMode;
     give?: string;
   } | null>(null);
+  // Whether the menu of the actions of the selected actor is open.
+  const [menuOpen, setMenuOpen] = useState(false);
   // The actors whose lanes are hidden on the timeline, in all scenes.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   const collapse = (actorIds: readonly string[], on: boolean) =>
@@ -610,7 +610,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     );
   };
 
-  /** Lets the user work on the hands of an actor. */
+  /** Lets the user choose something on the stage for the hands of an actor. */
   const openHands = (actorId: string, mode: HandMode, give?: string) => {
     select({ actorId, actionId: null });
     setBubbleTool(false);
@@ -624,7 +624,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     const place = { bg: bg.background, rigOf };
     const at = now();
     if (id === null) {
-      setHands({ actorId, mode: 'menu' });
+      setHands(null);
       return;
     }
     const from = holds.find(
@@ -736,10 +736,11 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
   };
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (removing || castDialog || isTyping(e.target)) return;
+    // The menu and the dialogs have keys of their own.
+    if (menuOpen || removing || castDialog || isTyping(e.target)) return;
     const command = editorCommand(e);
     if (!command) return;
-    const choosing = hands !== null && hands.mode !== 'menu';
+    const choosing = hands !== null;
     if (command === 'cancel' && !adding && !choosing) return;
     if (command === 'remove' && !removePicked) return;
     // Also keeps the keys from pressing the focused button or scrolling.
@@ -787,19 +788,54 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     playback.seek(change.t + change.length);
   };
 
-  /** The tools for the props that an actor holds at the current time. */
-  const heldTools = (actorId: string): HeldTool[] => {
-    const actorNames = names.actors(scene, cast);
-    const place = bg && { bg: bg.background, rigOf };
-    const canGive = place && takers(scene, place, actorId).length > 0;
-    return heldBy(holds, actorId, t).map((h) => ({
-      id: h.action.id,
-      name: actorNames.get(h.prop.id) ?? '',
-      onPutDown: () => putPropDown(actorId, h.action.id),
-      onGive: canGive
-        ? () => openHands(actorId, 'give', h.action.id)
-        : undefined,
-    }));
+  /** The tools for the prop of a hold, if the hand has it now. */
+  const heldTool = ({ actorId, id }: ArmSelection): HeldTool | undefined => {
+    const hold = heldBy(holds, actorId, t).find((h) => h.action.id === id);
+    if (!hold || !bg) return undefined;
+    const place = { bg: bg.background, rigOf };
+    return {
+      name: names.actors(scene, cast).get(hold.prop.id) ?? '',
+      onPutDown: () => putPropDown(actorId, id),
+      onGive:
+        takers(scene, place, actorId).length > 0
+          ? () => openHands(actorId, 'give', id)
+          : undefined,
+    };
+  };
+
+  const showMenu = (open: boolean) => {
+    // The action starts where the user saw the scene when the menu opened.
+    if (open) playback.setPlaying(false);
+    setMenuOpen(open);
+  };
+  const openExpressions = (actorId: string) => {
+    setAddingPoint(false);
+    setPicking(actorId);
+  };
+  /** The user picked an action in the menu of an actor. */
+  const pickAction = (actor: CastActor, action: MenuAction) => {
+    const { id } = actor;
+    switch (action.type) {
+      case 'clip':
+        return startClip(action.clip);
+      case 'wave':
+        return addWave(id);
+      case 'pickUp':
+        return openHands(id, 'pick');
+      case 'give':
+        return action.hold && openHands(id, 'give', action.hold.action.id);
+      case 'putDown':
+        return action.hold && putPropDown(id, action.hold.action.id);
+      case 'talk':
+        return addTalk(id);
+      case 'expression':
+        return openExpressions(id);
+      case 'look':
+        return toggleLook(
+          id,
+          bg ? actorStateAt(actor, 'jointed', bg.background, t).action : null,
+        );
+    }
   };
 
   const holder = cameraHolder(scene, t);
@@ -875,40 +911,23 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       />
     );
   } else if (bg && handActor) {
-    const { id } = handActor;
-    const { mode } = hands!;
-    const place = { bg: bg.background, rigOf };
-    const canPick = propsToPick(scene, place, holds, id, t).length > 0;
     toolbar = (
       <HandBar
         hint={
-          mode === 'give'
+          hands!.mode === 'give'
             ? 'hands.tapTaker'
-            : mode === 'pick'
-              ? !canPick
-                ? 'hands.noProps'
-                : now() > 0
-                  ? 'hands.tapProp'
-                  : 'hands.tapPropAtStart'
-              : undefined
+            : now() > 0
+              ? 'hands.tapProp'
+              : 'hands.tapPropAtStart'
         }
-        onPickUp={() => openHands(id, 'pick')}
-        held={heldTools(id)}
-        onWave={
-          newWave(armsOf(scene, id), holds, id, '', now())
-            ? () => addWave(id)
-            : undefined
-        }
-        onClose={() =>
-          setHands(mode === 'menu' ? null : { actorId: id, mode: 'menu' })
-        }
+        onClose={() => setHands(null)}
       />
     );
   } else if (bg && arm) {
     const { actorId, id } = arm;
     toolbar = (
       <HandBar
-        held={heldTools(actorId).filter((h) => h.id === id)}
+        held={heldTool(arm)}
         onRemove={() => {
           editScene((s) => updateArms(s, actorId, (l) => removeArm(l, id)));
           setArmSel(null);
@@ -944,7 +963,8 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       : undefined;
     if (selectedActor && selectedKind) {
       const kind = selectedKind;
-      const state = actorStateAt(selectedActor, kind, bg.background, t);
+      const place = { bg: bg.background, rigOf };
+      const actorNames = names.actors(scene, cast);
       const id = selectedActor.id;
       // A new size from the size buttons is an override of this actor.
       const { scale } = selectedActor.settings;
@@ -959,9 +979,14 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       };
       toolbar = (
         <ActionBar
-          clips={clipsFor(kind)}
-          current={state.action?.clip ?? restClip(kind).id}
-          onClip={startClip}
+          menu={{
+            current: currentClip(selectedActor, place, t),
+            groups: actionGroups(scene, place, holds, selectedActor, now()),
+            names: actorNames,
+            open: menuOpen,
+            onOpen: showMenu,
+            onPick: (action) => pickAction(selectedActor, action),
+          }}
           face={
             kind === 'prop'
               ? undefined
@@ -969,28 +994,16 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
                   onTalk: newTalk(talksOf(scene, id), '', now())
                     ? () => addTalk(id)
                     : undefined,
-                  onExpression: () => {
-                    setAddingPoint(false);
-                    setPicking(id);
-                  },
+                  onExpression: () => openExpressions(id),
                 }
           }
-          look={
-            kind === 'jointed'
-              ? {
-                  on: state.action?.look === 'camera',
-                  onToggle: () => toggleLook(id, state.action),
-                }
-              : undefined
-          }
-          onHands={hasArms({ kind }) ? () => openHands(id, 'menu') : undefined}
           onPutDown={(() => {
             const hold = holds.find(
               (h) => h.prop.id === id && h.grab <= t && t < h.end,
             );
             return (
               hold && {
-                name: names.actors(scene, cast).get(id) ?? '',
+                name: actorNames.get(id) ?? '',
                 run: () => putPropDown(hold.holder.id, hold.action.id),
               }
             );
@@ -1197,7 +1210,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
               frame={frame}
               choices={
                 // An undo can take away the actor.
-                !hands || !handActor || hands.mode === 'menu'
+                !hands || !handActor
                   ? null
                   : hands.mode === 'pick'
                     ? propsToPick(

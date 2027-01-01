@@ -1,11 +1,6 @@
-// The toolbar of the selected actor: a button for each of its clips, which
-// starts the clip at the current time, and the tools for the actor.
-import {
-  type Clip,
-  type ClipId,
-  EXPRESSION_KINDS,
-  type ExpressionKind,
-} from '@toonhouse/model';
+// The toolbars of the editor. The one of the selected actor has the menu of its
+// actions and the tools for the actor.
+import { EXPRESSION_KINDS, type ExpressionKind } from '@toonhouse/model';
 
 import { IconButton } from '../components/IconButton.tsx';
 import {
@@ -18,9 +13,6 @@ import {
   EditIcon,
   ExpressionIcon,
   GiveIcon,
-  HoldIcon,
-  LookIcon,
-  PickUpIcon,
   PlusIcon,
   PutDownIcon,
   RemoveActionIcon,
@@ -28,11 +20,9 @@ import {
   SmallerIcon,
   TalkIcon,
   TurnIcon,
-  WaveIcon,
 } from '../components/icons.tsx';
 import { type TextKey, useI18n } from '../i18n/index.tsx';
-import { CLIP_ICONS } from './clipIcons.tsx';
-import { useNames } from './names.ts';
+import { ActionMenu, type ActionMenuProps } from './ActionMenu.tsx';
 
 export interface ActorTools {
   onTurn(): void;
@@ -52,20 +42,13 @@ export interface WalkTools {
 }
 
 interface Props {
-  clips: readonly Clip[];
-  /** The clip that plays at the current time. */
-  current: ClipId;
-  onClip(clip: ClipId): void;
+  menu: ActionMenuProps;
   /**
-   * The face tools of a character. A prop has none. `onTalk` adds a talk
-   * span at the current time, if one fits there.
+   * The face tools of a character, which are in the menu too. A prop has none.
+   * `onTalk` adds a talk span at the current time, if one fits there.
    */
   face?:
     { onTalk?: (() => void) | undefined; onExpression(): void } | undefined;
-  /** The button that turns the face to the camera, for the rigs that can. */
-  look?: { on: boolean; onToggle(): void } | undefined;
-  /** Opens the tools for the hands, for the characters that can hold. */
-  onHands?: (() => void) | undefined;
   /** Puts down the prop, if an actor holds it. */
   onPutDown?: { name: string; run(): void } | undefined;
   walk?: WalkTools | undefined;
@@ -76,30 +59,13 @@ interface Props {
 
 export function ActionBar(props: Props) {
   const { tr } = useI18n();
-  const names = useNames();
   return (
     <div
       className="action-bar"
       role="toolbar"
       aria-label={tr('editor.actions')}
     >
-      {props.clips.map((clip) => {
-        const Icon = CLIP_ICONS[clip.id];
-        const label = names.clip(clip.id);
-        return (
-          <button
-            key={clip.id}
-            type="button"
-            className="bar-button"
-            aria-pressed={props.current === clip.id}
-            aria-label={label}
-            title={label}
-            onClick={() => props.onClip(clip.id)}
-          >
-            <Icon />
-          </button>
-        );
-      })}
+      <ActionMenu {...props.menu} />
       {props.face && (
         <>
           <div className="divider" />
@@ -118,25 +84,6 @@ export function ActionBar(props: Props) {
             <ExpressionIcon kind="happy" />
           </IconButton>
         </>
-      )}
-      {props.look && (
-        <IconButton
-          className="bar-button"
-          label="face.lookAtCamera"
-          pressed={props.look.on}
-          onClick={props.look.onToggle}
-        >
-          <LookIcon />
-        </IconButton>
-      )}
-      {props.onHands && (
-        <IconButton
-          className="bar-button"
-          label="hands.title"
-          onClick={props.onHands}
-        >
-          <HoldIcon />
-        </IconButton>
       )}
       {props.onPutDown && (
         <IconButton
@@ -371,9 +318,8 @@ export function ExpressionBar(props: {
   );
 }
 
-/** A prop in a hand of the actor, for the toolbar of the hands. */
+/** What the user can do with the prop in a hand. */
 export interface HeldTool {
-  id: string;
   name: string;
   onPutDown(): void;
   /** Starts to choose who gets the prop. Left out without other takers. */
@@ -381,15 +327,14 @@ export interface HeldTool {
 }
 
 /**
- * The toolbar of the hands of an actor, or of one selected arm action. While
- * the user chooses a prop or a character on the stage, it tells what to tap.
+ * The toolbar of a selected arm action. While the user chooses a prop or a
+ * character on the stage, it tells what to tap.
  */
 export function HandBar(props: {
   /** What to tap on the stage, if the user is choosing something there. */
   hint?: TextKey | undefined;
-  onPickUp?: (() => void) | undefined;
-  held: readonly HeldTool[];
-  onWave?: (() => void) | undefined;
+  /** The prop of the selected arm action, while the hand has it. */
+  held?: HeldTool | undefined;
   onRemove?: (() => void) | undefined;
   onClose(): void;
 }) {
@@ -402,48 +347,26 @@ export function HandBar(props: {
         </span>
       ) : (
         <>
-          {!props.onRemove && (
+          {props.held && (
             <>
               <IconButton
                 className="bar-button"
-                label="hands.pickUp"
-                onClick={props.onPickUp}
-              >
-                <PickUpIcon />
-              </IconButton>
-              <IconButton
-                className="bar-button"
-                label="hands.wave"
-                onClick={props.onWave}
-              >
-                <WaveIcon />
-              </IconButton>
-            </>
-          )}
-          {props.held.map((h) => (
-            <div key={h.id} className="bar-group">
-              {/* With a prop in each hand, the names tell the buttons apart. */}
-              {props.held.length > 1 && (
-                <span className="bar-hint">{h.name}</span>
-              )}
-              <IconButton
-                className="bar-button"
                 label="hands.putDown"
-                vars={{ name: h.name }}
-                onClick={h.onPutDown}
+                vars={{ name: props.held.name }}
+                onClick={props.held.onPutDown}
               >
                 <PutDownIcon />
               </IconButton>
               <IconButton
                 className="bar-button"
                 label="hands.give"
-                vars={{ name: h.name }}
-                onClick={h.onGive}
+                vars={{ name: props.held.name }}
+                onClick={props.held.onGive}
               >
                 <GiveIcon />
               </IconButton>
-            </div>
-          ))}
+            </>
+          )}
           {props.onRemove && (
             <IconButton
               className="bar-button"
