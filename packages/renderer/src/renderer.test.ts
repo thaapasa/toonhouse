@@ -211,6 +211,96 @@ describe('faces', () => {
     }
   });
 
+  describe('a bushy brow', () => {
+    const SIZE = { length: 100, arch: 10, width: 20, raise: 30, tilt: 20 };
+    const faceWith = (b: object): EyeFace => ({
+      ...rig.face,
+      brow: { at: { x: 0, y: 0 }, angle: 0, ...SIZE, ...b },
+    });
+    const draw = (
+      b: object,
+      shape: { browRaise?: number; browTilt?: number } = {},
+      mirrored = false,
+    ) =>
+      brow(
+        faceWith(b),
+        { browRaise: 0, browTilt: 0, ...shape },
+        'red',
+        mirrored,
+      )[0] as { d: string; fill?: string; stroke?: string };
+    /** The points of the path, in order. */
+    const points = (d: string) =>
+      [...d.matchAll(/(-?[\d.e-]+) (-?[\d.e-]+)/g)].map((m) => ({
+        x: Number(m[1]),
+        y: Number(m[2]),
+      }));
+    const expectSame = (
+      a: { x: number; y: number }[],
+      b: { x: number; y: number }[],
+    ) => {
+      expect(a.length).toBe(b.length);
+      a.forEach((p, i) => {
+        expect(Math.abs(p.x - b[i]!.x)).toBeLessThan(0.03);
+        expect(Math.abs(p.y - b[i]!.y)).toBeLessThan(0.03);
+      });
+    };
+
+    it('is the plain stroke without bushiness', () => {
+      const plain = draw({});
+      expect(plain).toEqual({
+        type: 'path',
+        d: 'M-50 0Q0 -20 50 0',
+        stroke: 'red',
+        strokeWidth: 20,
+        lineCap: 'round',
+      });
+      expect(draw({ bushy: 0 })).toEqual(plain);
+      expect(draw({ bushy: 0 }, {}, true)).toEqual(plain);
+    });
+
+    it('is a filled shape in the color of the brow', () => {
+      const node = draw({ bushy: 0.5 });
+      expect(node.fill).toBe('red');
+      expect(node.stroke).toBeUndefined();
+      expect(draw({ bushy: 0.5 })).toEqual(node);
+      expect(draw({ bushy: 3 })).toEqual(draw({ bushy: 1 }));
+    });
+
+    it('is taller and reaches further out the bushier it is', () => {
+      const box = (bushy: number) => {
+        const pts = points(draw({ bushy }).d);
+        return {
+          top: Math.min(...pts.map((p) => p.y)),
+          outer: Math.min(...pts.map((p) => p.x)),
+        };
+      };
+      const [low, high] = [box(0.3), box(1)];
+      expect(high.top).toBeLessThan(low.top);
+      expect(high.outer).toBeLessThan(low.outer);
+    });
+
+    it('is the mirror image on the other eye', () => {
+      const left = points(draw({ bushy: 0.6, angle: -8 }).d);
+      const right = points(draw({ bushy: 0.6, angle: 8 }, {}, true).d);
+      expectSame(
+        right,
+        left.map((p) => ({ x: -p.x, y: p.y })),
+      );
+    });
+
+    it('moves and turns with the expression', () => {
+      const rest = points(draw({ bushy: 0.6 }).d);
+      expectSame(
+        points(draw({ bushy: 0.6 }, { browRaise: 1 }).d),
+        rest.map((p) => ({ x: p.x, y: p.y - SIZE.raise })),
+      );
+      expectSame(
+        points(draw({ bushy: 0.6 }, { browTilt: 1 }).d),
+        rest.map((p) => rotate(p, (SIZE.tilt * Math.PI) / 180)),
+      );
+    });
+  });
+
   it('opens the beak of the hen for a surprise and keeps the squawk', () => {
     const frame = clipOf('bird', 'idle').frameAt(0);
     const beak = (face: Face, f = frame) =>

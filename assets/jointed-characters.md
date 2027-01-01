@@ -440,7 +440,8 @@ Then set by hand, in `face` and in `faceFront`:
 
 - `brow`: the middle, the length, the angle, the arch, and the width. A dwarf or
   an old mage has a wide brow. The color role of the brow is in `colorRoles`. If
-  the hair has almost the brightness of the skin, use `hair-shadow`.
+  the hair has almost the brightness of the skin, use `hair-shadow`. For a bushy
+  brow, set `bushy` from 0 to 1. About 0.5 is clearly bushy.
 - `mouth`: the corners `back` and `front`, and `control` for the curve. In the
   side view, `front` is on the outline of the lips.
 - `turn`: the ellipse of the face on each head, and `slide`, how far the face
@@ -475,9 +476,11 @@ python3 assets/tools/jointed/colors.py $X
 Every character needs settings for the skin, the hair, the eyes, each piece of
 clothing, and the outline. Give each 5 to 9 presets. The names of the ready-made
 colors are at the top of `colors.py`. To set the shadow of a color too, write
-`white=#eeebe4/#c9c4bc`. Setting ids and preset ids are permanent after the
-character is in the app. Reuse the ids of other characters, which have
-translations already.
+`white=#eeebe4/#c9c4bc`. `colors.py` can't mix a color from two others, such as
+stubble from the skin and a dark brown. For that, write a script in `redraw/`
+that runs after `colors.py`, such as `stubble.py` of the knight. Setting ids and
+preset ids are permanent after the character is in the app. Reuse the ids of
+other characters, which have translations already.
 
 ### 9. Check
 
@@ -559,12 +562,17 @@ Leave out what doesn't differ.
 1. Name the pieces `head-<option>` and `head-<option>-front`, and their layers
    `head-<option>-hat` and so on. Write a function for each view in `prep.py`.
 2. Use the color roles and the layer ids of the other head, so that the color
-   settings and the draw order work for both.
+   settings and the draw order work for both. A head can have a role that the
+   others lack, such as the helmet of the dwarf. The app hides a color setting
+   that colors nothing in the picked pieces.
 3. Set the pivot and the scale so that the neck, the eyes, and the mouth are at
    about the same place on the body as those of the other head.
 4. Draw the head with `pnpm render-rig $X out.png --pieces head=<option>`. Check
    the head in both views, with each expression, in the bow, and in the wave.
    `sheet.py` draws only the first option.
+5. Add the name of the option as `pieceOption.head.<option>` to the translation
+   files of the web app and of the studio, and the option to
+   `apps/web/src/format/pieceIds.ts`.
 
 Option ids are permanent after the character is in the app, like preset ids. To
 change the default head of a character that is in the app, keep the old one as

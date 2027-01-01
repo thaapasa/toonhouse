@@ -24,6 +24,12 @@ ROLES = Roles(HERE / "roles.json")
 BLACK = [(4, 2, 0), (14, 10, 10)]
 HEAD = {
     "outline": BLACK,
+    "skin": [(232, 162, 100)],
+    "skin-shadow": [(202, 138, 82)],
+    "hair": [(83, 55, 27)],
+}
+CLASSIC = {
+    "outline": BLACK,
     "skin": [(237, 171, 101)],
     "skin-shadow": [(202, 135, 70)],
     "hair": [(75, 48, 21), (60, 38, 18)],
@@ -40,8 +46,131 @@ def wider(name, share):
     return data
 
 
+def enlarged(box, **options):
+    """A view of the new head. Another size of the image would be another drawing."""
+    image = Image.open(SRC / "heads-711.png")
+    image = image.resize((round(image.width * 1.6), round(image.height * 1.6)), Image.LANCZOS)
+    data = BytesIO()
+    image.save(data, "png")
+    data.seek(0)
+    return Piece(ROLES, data, box, HEAD, line=0.6, pale=0.1, faint=150, bold=2.6, rim=3.5, **options)
+
+
 def head_side():
-    p = Piece(ROLES, SRC / "heads-413.png", (80, 0, 1000, 1280), HEAD,
+    p = enlarged((80, 0, 1000, 1229))
+
+    def g(*points):
+        """Points of the whole image."""
+        return [(x - 80, y) for x, y in points]
+
+    # The eye, the brow, the mouth and the line of the smile. The renderer draws
+    # the first three. The image has the shadow of a beard, which looks dirty.
+    p.fill("skin", *g((660, 510), (690, 440), (750, 408), (830, 412), (834, 440), (826, 480), (820, 540), (820, 590), (790, 610), (700, 600)))
+    p.fill("skin", *g((700, 730), (770, 675), (800, 700), (800, 740), (862, 742), (862, 786), (852, 812), (720, 812)))
+    p.fill("skin", *g((508, 560), (640, 560), (900, 720), (900, 980), (720, 940), (600, 872), (550, 846), (520, 800), (506, 740)),
+           only=["skin-shadow"])  # fmt: skip
+    p.fill("skin", *g((800, 625), (834, 625), (834, 690), (800, 700)))
+    p.line(*g((834, 640), (821, 652), (815, 670), (819, 685), (832, 691)), width=3.5)
+    # Smooth edges of the hair around the ear, without the small hairs.
+    p.fill("hair", *g((490, 560), (560, 500), (562, 620), (580, 625), (560, 640), (580, 650), (555, 660), (525, 640)), only=["outline", "skin", "skin-shadow"])
+    burn = [(624, 385), (622, 425), (602, 470), (574, 505), (562, 550), (564, 600), (556, 656), (530, 632), (508, 600), (480, 566)]
+    p.fill("skin", *g(*burn[2:7], (560, 690), (620, 660), (640, 560), (650, 480)), only=["hair", "outline"])
+    p.fill("skin", *g(*burn[6:9], (500, 620), (520, 690), (560, 690)), only=["hair", "outline"])
+    p.line(*g(*burn[:7]), width=5)
+    p.line(*g(*burn[6:]), width=5)
+    # Three tufts on the forehead.
+    p.fill("hair", *g((600, 360), (680, 300), (790, 280), (815, 352), (780, 332), (740, 350), (700, 370), (640, 380)),
+           only=["outline", "skin", "skin-shadow"])  # fmt: skip
+    p.fill("skin", *g((626, 390), (655, 378), (678, 345), (682, 372), (656, 404), (700, 392), (716, 352), (770, 334), (778, 346), (764, 370),
+                      (796, 366), (814, 350), (846, 400), (830, 420), (700, 420), (630, 420)))
+    for tuft in (((622, 388), (652, 376), (670, 352), (680, 318)), ((678, 320), (683, 352), (674, 384), (654, 404)),
+                 ((654, 404), (688, 390), (710, 366), (718, 330)), ((716, 356), (748, 348), (768, 332), (778, 306)),
+                 ((780, 328), (776, 350), (758, 369)), ((758, 369), (790, 366), (814, 348))):  # fmt: skip
+        p.line(*g(*tuft), width=5)
+    p.fill("skin", *g((340, 555), (400, 560), (450, 600), (430, 650), (420, 680), (380, 640), (355, 590)), only=["skin-shadow"])
+    p.fill("hair-shadow", *g((90, 600), (200, 690), (300, 715), (430, 700), (480, 790), (400, 890), (280, 880), (150, 800)), only=["hair"], smooth=True)
+    p.shade_back("hair", "hair-shadow", [(300, 0), (420, 30), (560, 44), (660, 70), (880, 70)], 300, 880)
+    p.fill("skin", *g((418, 745), (440, 790), (416, 800), (414, 760)), only=["outline"])
+
+    # Cut along the jaw. The neck is a layer of its own, without the back hair.
+    cut = g((418, 712), (470, 733), (501, 726), (506, 770), (522, 815), (552, 848), (610, 876), (690, 905), (760, 932), (800, 952))
+    p.fill(None, *cut, *g((800, 1229), (80, 1229), (80, 900), (330, 885), (360, 800)), only=["skin", "skin-shadow"])
+    p.erase(*g((346, 874), (392, 872), (392, 852), (400, 848), (440, 790), (505, 790), (552, 852), (690, 908), (704, 943), (704, 1229), (80, 1229), (80, 890), (346, 890)))
+    p.erase(*g((700, 956), (1000, 956), (1000, 1229), (700, 1229)))
+    p.fill("skin", *g((509, 765), (530, 760), (600, 860), (590, 880), (545, 850), (520, 815)), only=["outline"])
+    p.keep_largest()
+    jaw = curve(g((502, 727), (507, 775), (524, 818), (552, 846), (590, 866)))
+    for i in range(0, len(jaw) - 4, 4):
+        p.line(jaw[i], jaw[i + 4], width=max(1, 5 * (1 - i / len(jaw))))
+    p.fill("skin-shadow", *g((670, 896), (800, 946), (800, 950), (700, 952)))
+    p.fill("skin", *g((690, 905), (760, 932), (796, 946), (796, 900)))
+    p.line(*g((698, 952), (730, 947), (770, 948), (810, 950)), width=5)
+    p.save(OUT, "head")
+
+    neck = p.copy()
+    neck.set(neck.role > -9, None)
+    neck.fill("skin-shadow", *g((392, 700), (600, 730), (760, 920), (704, 945), (676, 1000), (652, 1060), (650, 1110), (392, 1110)))
+    neck.fill("skin", *g(*curve([(392, 900), (480, 905), (560, 945), (620, 1000), (656, 1050)]), (650, 1110), (392, 1110)), only=["skin-shadow"])
+    neck.line(*g((392, 800), (394, 950), (386, 1110)), width=5)
+    neck.line(*g((740, 944), (704, 952), (680, 990), (658, 1040), (650, 1080), (650, 1110)), width=5)
+    neck.save(OUT, "head-neck")
+
+
+def head_front():
+    p = enlarged((1080, 0, 1940, 1229))
+
+    def g(*points):
+        """Points of the whole image."""
+        return [(x - 1080, y) for x, y in points]
+
+    p.fill("skin", *g((1298, 530), (1312, 480), (1350, 450), (1400, 446), (1440, 440), (1462, 470), (1470, 520), (1484, 560), (1470, 610), (1440, 630), (1340, 620), (1310, 580)))
+    p.fill("skin", *g((1552, 480), (1570, 440), (1640, 440), (1690, 460), (1714, 500), (1720, 530), (1700, 600), (1660, 630), (1580, 630), (1530, 590), (1530, 520)))
+    p.fill("skin", *g((1276, 680), (1420, 680), (1436, 735), (1470, 748), (1550, 748), (1590, 735), (1600, 680), (1738, 680), (1722, 800), (1680, 870), (1630, 920),
+           (1590, 958), (1560, 982), (1510, 989), (1455, 982), (1420, 955), (1380, 918), (1330, 868), (1294, 800)))  # fmt: skip
+    p.fill("skin", *g((1420, 655), (1440, 640), (1600, 640), (1600, 750), (1420, 750)))
+    for points in (((1448, 672), (1437, 690), (1436, 710), (1446, 724), (1456, 726)), ((1566, 670), (1577, 688), (1578, 708), (1569, 721), (1560, 724))):
+        p.line(*g(*points), width=4)
+    p.line(*g((1459, 716), (1470, 719), (1486, 730)), width=6)
+    p.line(*g((1531, 730), (1545, 719), (1558, 715)), width=6)
+    p.line(*g((1486, 738), (1508, 744), (1530, 738)), width=6, role="skin-shadow")
+
+    # The inside of the ears, with the shadow of the hole only.
+    p.fill("skin", *g((1150, 556), (1200, 580), (1228, 625), (1206, 640), (1206, 670), (1180, 660), (1160, 600)), only=["skin-shadow", "outline"])
+    p.fill("skin", *g((1862, 556), (1812, 580), (1784, 625), (1802, 640), (1802, 670), (1832, 660), (1852, 600)), only=["skin-shadow", "outline"])
+    p.line(*g((1147, 551), (1180, 571), (1212, 596), (1232, 622), (1236, 640)), width=5)
+    p.line(*g((1855, 553), (1826, 573), (1796, 600), (1778, 624), (1774, 640)), width=5)
+
+    p.fill("hair-shadow", *g((1240, 745), (1310, 745), (1310, 850), (1240, 850)), only=["hair"])
+    p.fill("hair-shadow", *g((1710, 745), (1780, 745), (1780, 850), (1710, 850)), only=["hair"])
+    p.shade_back("hair", "hair-shadow", [(300, 0), (400, 24), (480, 30), (540, 20)], 300, 540)
+    # Clean edges next to the face.
+    p.line(*g((1296, 418), (1292, 455), (1280, 485), (1272, 510), (1272, 560), (1277, 620), (1276, 665), (1270, 678)), width=5)
+    p.line(*g((1727, 425), (1732, 455), (1742, 500), (1747, 540), (1744, 600), (1737, 650), (1738, 674)), width=5)
+
+    p.fill("skin", *g((1268, 690), (1320, 690), (1320, 860), (1290, 820), (1274, 780)), only=["skin-shadow"])
+    p.fill("skin", *g((1742, 690), (1690, 690), (1690, 860), (1722, 820), (1738, 780)), only=["skin-shadow"])
+    p.fill("skin", *g((1330, 860), (1690, 860), (1600, 960), (1560, 986), (1450, 986), (1410, 950)), only=["skin-shadow"])
+    p.fill("hair", *g((1310, 350), (1350, 350), (1350, 385), (1318, 385)), only=["outline"])
+    # The jaw is a little rounder than in the image.
+    jaw = [(1262, 745), (1271, 795), (1291, 842), (1320, 884), (1352, 920), (1388, 955), (1418, 978), (1452, 992), (1508, 998), (1562, 993),
+           (1596, 979), (1626, 956), (1662, 920), (1694, 884), (1721, 842), (1737, 795), (1746, 745)]  # fmt: skip
+    p.fill("skin", *g(*jaw[2:15]))
+    p.erase(*g((1300, 840), *jaw[3:14], (1716, 840), (1940, 870), (1940, 1229), (1080, 1229), (1080, 870)))
+    p.line(*g(*jaw), width=5.5)
+    p.keep_largest()
+    p.save(OUT, "head-front")
+
+    neck = p.copy()
+    neck.set(neck.role > -9, None)
+    body = [(1372, 850), (1374, 980), (1366, 1160), (1650, 1160), (1642, 980), (1644, 850)]
+    neck.fill("skin-shadow", *g(*body))
+    neck.line(*g(*body[:3]), width=5)
+    neck.line(*g(*body[3:]), width=5)
+    neck.save(OUT, "head-front-neck")
+
+
+def classic_side():
+    p = Piece(ROLES, SRC / "heads-413.png", (80, 0, 1000, 1280), CLASSIC,
               line=0.62, pale=0.1, faint=80, bold=2.8, rim=3.5)  # fmt: skip
     # The eye, the brow and the mouth. The renderer draws them.
     p.fill("skin", (592, 545), (596, 480), (640, 440), (690, 422), (728, 424), (738, 470), (731, 560),
@@ -56,7 +185,7 @@ def head_side():
     p.erase((200, 1280), (200, 930), (275, 900), (302, 886), (345, 868), (392, 812), (412, 772), (470, 850), (545, 915), (604, 941),
             (660, 945), (660, 1280))  # fmt: skip
     p.erase((0, 960), (920, 960), (920, 1280), (0, 1280))
-    p.save(OUT, "head")
+    p.save(OUT, "head-classic")
     neck.keep((302, 870), (340, 780), (430, 720), (600, 900), (605, 940), (560, 990), (562, 1062), (580, 1130), (560, 1130),
               (215, 1056), (230, 1010), (290, 920))  # fmt: skip
     neck.fill("skin-shadow", (302, 700), (640, 700), (600, 960), (520, 1000), (400, 940), (296, 930),
@@ -65,11 +194,11 @@ def head_side():
     neck.erase((0, 1090), (430, 1100), (520, 1060), (590, 1000), (700, 1000), (700, 1300), (0, 1300))
     neck.line((302, 890), (318, 960), (326, 1090), width=5)
     neck.keep_largest()
-    neck.save(OUT, "head-neck")
+    neck.save(OUT, "head-classic-neck")
 
 
-def head_front():
-    p = Piece(ROLES, SRC / "heads-413.png", (1020, 0, 2048, 1280), HEAD,
+def classic_front():
+    p = Piece(ROLES, SRC / "heads-413.png", (1020, 0, 2048, 1280), CLASSIC,
               line=0.62, pale=0.1, faint=80, bold=2.8, rim=3.5)  # fmt: skip
     p.fill("skin", (258, 555), (262, 510), (300, 476), (350, 470), (412, 472), (416, 510), (414, 640),
            (400, 662), (300, 662), (282, 600))  # fmt: skip
@@ -87,14 +216,14 @@ def head_front():
             (630, 1280))  # fmt: skip
     p.erase((0, 980), (1028, 980), (1028, 1280), (0, 1280))
     p.keep_largest()
-    p.save(OUT, "head-front")
+    p.save(OUT, "head-classic-front")
     neck = p.copy()
     neck.set(neck.role > -9, None)
     body = [(334, 850), (336, 960), (326, 1130), (614, 1130), (604, 960), (606, 850)]
     neck.fill("skin-shadow", *body)
     neck.line(*body[:3], width=5)
     neck.line(*body[3:], width=5)
-    neck.save(OUT, "head-front-neck")
+    neck.save(OUT, "head-classic-front-neck")
 
 
 def torso():
@@ -246,6 +375,6 @@ def oval(x, y, rx, ry):
             [(1, 0), (d, d), (0, 1), (-d, d), (-1, 0), (-d, -d), (0, -1), (d, -d)]]  # fmt: skip
 
 
-PIECES = [head_side, head_front, torso, arm, hand_open, hand_hold, leg, foot, cloak]
+PIECES = [head_side, head_front, classic_side, classic_front, torso, arm, hand_open, hand_hold, leg, foot, cloak]
 for piece in PIECES:
     piece()

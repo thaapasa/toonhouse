@@ -79,7 +79,8 @@ $E right 551 519 82 43 $O
 ```
 
 His brows have the color role `hair-shadow`, because the gray of the hair is
-hard to see on the skin.
+hard to see on the skin. They have `bushy` 0.5 in both views, like the brows in
+the image. The brows of `classic` are plain strokes.
 
 The eyes of the head `classic` were made with these commands. `--rig` writes to
 the default head, so leave it out and copy the result to the option by hand:

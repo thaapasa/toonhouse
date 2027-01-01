@@ -19,18 +19,6 @@
     {
       "name": "hair-shadow",
       "color": "#50107a"
-    },
-    {
-      "name": "helmet",
-      "color": "#90a0b8"
-    },
-    {
-      "name": "helmet-shadow",
-      "color": "#506080"
-    },
-    {
-      "name": "helmet-light",
-      "color": "#dde4ff"
     }
   ],
   "lines": {},

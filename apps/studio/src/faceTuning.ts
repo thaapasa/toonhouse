@@ -65,6 +65,7 @@ export function faceFields(rig: Rig): TuneField[] {
           ),
           field('brow', ['arch'], { min: -60, max: 60, step: 0.5 }, brow.arch),
           field('brow', ['width'], { min: 1, max: 40, step: 0.5 }, brow.width),
+          field('brow', ['bushy'], { min: 0, max: 1, step: 0.05 }, 0),
           field('brow', ['raise'], { min: 0, max: 160, step: 1 }, brow.raise),
           field('brow', ['tilt'], { min: 0, max: 120, step: 1 }, brow.tilt),
         ];

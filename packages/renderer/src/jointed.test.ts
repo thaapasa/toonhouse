@@ -12,9 +12,11 @@ import type { CastActor } from './cast.ts';
 import { clipOf, clipsFor } from './clips/index.ts';
 import type { DrawNode } from './draw.ts';
 import { drawRig } from './draw.ts';
+import { RESTING_FACE } from './faces.ts';
 import { Bend } from './jointed/bend.ts';
 import { blendedPose } from './jointed/blend.ts';
 import { bodyOf, solePoint } from './jointed/body.ts';
+import { faceNodes } from './jointed/face.ts';
 import { motionPose } from './jointed/motions.ts';
 import {
   cycleTime,
@@ -485,4 +487,29 @@ describe('the clips of jointed characters', () => {
     if (!('travel' in end)) throw new Error('No travel');
     expect(end.travel / walk.duration).toBeCloseTo(JOINTED_WALK_SPEED, 3);
   });
+});
+
+it('draws the bushy brows of a face to the camera as mirror images', () => {
+  const rig = person(200);
+  const at = (x: number) => ({
+    ...eye,
+    eye: { ...eye.eye, cx: x },
+    brow: { bushy: 0.6, angle: 0 },
+  });
+  const nodes = faceNodes(
+    { ...rig, faceFront: { eyes: [at(-30), at(30)], mouth } },
+    'front',
+    0,
+    { ...RESTING_FACE, expression: { angry: 1 } },
+  );
+  const brows = nodes.flatMap((n) =>
+    n.type === 'path' && n.fill === rig.colors.line && n.d.includes('C')
+      ? [[...n.d.matchAll(/(-?[\d.]+) -?[\d.]+/g)].map((m) => Number(m[1]))]
+      : [],
+  );
+  expect(brows).toHaveLength(2);
+  const [left, right] = brows as [number[], number[]];
+  left.forEach((x, i) => expect(Math.abs(x + right[i]!)).toBeLessThan(0.03));
+  // The tuft is at the outer end, so the brow reaches further out than in.
+  expect(-30 - Math.min(...left)).toBeGreaterThan(Math.max(...left) + 30);
 });

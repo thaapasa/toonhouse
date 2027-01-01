@@ -251,7 +251,8 @@ apply in the order of the settings.
 
 All the options share the color settings of the rig. So the paths of every
 option use the same color roles, and a change of the head keeps the color of the
-beard.
+beard. The editor hides a color setting that colors nothing in the picked
+pieces, such as the helmet of the dwarf when his head has none.
 
 `pieceRig` in `packages/renderer` makes the rig of a choice. It gives the same
 object for the same choice each time, because the app keeps the SVG files by
@@ -478,8 +479,8 @@ the fields that don't suit its face in `face.expressions`. The rig also sets how
 far a field goes at 1, such as how far the brow moves up, so the same expression
 works on every face. The renderer draws the brows in code, apart from a head
 with brows of its own, such as the bushy brows of the wizard, whose rig sets
-`face.brow` to `false`. A blink closes the lids from where the expression has
-them.
+`face.brow` to `false`. `face.brow.bushy` makes a brow drawn in code bushy, with
+tufts of hair. A blink closes the lids from where the expression has them.
 
 The head SVGs have no eyes and no mouths. The renderer draws the whole eye from
 `face.eyeDrawing`, and on a cutout or a rabbit the whole mouth from

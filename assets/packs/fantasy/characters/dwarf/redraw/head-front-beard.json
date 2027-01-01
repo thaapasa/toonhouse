@@ -19,9 +19,9 @@
   ],
   "lines": {},
   "scale": 1,
-  "smooth": 4,
+  "smooth": 2.5,
   "minLine": 1.5,
-  "minArea": 200,
+  "minArea": 90,
   "opttolerance": 4,
   "minify": false
 }

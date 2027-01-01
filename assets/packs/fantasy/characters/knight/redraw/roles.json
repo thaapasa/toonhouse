@@ -2,6 +2,7 @@
   "outline": "#1a100c",
   "skin": ["#f1b274", "#f1b274"],
   "skin-shadow": ["#c98a54", "#b06a30"],
+  "stubble": ["#b5865a", "#30b060"],
   "hair": ["#5e3a20", "#8030b0"],
   "hair-shadow": ["#43280f", "#50107a"],
   "armor": ["#a3a9b3", "#a3a9b3"],

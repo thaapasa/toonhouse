@@ -87,9 +87,13 @@ export function faceNodes(
   face: Face,
 ): DrawNode[] {
   const { colors } = rig;
-  const eye = (f: EyeFace, shape: ExpressionShape): DrawNode[] => [
+  const eye = (
+    f: EyeFace,
+    shape: ExpressionShape,
+    mirrored = false,
+  ): DrawNode[] => [
     ...eyeNodes(f, blink, shape, colors),
-    ...brow(f, shape, colors.brow ?? colors.line),
+    ...brow(f, shape, colors.brow ?? colors.line, mirrored),
   ];
   if (view === 'side') {
     const shape = blendShape(rig.face, face.expression);
@@ -110,11 +114,15 @@ export function faceNodes(
     ...mouthNodes(mouth, leftShape, face.open, true, colors),
     ...eye(left, leftShape),
     // The nose is to the left of this eye, so the slants go the other way.
-    ...eye(right, {
-      ...rightShape,
-      browTilt: -rightShape.browTilt,
-      lidTilt: -rightShape.lidTilt,
-    }),
+    ...eye(
+      right,
+      {
+        ...rightShape,
+        browTilt: -rightShape.browTilt,
+        lidTilt: -rightShape.lidTilt,
+      },
+      true,
+    ),
   ];
 }
 

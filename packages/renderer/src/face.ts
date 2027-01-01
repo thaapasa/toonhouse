@@ -304,14 +304,115 @@ export function eyeLids(
 }
 
 /**
- * The eyebrow for an expression, as a curved stroke, or nothing if the head
- * has brows of its own. `browRaise` moves it up and `browTilt` turns its front
- * end down.
+ * The tufts of a bushy brow, from the front end of the brow to the outer one.
+ * Each rises from the edge at `from` to a point at `tip`, and falls back to the
+ * edge at `to`. These are shares of the length of the brow. `height` is how far
+ * the point is above the edge at `bushy` 1, against the width of the brow. The
+ * tufts differ, so that they look like hair and not like a saw.
+ */
+const TUFTS = [
+  { from: 0.04, tip: 0.24, to: 0.22, height: 0.28 },
+  { from: 0.22, tip: 0.47, to: 0.43, height: 0.5 },
+  { from: 0.43, tip: 0.63, to: 0.6, height: 0.36 },
+  { from: 0.6, tip: 0.87, to: 0.8, height: 0.62 },
+  { from: 0.8, tip: 1.03, to: 0.95, height: 0.44 },
+];
+/** How far the last tuft reaches past the outer end at `bushy` 1, against the width of the brow. */
+const END_TUFT = 0.6;
+/** The width of a brow at `bushy` 1 at the front end, the middle and the outer end, against the width of its stroke. */
+const BUSHY_WIDTH = { front: 1.05, middle: 1.45, outer: 0.75 };
+
+/**
+ * The outline of a bushy brow along the curve from `front` through the control
+ * point `c` to `outer`. `side` is 1 if the brow runs right from its front end,
+ * and -1 if it runs left.
+ */
+function bushyBrow(
+  front: Pt,
+  c: Pt,
+  outer: Pt,
+  side: 1 | -1,
+  width: number,
+  bushy: number,
+) {
+  const chord = sub(outer, front);
+  /** The point at `u` along the curve, `h` above it. */
+  const at = (u: number, h: number): Pt => {
+    const tangent = unit(
+      {
+        x: (1 - u) * (c.x - front.x) + u * (outer.x - c.x),
+        y: (1 - u) * (c.y - front.y) + u * (outer.y - c.y),
+      },
+      chord,
+    );
+    return {
+      x:
+        (1 - u) ** 2 * front.x +
+        2 * (1 - u) * u * c.x +
+        u ** 2 * outer.x +
+        tangent.y * h * side,
+      y:
+        (1 - u) ** 2 * front.y +
+        2 * (1 - u) * u * c.y +
+        u ** 2 * outer.y -
+        tangent.x * h * side,
+    };
+  };
+  const w = BUSHY_WIDTH;
+  /** Half of the width at `u`. */
+  const half = (u: number) => {
+    const full =
+      u < 0.4
+        ? lerp(w.front, w.middle, smoothstep(0, 0.4, u))
+        : lerp(w.middle, w.outer, smoothstep(0.4, 1, u));
+    return (width / 2) * lerp(1, full, bushy);
+  };
+  const pt = (p: Pt) => `${fmt(p.x)} ${fmt(p.y)}`;
+  /** A curve to `b`, bent towards the point at `u` and `h`. */
+  const bend = (u: number, h: number, b: Pt) => `Q${pt(at(u, h))} ${pt(b)}`;
+  const first = TUFTS[0]!.from;
+  const last = TUFTS.at(-1)!.to;
+  /** The width of the brow as a share of its length. */
+  const share = width / Math.max(1, Math.hypot(chord.x, chord.y));
+  const past = share * (0.5 + END_TUFT * bushy);
+  const d = [
+    `M${pt(at(0, -half(0)))}`,
+    // The blunt front end.
+    `C${pt(at(-share / 2, -half(0)))} ${pt(at(-share / 2, half(0)))} ${pt(at(first, half(first)))}`,
+  ];
+  for (const { from, tip, to, height } of TUFTS) {
+    const top = at(tip, half(tip) + height * width * bushy);
+    const middle = (from + tip) / 2;
+    d.push(
+      bend(middle, half(middle) + height * width * bushy * 0.75, top),
+      `L${pt(at(to, half(to)))}`,
+    );
+  }
+  d.push(
+    bend(1, half(1), at(1 + past, 0)),
+    bend(1, -half(1), at(last, -half(last))),
+  );
+  // The smooth lower edge, back to the front end.
+  const STEPS = 8;
+  for (let i = STEPS - 1; i >= 0; i--) {
+    const u = (last * i) / STEPS;
+    d.push(`L${pt(at(u, -half(u)))}`);
+  }
+  return `${d.join('')}Z`;
+}
+
+/**
+ * The eyebrow for an expression, or nothing if the head has brows of its own.
+ * It is a curved stroke, or a filled shape with tufts if it is bushy.
+ * `browRaise` moves it up and `browTilt` turns its right end down. That is the
+ * front end, unless the face is `mirrored`, as the right eye of a face that
+ * looks at the camera.
  */
 export function brow(
   face: EyeFace,
   shape: { browRaise: number; browTilt: number },
   color: string,
+  mirrored = false,
 ): DrawNode[] {
   if (face.brow === false) return [];
   const b = browOf(face);
@@ -324,6 +425,13 @@ export function brow(
   // only halfway to it.
   const up = rotate({ x: 0, y: -2 * b.arch }, angle);
   const c = add(mid, up);
+  const bushy = clamp01(b.bushy ?? 0);
+  if (bushy > 0) {
+    const d = mirrored
+      ? bushyBrow(start, c, end, 1, b.width, bushy)
+      : bushyBrow(end, c, start, -1, b.width, bushy);
+    return [{ type: 'path', d, fill: color }];
+  }
   return [
     {
       type: 'path',

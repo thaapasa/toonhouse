@@ -47,6 +47,9 @@ with the [character studio](studio.md).
 - [x] The color presets that the user picked stay when the user changes a piece,
       and they color every piece option.
 - [x] The mage has a piece setting for the head.
+- [x] The knight, the dwarf, the elf, the halfling and the explorer have a piece
+      setting for the head.
+- [x] The dwarf has a head with a helmet and a head without one.
 - [ ] A character has piece settings for its other pieces too, such as the robe.
 - [x] Each layer of a character has its own place in the draw order, so the
       front hair can be in front of the arms while the back hair is behind the

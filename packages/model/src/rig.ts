@@ -327,8 +327,9 @@ export interface EyeFace {
 }
 
 /**
- * An eyebrow drawn in code: a curved stroke in the color of the `brow` role,
- * in head pixels. An expression raises and tilts it.
+ * An eyebrow drawn in code in the color of the `brow` role, in head pixels: a
+ * curved stroke, or a tufted shape if it is bushy. An expression raises and
+ * tilts it.
  */
 export interface BrowFace {
   /** The middle of the brow at rest. */
@@ -343,6 +344,12 @@ export interface BrowFace {
   arch: number;
   /** The width of the stroke. */
   width: number;
+  /**
+   * How bushy the brow is, from 0 to 1. A bushy brow tapers to the outer end
+   * and has tufts of hair along the upper edge. 0, or not set, is a plain
+   * stroke.
+   */
+  bushy?: number;
   /** How far the brow moves up at `browRaise` 1. */
   raise: number;
   /** How far the brow turns at `browTilt` 1, in degrees. */

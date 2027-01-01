@@ -612,10 +612,10 @@ export const colorIds: Record<string, Record<string, string[]>> = {
   },
   'fantasy/dwarf': {
     skin: ['tan', 'pale', 'light', 'olive', 'brown', 'dark-brown', 'deep'],
-    hair: ['red', 'auburn', 'brown', 'black', 'blond', 'gray', 'white'],
+    hair: ['auburn', 'red', 'brown', 'black', 'blond', 'gray', 'white'],
     beard: [
-      'red',
       'auburn',
+      'red',
       'brown',
       'black',
       'blond',

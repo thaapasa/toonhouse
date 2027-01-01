@@ -5,13 +5,21 @@
   },
   "hair": {
     "roles": ["hair"],
-    "presets": ["red", "auburn", "brown", "black", "blond", "gray", "white"]
+    "presets": [
+      "auburn",
+      "red=#b04a1e/#7c3012",
+      "brown",
+      "black",
+      "blond",
+      "gray",
+      "white"
+    ]
   },
   "beard": {
     "roles": ["beard"],
     "presets": [
-      "red",
       "auburn",
+      "red=#b04a1e/#7c3012",
       "brown",
       "black",
       "blond",
