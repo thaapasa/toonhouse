@@ -1,4 +1,4 @@
-import type { ExpressionKind, Hand } from './cartoon.ts';
+import type { ExpressionKind, Gesture, Hand } from './cartoon.ts';
 import type { Pt } from './geometry.ts';
 import type { HoldPose } from './rig.ts';
 
@@ -239,6 +239,13 @@ export type ArmLayer =
       handle: number;
       /** How far the prop goes below the hand. */
       below: number;
+      weight: number;
+    }
+  | { type: 'gesture'; gesture: Gesture; weight: number }
+  | {
+      /** The finger points at `at`, a point from the ground point. */
+      type: 'point';
+      at: Pt;
       weight: number;
     }
   | {

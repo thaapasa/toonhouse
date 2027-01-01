@@ -4,6 +4,7 @@ import type {
   Background,
   Hand,
   JointedRig,
+  PointTarget,
   PropRig,
   Pt,
 } from '@toonhouse/model';
@@ -14,6 +15,7 @@ import explorer from '../../../assets/packs/fantasy/characters/explorer/rig.json
 import lantern from '../../../assets/packs/fantasy/props/lantern/rig.json';
 import sword from '../../../assets/packs/fantasy/props/sword/rig.json';
 import boy from '../../../assets/packs/sunny/characters/blond-boy/rig.json';
+import { actorScaleAt } from './background.ts';
 import { castScene } from './cast.ts';
 import type { DrawNode } from './draw.ts';
 import { type Library, sceneFrame } from './frame.ts';
@@ -291,5 +293,174 @@ describe('waving while the body does something else', () => {
     );
     expect(at(waving, 'ankleNear', 2.5)).toEqual(at(plain, 'ankleNear', 2.5));
     expect(at(waving, 'wristNear', 4.1)).toEqual(at(plain, 'wristNear', 4.1));
+  });
+});
+
+describe('gestures and pointing', () => {
+  const gesture = (
+    kind: 'raise' | 'hip' | 'think',
+    more: Partial<Extract<ArmAction, { type: 'gesture' }>> = {},
+  ): ArmAction => ({
+    type: 'gesture',
+    id: 'g',
+    gesture: kind,
+    t: 1,
+    hand: 'near',
+    length: 3,
+    ...more,
+  });
+  const point = (
+    target: PointTarget,
+    more: Partial<Extract<ArmAction, { type: 'point' }>> = {},
+  ): ArmAction => ({
+    type: 'point',
+    id: 'o',
+    target,
+    t: 1,
+    hand: 'near',
+    length: 9,
+    ...more,
+  });
+  const pivot = (p: ReturnType<typeof placed>, name: string) =>
+    p.rigOutline.pivots.find((v) => v.name === name)!.at;
+  const wrist = (actors: Actor[], t: number) =>
+    pivot(placed(actors, 'a', t), 'wristNear');
+  const plain = (t: number) => wrist([person('a', 800)], t);
+
+  /** How far the arm is from the direction to a point in the scene, 0 to π. */
+  const off = (actors: Actor[], to: Pt, t: number) => {
+    const p = placed(actors, 'a', t);
+    const shoulder = pivot(p, 'shoulderNear');
+    const hand = pivot(p, 'wristNear');
+    const { at } = p.state;
+    const scale = actorScaleAt(bg, at.y);
+    const aim = {
+      x: (to.x - at.x) / scale - shoulder.x,
+      y: (to.y - at.y) / scale - shoulder.y,
+    };
+    const arm = { x: hand.x - shoulder.x, y: hand.y - shoulder.y };
+    return Math.abs(
+      Math.atan2(aim.x * arm.y - aim.y * arm.x, aim.x * arm.x + aim.y * arm.y),
+    );
+  };
+
+  it('moves the hand and brings it back', () => {
+    for (const kind of ['raise', 'hip', 'think'] as const) {
+      const own = [person('a', 800, [gesture(kind)])];
+      expect(gap(wrist(own, 2.5), plain(2.5))).toBeGreaterThan(20);
+      expect(wrist(own, 4)).toEqual(plain(4));
+    }
+    const up = placed([person('a', 800, [gesture('raise')])], 'a', 2.5);
+    expect(pivot(up, 'wristNear').y).toBeLessThan(pivot(up, 'head').y);
+  });
+
+  it('keeps carrying a prop instead of a hand on the hip or the chin', () => {
+    const props = [prop('p', 800)];
+    const carried = wrist([person('a', 800, [hold('h', 0)]), ...props], 2.5);
+    const at = (kind: 'raise' | 'hip' | 'think') =>
+      wrist([person('a', 800, [hold('h', 0), gesture(kind)]), ...props], 2.5);
+    expect(at('hip')).toEqual(carried);
+    expect(at('think')).toEqual(carried);
+    expect(at('raise').y).toBeLessThan(carried.y - 50);
+  });
+
+  it('points at a place, also behind a mirrored actor', () => {
+    for (const facing of [1, -1] as const)
+      for (const at of [
+        { x: 1500, y: 700 },
+        { x: 100, y: 800 },
+      ]) {
+        const own = [{ ...person('a', 800, [point({ at })]), facing }];
+        expect(off(own, at, 3)).toBeLessThan(0.02);
+      }
+  });
+
+  it('follows a target that moves', () => {
+    const walker: Actor = {
+      ...person('b', 1000),
+      actions: [{ id: 'w', t: 0, clip: 'walk', path: [{ x: 2500, y: 500 }] }],
+    };
+    const own = [person('a', 800, [point({ actor: 'b' })]), walker];
+    for (const t of [2, 4]) {
+      const b = placed(own, 'b', t);
+      const { at } = b.state;
+      const shoulder = pivot(b, 'shoulderNear').y * actorScaleAt(bg, at.y);
+      const chest = {
+        x: at.x,
+        y: at.y + 0.9 * shoulder,
+      };
+      expect(off(own, chest, t)).toBeLessThan(0.15);
+    }
+    expect(gap(wrist(own, 2), wrist(own, 4))).toBeGreaterThan(5);
+  });
+
+  it('points at a prop on the ground, in a hand and put down', () => {
+    const to = { x: 1700, y: 900 };
+    const own = [
+      person('a', 300, [point({ actor: 'p' })]),
+      person('b', 1000, [hold('h', 3, 4, { to })]),
+      prop('p', 1060),
+    ];
+    expect(off(own, { x: 1060, y: 880 }, 2)).toBeLessThan(0.1);
+    const ground = wrist(own, 2);
+    const held = wrist(own, 5);
+    expect(held.y).toBeLessThan(ground.y - 10);
+    expect(off(own, { x: 1700, y: 880 }, 8)).toBeLessThan(0.1);
+    // The arm follows the prop into the hand and out of it without a jump.
+    for (let t = 2; t < 9; t += 1 / 30)
+      expect(gap(wrist(own, t), wrist(own, t + 1 / 30))).toBeLessThan(25);
+  });
+
+  it('points at a character of another kind', () => {
+    const boy: Actor = {
+      ...person('b', 1400),
+      asset: { kind: 'character', id: 'boy' },
+      arms: [],
+    };
+    const own = [person('a', 300, [point({ actor: 'b' })]), boy];
+    expect(off(own, { x: 1400, y: 800 }, 3)).toBeLessThan(0.15);
+  });
+
+  it('ignores a target that is not there', () => {
+    const own = [person('a', 800, [point({ actor: 'gone' })])];
+    expect(wrist(own, 3)).toEqual(plain(3));
+  });
+
+  it('bends the arm, so that the finger stops at a near target', () => {
+    const near = [person('a', 800, [point({ at: { x: 850, y: 800 } })])];
+    const far = [person('a', 800, [point({ at: { x: 2000, y: 800 } })])];
+    expect(wrist(near, 3).x).toBeLessThan(wrist(far, 3).x - 10);
+  });
+
+  it('draws the pointing hand, or the relaxed one without it', () => {
+    const own = [person('a', 800, [point({ at: { x: 1500, y: 700 } })])];
+    const hands = (rig: JointedRig) => {
+      const scene = castScene({ id: 's', background: 'b', actors: own }, []);
+      const { actors } = sceneFrame(
+        scene,
+        bg,
+        { ...library, rig: () => rig },
+        3,
+      );
+      return JSON.stringify(actors[0]!.drawing).includes('"handPoint"');
+    };
+    const without: JointedRig = {
+      ...rigs.explorer,
+      parts: { ...rigs.explorer.parts },
+    };
+    delete without.parts.handPoint;
+    const part = {
+      svg: '',
+      width: 1060,
+      height: 420,
+      pivot: { x: 260, y: 235 },
+    };
+    const withHand: JointedRig = {
+      ...without,
+      parts: { ...without.parts, handPoint: part },
+      hands: { ...without.hands, handPoint: { angle: 90 } },
+    };
+    expect(hands(without)).toBe(false);
+    expect(hands(withHand)).toBe(true);
   });
 });

@@ -29,7 +29,13 @@ import {
   sub,
 } from '../math.ts';
 import { arrange, layered, type SlotDrawing } from '../order.ts';
-import { bentToReach, heldMatrix, holdingHand, layeredArm } from './arms.ts';
+import {
+  bentToReach,
+  heldMatrix,
+  holdingHand,
+  layeredArm,
+  pointingHand,
+} from './arms.ts';
 import { Bend, bentNode, xAt } from './bend.ts';
 import { blendedPose } from './blend.ts';
 import {
@@ -166,7 +172,6 @@ export function drawJointed(
       rigid(parts.foot.pivot, l.ankle, l.pitch, scaleOf(rig, 'foot')),
     );
 
-  // A staff in the near hand stands in front of the face.
   const { pivot: headPivot } = parts.head;
   const mouth = rigid(
     headPivot,
@@ -187,7 +192,7 @@ export function drawJointed(
         ground,
         side,
         frame.arms?.[side] ?? [],
-        side === 'near' ? mouth.x : null,
+        { mouth, neck },
       ),
       shoulder,
     );
@@ -207,15 +212,21 @@ export function drawJointed(
         ? holdingHand(rig)
         : open > 0
           ? 'handOpen'
-          : 'hand';
+          : a.point >= 0.5
+            ? pointingHand(rig)
+            : 'hand';
     const scale = scaleOf(rig, id);
+    // The thumb stays up in a hand that points back.
+    const over = id === 'handPoint' && Math.sin(a.hand) > 0 ? -1 : 1;
     const drawn = piece(
       id,
       rigid(
         parts[id]!.pivot,
         a.wrist,
         a.hand + deg(rig.hands[id]?.angle ?? 0),
-        open > 0 ? { x: scale.x * lerp(0.45, 1, open), y: scale.y } : scale,
+        open > 0
+          ? { x: scale.x * lerp(0.45, 1, open), y: scale.y }
+          : { x: scale.x, y: over * scale.y },
       ),
     );
     if (!prop) return drawn;
@@ -517,7 +528,8 @@ interface ArmBend {
   hand: number;
   open: number;
   fist: number;
-  /** How far a wave turned what the hand holds. */
+  point: number;
+  /** How far a wave or the pointing turned what the hand holds. */
   turned: number;
   slip: number;
 }
@@ -550,6 +562,7 @@ function armBend(
     hand: arm.hand,
     open: arm.open,
     fist: arm.fist ?? 0,
+    point: arm.point ?? 0,
     turned: arm.turned,
     slip: arm.slip,
   };

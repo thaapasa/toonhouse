@@ -267,7 +267,7 @@ function placeActors(
   const rigOf = (actor: CastActor) => actorRig(library, actor);
   const bubbles = scene.bubbles ?? [];
   const holds = sceneHolds(scene.actors, rigOf);
-  const at = holdsAt(holds, rigOf, bg, t);
+  const at = holdsAt(scene.actors, holds, rigOf, bg, t);
   const inHands = new Map<string, { prop: PlacedActor; hold: Hold }>();
   const out = new Map<string, PlacedActor>();
   // The props first, since the drawings of their holders need them.

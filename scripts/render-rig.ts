@@ -13,6 +13,7 @@ import type {
   ClipFrame,
   ClipId,
   ExpressionKind,
+  Gesture,
   Hand,
   JointedFrame,
   Matrix,
@@ -57,6 +58,13 @@ Options:
   --prop-at <x,y>    Where the props stand before that (default: 130,2)
   --wave <text>      The hand that waves, and when it starts and ends, such as
                      'near 1 3'
+  --gesture <text>   What a hand does on top of the clip, raise, hip or think,
+                     and when it starts and ends, such as 'think near 1 3'.
+                     Without the times, it goes on all the time.
+  --point <text>     The hand that points, where, and when it starts and ends,
+                     such as 'near 300,-200 1 3'. The times are as in --gesture,
+                     and the point is in rig pixels from where the character
+                     starts.
   --camera           The head looks at the camera
   --face <kind>      An expression, such as happy
   --talk <n>         How open the mouth is from the talking, from 0 to 1
@@ -80,6 +88,8 @@ const { values: o, positionals } = parseArgs({
     hold: { type: 'string', multiple: true, default: [] },
     'prop-at': { type: 'string', default: '130,2' },
     wave: { type: 'string', multiple: true, default: [] },
+    gesture: { type: 'string', multiple: true, default: [] },
+    point: { type: 'string', multiple: true, default: [] },
     camera: { type: 'boolean' },
     face: { type: 'string', default: 'neutral' },
     talk: { type: 'string', default: '0' },
@@ -191,6 +201,38 @@ const waves = o.wave.map((text, i): ArmAction => {
     length: Number(end) - Number(start),
   };
 });
+/** From long before the start until long after the end, without the times. */
+const spanOf = (start = '-9', end = '9999') => ({
+  t: Number(start),
+  length: Number(end) - Number(start),
+});
+const gestures = o.gesture.map((text, i): ArmAction => {
+  const [gesture, hand, start, end] = text.trim().split(/\s+/);
+  return {
+    type: 'gesture',
+    id: `g${i}`,
+    gesture: gesture as Gesture,
+    hand: hand as Hand,
+    ...spanOf(start, end),
+  };
+});
+const pointing = o.point.map((text, i): ArmAction => {
+  const [hand, target = '', start, end] = text.trim().split(/\s+/);
+  const [x = 0, y = 0] = target.split(',').map(Number);
+  return {
+    type: 'point',
+    id: `t${i}`,
+    hand: hand as Hand,
+    target: { at: { x, y } },
+    ...spanOf(start, end),
+  };
+});
+const arms = [
+  ...props.map((p) => p.action),
+  ...waves,
+  ...gestures,
+  ...pointing,
+];
 
 /** The character with its props, as a scene draws them. */
 function withProps(t: number) {
@@ -202,7 +244,7 @@ function withProps(t: number) {
     at: { x: 0, y: 0 },
     facing: facing as 1 | -1,
     actions: actions ?? [{ id: '0', t: 0, clip: o.clip as ClipId }],
-    arms: [...props.map((p) => p.action), ...waves],
+    arms,
     expressions: [{ id: 'e', t: 0, kind: o.face as ExpressionKind }],
     settings: { ...settings, colors: choice },
   };
@@ -378,7 +420,7 @@ function toSvg(n: DrawNode): string {
 
 const times = o.at.split(',').map(Number);
 const drawings = times.map((t) => {
-  if (props.length > 0 || waves.length > 0) return withProps(t);
+  if (arms.length > 0) return withProps(t);
   const { frame, x, facing: side } = frameAt(t);
   const face = {
     talking: Number(o.talk) > 0,

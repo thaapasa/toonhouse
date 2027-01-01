@@ -57,15 +57,15 @@ export function ArmSection(props: Props) {
   const hold = props.holds.find(
     (h) => h.holder.id === actorId && h.action.id === id,
   );
-  const wave = arm.type === 'wave';
+  const wave = arm.type !== 'hold';
   return (
     <div className="pane-section">
       <h3>
-        {wave
-          ? tr('hands.waving')
-          : tr('hands.holding', {
+        {arm.type === 'hold'
+          ? tr('hands.holding', {
               prop: actors.get(arm.prop) ?? tr('hands.missing'),
-            })}
+            })
+          : tr('hands.waving')}
       </h3>
       <p className="muted small">
         {tr(wave ? 'hands.waveHint' : 'hands.holdHint', {

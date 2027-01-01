@@ -31,6 +31,8 @@ export interface Arm {
   open: number;
   /** From 0 to 1, how much the hand is a fist, which it shows from 0.5. */
   fist?: number;
+  /** The same for the hand with a finger out. */
+  point?: number;
   /**
    * How much a prop in the hand follows the swing of the arm, 1 if not set. An
    * elbow far behind the body would pull a staff over the face.

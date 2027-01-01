@@ -78,9 +78,9 @@ export function ArmLane(props: {
       const end = frame(Math.min(stop, Math.max(props.duration, arm.t + 0.1)));
       const start = frame(arm.t);
       const name =
-        arm.type === 'wave'
-          ? tr('hands.waving')
-          : (props.names.get(arm.prop) ?? tr('hands.missing'));
+        arm.type === 'hold'
+          ? (props.names.get(arm.prop) ?? tr('hands.missing'))
+          : tr('hands.waving');
       const line = lines.findIndex(
         (l) => l.type === arm.type && l.hand === arm.hand,
       );
@@ -109,10 +109,10 @@ export function ArmLane(props: {
             onClick={drag.click()}
             {...drag.handlers({ arm, part: 'block', t: arm.t })}
           >
-            {arm.type === 'wave' ? (
-              <WaveIcon size={16} />
-            ) : (
+            {arm.type === 'hold' ? (
               <HoldIcon size={16} />
+            ) : (
+              <WaveIcon size={16} />
             )}
             {name}
           </button>

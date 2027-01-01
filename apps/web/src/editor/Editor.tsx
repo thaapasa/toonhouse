@@ -1062,7 +1062,9 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       holds={holds}
       placeAfter={(hold) =>
         bg && hold.end < Infinity
-          ? holdsAt(holds, rigOf, bg.background, hold.end).rest(hold.prop).at
+          ? holdsAt(scene.actors, holds, rigOf, bg.background, hold.end).rest(
+              hold.prop,
+            ).at
           : null
       }
       t={t}

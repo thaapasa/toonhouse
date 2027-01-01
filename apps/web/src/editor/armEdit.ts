@@ -215,7 +215,7 @@ function withWalk(
   const arms = actor.arms?.map((a): ArmAction => {
     const from = newStart.get(a.id) ?? savedTime(a.t + shiftAt(a.t));
     // A wave keeps its length, and a hold ends where it did in the actions.
-    if (a.type === 'wave') return { ...a, t: from };
+    if (a.type !== 'hold') return { ...a, t: from };
     if (a.length === undefined) return { ...a, t: from };
     const end = a.t + a.length;
     const by = end + shiftAt(end) - from;
@@ -299,7 +299,7 @@ export function pickUp(
   const prop = scene.actors.find((a) => a.id === propId);
   if (!actor || !prop) return null;
   const holds = sceneHolds(scene.actors, place.rigOf);
-  const at = holdsAt(holds, place.rigOf, place.bg, t);
+  const at = holdsAt(scene.actors, holds, place.rigOf, place.bg, t);
   const from = at.of(propId);
   if (from && from.holder.id !== actorId)
     return giveTo(scene, place, from, actorId, t, newId);

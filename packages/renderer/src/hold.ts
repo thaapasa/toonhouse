@@ -1,5 +1,5 @@
-// Who holds which prop at a time `t`, and where the props are that somebody
-// has put down. An arm action gives only when it starts and how long it takes,
+// Who holds which prop at a time `t`, where the props are that somebody has put
+// down, and what the actors point at. An arm action gives only when it starts and how long it takes,
 // and the rest follows from the actions of all the actors.
 import type {
   ArmAction,
@@ -9,6 +9,7 @@ import type {
   HoldAction,
   HoldPose,
   JointedRig,
+  PointTarget,
   PropGrip,
   PropRig,
   Pt,
@@ -17,6 +18,7 @@ import type {
 
 import { actorScaleAt } from './background.ts';
 import type { CastActor } from './cast.ts';
+import { restClip } from './clips/index.ts';
 import { drawRig, partBounds } from './draw.ts';
 import type { ArmLayers, HeldProp } from './jointed/arms.ts';
 import { shoulderHeight } from './jointed/arms.ts';
@@ -32,6 +34,10 @@ const RAISE_TIME = 0.55;
 const RETURN_TIME = 0.5;
 /** How long a prop slides if the hand doesn't get all the way to its place. */
 const SLIDE_TIME = 0.25;
+
+/** How long an arm takes into a gesture or to point, and back out of it. */
+const GESTURE_IN = 0.5;
+const GESTURE_OUT = 0.4;
 
 /** A hold with its times worked out from the holds around it. */
 export interface Hold {
@@ -238,6 +244,7 @@ export interface HoldsAt {
 }
 
 export function holdsAt(
+  actors: readonly CastActor[],
   holds: readonly Hold[],
   rigOf: (actor: CastActor) => Rig | undefined,
   bg: Background,
@@ -245,6 +252,7 @@ export function holdsAt(
 ): HoldsAt {
   const states = new Map<string, { at: Pt; facing: 1 | -1; scale: number }>();
   const bodies = new Map<string, Body & { shoulder: number }>();
+  const byId = new Map(actors.map((a) => [a.id, a]));
   const propRig = (a: CastActor) => rigOf(a) as PropRig;
   const bodyFor = (a: CastActor) => {
     let body = bodies.get(a.id);
@@ -386,6 +394,61 @@ export function holdsAt(
   const putBy = (prop: string) =>
     holds.findLast((h) => h.prop.id === prop && h.end <= t);
 
+  /** The chest of a jointed character that stands. */
+  const chestOf = (a: CastActor): Pt => {
+    const { at, scale } = stateOf(a, t);
+    return { x: at.x, y: at.y - FRONT.chest * bodyFor(a).shoulder * scale };
+  };
+  /** The middle of an actor that isn't a jointed character. */
+  const middleOf = (
+    a: CastActor,
+    { at, facing }: Pick<Place, 'at' | 'facing'>,
+  ): Pt => {
+    const box = boxOf(rigOf(a)!);
+    const scale = actorScaleAt(bg, at.y) * a.settings.scale;
+    return {
+      x: at.x + facing * (box.x + box.width / 2) * scale,
+      y: at.y + (box.y + box.height / 2) * scale,
+    };
+  };
+  /** Where a prop in a hand is, near enough to point at it. */
+  const inHand = (h: Hold): Pt => {
+    const { from, to } = holdingOf(h);
+    const spot = (p: Place, given: boolean | undefined) =>
+      given ? p.grip : middleOf(h.prop, p);
+    const last = holds.findLast(
+      (o) => o.prop.id === h.prop.id && o.end <= h.grab,
+    );
+    const { facing, scale } = stateOf(h.holder, t);
+    const chest = chestOf(h.holder);
+    const front = {
+      x: chest.x + facing * FRONT.across * bodyFor(h.holder).leg * scale,
+      y: chest.y,
+    };
+    const between = (a: Pt, b: Pt, w: number): Pt => ({
+      x: lerp(a.x, b.x, w),
+      y: lerp(a.y, b.y, w),
+    });
+    const up = between(spot(from, last?.given), front, carried(h, t));
+    return h.end === Infinity
+      ? up
+      : between(up, spot(to, h.given), ramp(h.put, h.end, t));
+  };
+  /** The point to point at on the ground layer, or null if it is missing. */
+  const aimAt = (target: PointTarget): Pt | null => {
+    if ('at' in target) return target.at;
+    const actor = byId.get(target.actor);
+    const kind = actor && rigOf(actor)?.kind;
+    if (!kind) return null;
+    if (kind === 'jointed') return chestOf(actor);
+    if (kind !== 'prop')
+      return middleOf(actor, actorStateAt(actor, kind, bg, t));
+    const hold = holdOf(holds, actor.id, t);
+    if (hold) return inHand(hold);
+    const last = putBy(actor.id);
+    return middleOf(actor, last ? holdingOf(last).to : actor);
+  };
+
   return {
     putBy,
     of: (prop) => holdOf(holds, prop, t),
@@ -430,9 +493,22 @@ export function holdsAt(
               ramp(h.put, h.end, t) * (1 - ramp(h.end, h.end + RETURN_TIME, t)),
           });
       }
-      for (const w of sortedArms(holder.arms)) {
-        if (w.type === 'wave' && t >= w.t && t < w.t + w.length)
-          push(w.hand, { type: 'wave', t: t - w.t, length: w.length });
+      for (const a of sortedArms(holder.arms)) {
+        if (a.type === 'hold' || t < a.t || t >= a.t + a.length) continue;
+        if (a.type === 'wave') {
+          push(a.hand, { type: 'wave', t: t - a.t, length: a.length });
+          continue;
+        }
+        const end = a.t + a.length;
+        const weight =
+          ramp(a.t, a.t + GESTURE_IN, t) *
+          (1 - ramp(end - GESTURE_OUT, end, t));
+        if (a.type === 'gesture') {
+          push(a.hand, { type: 'gesture', gesture: a.gesture, weight });
+          continue;
+        }
+        const at = aimAt(a.target);
+        if (at) push(a.hand, { type: 'point', at: inRig(holder, at), weight });
       }
       return layers.near || layers.far ? layers : undefined;
     },
@@ -468,18 +544,18 @@ export function holdsAt(
   };
 }
 
-const boxes = new WeakMap<
-  PropRig,
-  NonNullable<ReturnType<typeof partBounds>>
->();
+const boxes = new WeakMap<Rig, NonNullable<ReturnType<typeof partBounds>>>();
 
-/** The box of a prop that faces right in still air, in its own pixels. */
-function boxOf(rig: PropRig) {
+/** The box of a rig that faces right and rests, in its own pixels. */
+function boxOf(rig: Rig) {
   let box = boxes.get(rig);
   if (!box) {
     const { node } = drawRig(
       rig,
-      { kind: 'prop', travel: 0, pose: { wind: 0, cycle: 0 } },
+      rig.kind === 'prop'
+        ? // In still air.
+          { kind: 'prop', travel: 0, pose: { wind: 0, cycle: 0 } }
+        : restClip(rig.kind).frameAt(0),
       { facing: 1 },
     );
     box = partBounds(node) ?? { x: 0, y: 0, width: 0, height: 0 };

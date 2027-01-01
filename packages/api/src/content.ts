@@ -194,6 +194,25 @@ const ArmAction = z.discriminatedUnion('type', [
     pose: z.enum(['up', 'front', 'hang', 'staff']).exactOptional(),
     to: Point.exactOptional(),
   }),
+  z.looseObject({
+    type: z.literal('gesture'),
+    id: Id,
+    t: Time,
+    hand: Hand,
+    gesture: z.enum(['raise', 'hip', 'think']),
+    length: range(L.armLength),
+  }),
+  z.looseObject({
+    type: z.literal('point'),
+    id: Id,
+    t: Time,
+    hand: Hand,
+    target: z.union([
+      z.looseObject({ actor: Id }),
+      z.looseObject({ at: Point }),
+    ]),
+    length: range(L.armLength),
+  }),
 ]);
 
 const Actor = z.looseObject({

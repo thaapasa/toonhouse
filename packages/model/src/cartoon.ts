@@ -206,7 +206,37 @@ export interface HoldAction extends ArmActionBase {
   to?: Pt;
 }
 
-export type ArmAction = WaveAction | HoldAction;
+/** What an arm does in a gesture. */
+export type Gesture = 'raise' | 'hip' | 'think';
+
+/**
+ * An arm that raises its hand, puts it on the hip or holds the chin while the
+ * body does something else. Only a raised hand can hold a prop. The other
+ * gestures don't show while the hand has one, because the prop would go through
+ * the body.
+ */
+export interface GestureAction extends ArmActionBase {
+  type: 'gesture';
+  gesture: Gesture;
+  /** How long the gesture takes with its start and its end, in seconds. */
+  length: number;
+}
+
+/**
+ * What an actor points at: the actor with the id, or a point on the ground
+ * layer, in frame pixels.
+ */
+export type PointTarget = { actor: string } | { at: Pt };
+
+/** An arm that points at something, and follows it if it moves. */
+export interface PointAction extends ArmActionBase {
+  type: 'point';
+  target: PointTarget;
+  /** How long the pointing takes with its start and its end, in seconds. */
+  length: number;
+}
+
+export type ArmAction = WaveAction | HoldAction | GestureAction | PointAction;
 
 /** How the face of an actor looks from `t` until its next expression. */
 export interface Expression {

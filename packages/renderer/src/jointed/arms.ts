@@ -1,7 +1,14 @@
 // What the arms of a jointed character do on top of its clip: reaching for a
-// prop, carrying it, and waving. Each layer of an arm goes over the pose of the
+// prop, carrying it, waving, pointing and the gestures. Each layer of an arm goes over the pose of the
 // clip, so an arm can do something else than the body.
-import type { ArmLayer, Hand, JointedRig, Matrix, Pt } from '@toonhouse/model';
+import type {
+  ArmLayer,
+  Hand,
+  HoldPose,
+  JointedRig,
+  Matrix,
+  Pt,
+} from '@toonhouse/model';
 
 import type { DrawNode } from '../draw.ts';
 import {
@@ -58,6 +65,32 @@ export function shoulderHeight(rig: JointedRig, body: Body): number {
 /** The part that holds a prop. A rig without a fist uses the relaxed hand. */
 export const holdingHand = (rig: JointedRig) =>
   rig.parts.handHold ? 'handHold' : 'hand';
+
+/** The part that points. A rig without a pointing hand uses the relaxed one. */
+export const pointingHand = (rig: JointedRig) =>
+  rig.parts.handPoint ? 'handPoint' : 'hand';
+
+/** From the wrist to the end of a hand piece. */
+function handLength(
+  rig: JointedRig,
+  id: 'hand' | 'handHold' | 'handPoint',
+): number {
+  const { pivot, width, height } = rig.parts[id]!;
+  const scale = scaleOf(rig, id);
+  const turn = deg(rig.hands[id]?.angle ?? 0);
+  // The turn makes the hand hang straight down, so the end is its lowest point.
+  return Math.max(
+    ...[0, width].flatMap((x) =>
+      [0, height].map(
+        (y) =>
+          rotate(
+            { x: (x - pivot.x) * scale.x, y: (y - pivot.y) * scale.y },
+            turn,
+          ).y,
+      ),
+    ),
+  );
+}
 
 /** From the wrist to the middle of the fist, and the axis of a handle in it. */
 function fist(rig: JointedRig): { at: Pt; axis: number } {
@@ -222,6 +255,15 @@ const FACE_ROOM = 62;
 /** How much of the swing of the arm stays when it carries something. */
 const SWING = 0.22;
 
+/** The arm with its hand up, a little in front of the face. */
+const RAISED = { upper: deg(-165), fore: deg(-176), hand: deg(-178) };
+
+const RAISED_LOW = { upper: deg(-98), fore: deg(-130) };
+
+/** The same direction as a turn of at most half a circle either way. */
+const halfTurn = (angle: number) =>
+  angle - 2 * Math.PI * Math.round(angle / (2 * Math.PI));
+
 /** The turn of the hand that lines its fist up with the handle of a prop. */
 function alignedHand(axis: number, handle: number, fore: number): number {
   // The handle has no direction in the hand, so half a turn is the same.
@@ -234,7 +276,7 @@ function alignedHand(axis: number, handle: number, fore: number): number {
  * An arm after its layers. `ground` is the height of the ground under it.
  * `turned` is how far the layers after the carrying turned the hand, which
  * turns a prop in the hand too. `slip` is how far the hand is below the grip.
- * `mouth` is how far forward the mouth is, if a staff could cover the face.
+ * `face` is where the head is, for what must not cover it.
  */
 export function layeredArm(
   rig: JointedRig,
@@ -245,7 +287,7 @@ export function layeredArm(
   ground: number,
   hand: Hand,
   layers: readonly ArmLayer[],
-  mouth: number | null = null,
+  face: { mouth: Pt; neck: Pt },
 ): Arm & { turned: number; slip: number } {
   let arm: Arm = base;
   if (base.reach) {
@@ -263,6 +305,10 @@ export function layeredArm(
   let turned = 0;
   let slip = 0;
   let handle: number | null = null;
+  let carried: HoldPose | null = null;
+  // How much the hand reaches for a prop, and how much it has one.
+  let reaching = 0;
+  let carrying = 0;
   const mixed = (upper: number, fore: number, hand: number, w: number) => {
     arm = {
       fist: (arm.fist ?? 0) * (1 - w),
@@ -270,6 +316,7 @@ export function layeredArm(
       fore: lerp(arm.fore, fore, w),
       hand: lerp(arm.hand, hand, w),
       open: arm.open * (1 - w),
+      point: (arm.point ?? 0) * (1 - w),
     };
   };
   const towards = (wrist: Pt) => reachAngles(rig, body, sub(wrist, shoulder));
@@ -288,12 +335,80 @@ export function layeredArm(
       continue;
     }
     if (layer.weight <= 0) continue;
+    if (layer.type === 'point') {
+      const w = layer.weight * (1 - reaching);
+      const d = sub(layer.at, shoulder);
+      const far = Math.max(Math.hypot(d.x, d.y), 1);
+      const length = body.upperArm + body.forearm;
+      const finger = handLength(rig, pointingHand(rig));
+      // The arm bends if the finger would go past the target.
+      const reach = clamp(far - finger, 0.4 * length, 0.98 * length);
+      const wrist = { x: (d.x / far) * reach, y: (d.y / far) * reach };
+      const [upper, fore] = reachAngles(rig, body, wrist);
+      const straight = fore + halfTurn(Math.atan2(-d.x, d.y) - fore);
+      if (handle === null) {
+        mixed(upper, fore, straight, w);
+        arm.point = w;
+        continue;
+      }
+      // A long thing, such as a sword, points too.
+      if (carried === 'up') turned += w * halfTurn(straight + Math.PI - handle);
+      mixed(upper, fore, alignedHand(axis, handle + turned, fore), w);
+      slip *= 1 - w;
+      continue;
+    }
+    if (layer.type === 'gesture') {
+      if (layer.gesture === 'raise') {
+        const w = layer.weight * (1 - reaching);
+        // When the head goes back, the arm does too, or it would cover the face.
+        const back = Math.min(0, pose.spine, pose.head);
+        // What goes far below the hand has to be in front of the face.
+        const low = carried === 'hang' || carried === 'staff';
+        const upper = (low ? RAISED_LOW : RAISED).upper + back;
+        const fore = (low ? RAISED_LOW : RAISED).fore + back;
+        if (handle === null) {
+          mixed(upper, fore, RAISED.hand + back, w);
+          arm.open = w;
+        } else mixed(upper, fore, alignedHand(axis, handle, fore), w);
+        slip *= 1 - w;
+        continue;
+      }
+      const w = layer.weight * (1 - Math.min(1, reaching + carrying));
+      if (w <= 0) continue;
+      if (layer.gesture === 'hip') {
+        const waist = rotate(
+          { x: -0.2 * body.upperArm, y: -0.42 * body.upperArm },
+          pose.pelvis,
+        );
+        const [upper, fore] = towards(add(pose.hip, waist));
+        mixed(upper, fore, pose.pelvis + deg(-50), w);
+        continue;
+      }
+      // The fist holds the chin from below, so that the mouth shows.
+      const { mouth, neck } = face;
+      const chin = {
+        x: lerp(mouth.x, neck.x, 0.2),
+        y: lerp(mouth.y, neck.y, 0.4),
+      };
+      // The fist stands below the chin, which keeps the elbow in front of the
+      // body. A cape would cut through the forearm of an elbow behind it.
+      const up = deg(-195);
+      const length = handLength(rig, holdingHand(rig));
+      const [upper, fore] = towards(
+        sub(chin, rotate({ x: middle.x, y: length }, up)),
+      );
+      mixed(upper, fore, up, w);
+      arm.fist = w;
+      continue;
+    }
     if (layer.type === 'reach') {
+      reaching = Math.max(reaching, layer.weight);
       const at = { x: layer.at.x, y: layer.at.y };
       const [upper, fore] = towards(wristFor(rig, at, high));
       mixed(upper, fore, reachingHand(at.y, high), layer.weight);
       continue;
     }
+    carrying = Math.max(carrying, layer.weight);
     // The arm keeps a part of its swing, so that it isn't stiff in a walk.
     const swing = SWING * (clip.swing ?? 1) * (clip.upper - deg(4));
     const more = hand === 'far' ? FAR_CARRY : 0;
@@ -308,7 +423,8 @@ export function layeredArm(
       const arm = 0.96 * (body.upperArm + body.forearm);
       const other = (d: number) => Math.sqrt(Math.max(0, arm ** 2 - d ** 2));
       const room = Math.max(other(y - shoulder.y), 0.3 * body.leg);
-      const clear = mouth === null ? 0 : mouth + FACE_ROOM - shoulder.x;
+      // A staff in the near hand stands in front of the face.
+      const clear = hand === 'near' ? face.mouth.x + FACE_ROOM - shoulder.x : 0;
       const ahead = Math.max(0.38 * body.leg, Math.min(clear, 0.85 * arm));
       const x = Math.min(ahead - 1.2 * swing * body.leg, room);
       // In a crouch, the hand slides down the staff.
@@ -332,6 +448,7 @@ export function layeredArm(
         : alignedHand(axis, layer.handle, fore);
     mixed(upper, fore, turn, layer.weight);
     handle = layer.handle;
+    carried = layer.pose;
   }
   return { ...arm, turned, slip };
 }

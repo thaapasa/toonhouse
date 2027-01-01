@@ -615,7 +615,8 @@ export type JointedPartId =
   | 'foot'
   | 'hand'
   | 'handOpen'
-  | 'handHold';
+  | 'handHold'
+  | 'handPoint';
 
 /**
  * A jointed character: a person with drawn arms, legs and clothes that bend.
@@ -641,13 +642,16 @@ export interface JointedRig extends RigBase {
    * `headFront` faces the camera. The heads have no eyes, brows or mouth,
    * because the renderer draws them. `skirt` is what hangs from the hips over
    * the legs, such as a surcoat or the lower part of a robe. `handHold` is a
-   * fist around a handle.
+   * fist around a handle. `handPoint` points to the right with the thumb up.
+   * Without it, the character points with the relaxed hand.
    */
   parts: Record<
     'head' | 'headFront' | 'torso' | 'arm' | 'foot' | 'hand' | 'handOpen',
     RigPart
   > &
-    Partial<Record<'skirt' | 'cloak' | 'leg' | 'handHold', RigPart>>;
+    Partial<
+      Record<'skirt' | 'cloak' | 'leg' | 'handHold' | 'handPoint', RigPart>
+    >;
   /**
    * Rig pixels for each pixel of a part, or apart along x and y, such as to
    * make a sleeve thinner. 1 for a part that is not set.
@@ -683,6 +687,7 @@ export interface JointedRig extends RigBase {
     hand: JointedHand;
     handOpen: JointedHand;
     handHold?: JointedHand;
+    handPoint?: JointedHand;
   };
   skirt?: JointedSkirt;
   /**
