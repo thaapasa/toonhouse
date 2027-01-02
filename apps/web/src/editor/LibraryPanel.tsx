@@ -10,15 +10,14 @@ import { memo, useState } from 'react';
 import { IconButton } from '../components/IconButton.tsx';
 import { EditIcon, PlusIcon } from '../components/icons.tsx';
 import { useI18n } from '../i18n/index.tsx';
+import { BACKGROUND_GROUPS, RIG_GROUPS } from '../library/groups.ts';
 import {
   type BackgroundAsset,
-  BACKGROUNDS,
-  CHARACTERS,
-  PROPS,
   type RigAsset,
   rigAsset,
 } from '../library/index.ts';
 import { loadedSources, useSources } from '../library/sources.ts';
+import { AssetList, type PackChoice } from './AssetList.tsx';
 import { useNames } from './names.ts';
 import { NewMemberPanel } from './NewMemberPanel.tsx';
 import { PanelHead } from './PanelHead.tsx';
@@ -26,7 +25,7 @@ import { RigPicture } from './RigPicture.tsx';
 
 export type LibraryTab = 'cast' | 'character' | 'prop' | 'background';
 
-interface Props {
+interface Props extends PackChoice {
   tab: LibraryTab;
   /** The background of the scene, which shows as picked. */
   background: string | null;
@@ -48,47 +47,59 @@ const TITLES = {
 
 export function LibraryPanel(props: Props) {
   if (props.tab === 'cast') return <CastPanel {...props} />;
-  return <AssetPanel {...props} />;
+  return <AssetPanel {...props} tab={props.tab} />;
 }
 
 /** The library assets of one kind. */
-function AssetPanel(props: Props) {
+function AssetPanel(props: Props & { tab: Exclude<LibraryTab, 'cast'> }) {
   const { tr } = useI18n();
   const names = useNames();
   return (
     <section className="library-panel" aria-label={tr('editor.library')}>
       <PanelHead title={tr(TITLES[props.tab])} onClose={props.onClose} />
-      <div
-        className={
-          props.tab === 'background' ? 'library-grid wide' : 'library-grid'
-        }
-      >
-        {props.tab === 'background'
-          ? BACKGROUNDS.map((b) => (
-              <button
-                key={b.id}
-                type="button"
-                className="library-item"
-                aria-pressed={props.background === b.id}
-                onClick={() => props.onBackground(b.id)}
-              >
-                <BackgroundPicture asset={b} />
-                {names.background(b.id)}
-              </button>
-            ))
-          : (props.tab === 'character' ? CHARACTERS : PROPS).map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                className="library-item"
-                onClick={() => props.onAdd(r)}
-              >
-                <RigPicture asset={r} prefix={`lib-${r.kind}-${r.id}`} />
-                {names.asset(r)}
-              </button>
-            ))}
-      </div>
-      <p className="muted small">{tr('editor.libraryHint')}</p>
+      {props.tab === 'background' ? (
+        <AssetList
+          key={props.tab}
+          groups={BACKGROUND_GROUPS}
+          hint={tr('editor.libraryHint')}
+          wide
+          packsOff={props.packsOff}
+          onTogglePack={props.onTogglePack}
+        >
+          {(b) => (
+            <button
+              key={b.id}
+              type="button"
+              className="library-item"
+              aria-pressed={props.background === b.id}
+              onClick={() => props.onBackground(b.id)}
+            >
+              <BackgroundPicture asset={b} />
+              {names.background(b.id)}
+            </button>
+          )}
+        </AssetList>
+      ) : (
+        <AssetList
+          key={props.tab}
+          groups={RIG_GROUPS[props.tab]}
+          hint={tr('editor.libraryHint')}
+          packsOff={props.packsOff}
+          onTogglePack={props.onTogglePack}
+        >
+          {(r) => (
+            <button
+              key={r.id}
+              type="button"
+              className="library-item"
+              onClick={() => props.onAdd(r)}
+            >
+              <RigPicture asset={r} prefix={`lib-${r.kind}-${r.id}`} />
+              {names.asset(r)}
+            </button>
+          )}
+        </AssetList>
+      )}
     </section>
   );
 }
@@ -110,6 +121,8 @@ function CastPanel(props: Props) {
         }}
         onClose={props.onClose}
         onBack={() => setPicking(false)}
+        packsOff={props.packsOff}
+        onTogglePack={props.onTogglePack}
       />
     );
   return (

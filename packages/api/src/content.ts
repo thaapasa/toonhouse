@@ -80,6 +80,7 @@ export const CONTENT_LIMITS = {
   /** The ids of the color settings and the presets of the library. */
   colorId: 64,
   castMembers: 1000,
+  packs: 1000,
   /** The color settings of one character or prop. */
   colorSettings: 100,
   /** The ids of the piece settings and their options of the library. */
@@ -123,6 +124,9 @@ const Action = z.looseObject({
   clipStart: range({ min: 0, max: 1 }).exactOptional(),
   look: z.literal('camera').exactOptional(),
 });
+
+/** The id of an asset pack. A cartoon keeps an id that the library no longer has. */
+const PackId = z.string().regex(/^[a-z0-9-]{1,32}$/);
 
 /** The id of a library asset: its pack and its name, such as `sunny/oak`. */
 const AssetId = z.string().regex(/^[a-z0-9-]{1,32}\/[a-z0-9-]{1,64}$/);
@@ -359,6 +363,7 @@ export const CartoonContent = z
   .looseObject({
     version: z.literal(CARTOON_VERSION),
     cast: z.array(CastMember).max(L.castMembers).exactOptional(),
+    packsOff: z.array(PackId).max(L.packs).exactOptional(),
     scenes: z.array(Scene).max(L.scenes),
   })
   .superRefine(checkStorableJson);

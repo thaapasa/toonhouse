@@ -38,6 +38,13 @@ export interface CartoonContent {
   version: typeof CARTOON_VERSION;
   /** The characters and props of the cartoon, which its actors can use. */
   cast?: CastMember[];
+  /**
+   * The ids of the asset packs that the user has turned off in the asset
+   * lists. It has the packs that are off, not those that are on, so that a
+   * pack that is added to the library later is on. Only the lists use it: the
+   * assets of these packs still work in the cartoon.
+   */
+  packsOff?: string[];
   scenes: Scene[];
 }
 

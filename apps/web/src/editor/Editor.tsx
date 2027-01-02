@@ -1,12 +1,14 @@
 // The editor of a cartoon. It owns what the areas of the editor share: the
-// content of the cartoon with its undo history and its saver, and the message
-// about a save that failed. The address tells which area is open.
+// content of the cartoon with its undo history and its saver, the collapsed
+// categories of the asset lists, and the message about a save that failed. The address tells which area is open.
 import { useMatch } from '@tanstack/react-router';
 import type { Cartoon, SavedContent } from '@toonhouse/api';
 import type { CartoonContent } from '@toonhouse/model';
-import { Activity, useState } from 'react';
+import { Activity, useMemo, useState } from 'react';
 
 import { CastArea } from './CastArea.tsx';
+import { withCollapsed } from './collapse.ts';
+import { CollapsedCategoriesContext } from './collapsedCategories.ts';
 import { clearKeptContent, keptContent } from './keptContent.ts';
 import { SaveProblem } from './SaveProblem.tsx';
 import { type SaverStart, startFrom } from './saver.ts';
@@ -30,6 +32,15 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     return { ...start, content: withScene(start.content) };
   });
   const doc = useCartoonContent(cartoon.id, start);
+  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
+  const categories = useMemo(
+    () => ({
+      collapsed,
+      onCollapse: (category: string, on: boolean) =>
+        setCollapsed((c) => withCollapsed(c, [category], on)),
+    }),
+    [collapsed],
+  );
   const inCast =
     useMatch({
       from: '/cartoons/$cartoonId/edit/cast',
@@ -41,7 +52,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     select: (m) => m.params.memberId,
   });
   return (
-    <>
+    <CollapsedCategoriesContext value={categories}>
       {/* Hidden, not removed, so that the scene keeps its playhead, selection
           and zoom while another area is open. */}
       <Activity mode={inCast ? 'hidden' : 'visible'}>
@@ -54,6 +65,6 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
         onLoadSaved={doc.loadSaved}
         onRetry={doc.retry}
       />
-    </>
+    </CollapsedCategoriesContext>
   );
 }

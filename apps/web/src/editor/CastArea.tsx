@@ -21,6 +21,7 @@ import { LineUp, type LineUpView } from './LineUp.tsx';
 import { MemberView } from './MemberView.tsx';
 import { useNames } from './names.ts';
 import { NewMemberPanel } from './NewMemberPanel.tsx';
+import { togglePack } from './packEdit.ts';
 import type { CartoonContentState } from './useCartoonContent.ts';
 
 export function CastArea(props: {
@@ -167,7 +168,12 @@ export function CastArea(props: {
               </>
             )}
             {adding ? (
-              <NewMemberPanel onPick={add} onClose={() => setAdding(false)} />
+              <NewMemberPanel
+                onPick={add}
+                onClose={() => setAdding(false)}
+                packsOff={doc.content.packsOff ?? []}
+                onTogglePack={(pack) => doc.edit((c) => togglePack(c, pack))}
+              />
             ) : (
               cast.length > 0 && (
                 <button

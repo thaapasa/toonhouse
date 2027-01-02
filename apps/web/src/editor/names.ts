@@ -20,6 +20,7 @@ export function useNames() {
   return {
     asset,
     background: (id: string) => name(`background.${id}`, id),
+    pack: (id: string) => name(`pack.${id}`, id),
     clip: (id: ClipId) => name(`clip.${id}`, id),
     /** What an arm action does. `actors` has the names of the actors. */
     arm(arm: ArmAction, actors: ReadonlyMap<string, string>): string {

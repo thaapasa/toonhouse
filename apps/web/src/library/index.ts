@@ -140,6 +140,9 @@ const packs = new Map(
   ).map(([path, pack]) => [path.split('/').at(-2)!, pack]),
 );
 
+/** The ids of the asset packs, in the order that the editor shows them. */
+export const PACKS: readonly string[] = [...packs.keys()].sort();
+
 /** The default font of the bubbles of the pack of an asset. */
 const packFont = (id: string): BubbleFontId => {
   const pack = packs.get(packOf(id));

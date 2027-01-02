@@ -1242,6 +1242,70 @@ button:disabled {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
+/* The list scrolls under the title and the packs, so that they stay in
+   reach. When a tall timeline leaves less room than a title with one row of
+   pictures, the whole panel scrolls too. The padding has room for the focus outlines, which
+   the scrolling would cut off. */
+.asset-groups {
+  min-height: 44px;
+  margin: -4px;
+  padding: 4px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.asset-groups:has(.library-grid) {
+  min-height: 148px;
+}
+
+.asset-groups h3 {
+  margin: 0;
+}
+
+.asset-groups h3 button {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  color: var(--text-2);
+  font-weight: 600;
+  font-size: 13px;
+  text-align: left;
+}
+
+@media (hover: hover) {
+  .asset-groups h3 button:hover {
+    background: var(--field);
+  }
+}
+
+.pack-toggles {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pack-toggles button {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px var(--line-2);
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.pack-toggles button[aria-pressed='true'] {
+  background: var(--accent);
+  box-shadow: none;
+  color: var(--on-accent);
+}
+
 .library-item {
   min-height: 104px;
   box-sizing: border-box;

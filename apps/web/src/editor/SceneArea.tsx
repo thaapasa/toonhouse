@@ -128,6 +128,7 @@ import type { EditRun } from './history.ts';
 import { editorCommand, isTyping } from './keys.ts';
 import { LibraryPanel, type LibraryTab } from './LibraryPanel.tsx';
 import { useNames } from './names.ts';
+import { togglePack } from './packEdit.ts';
 import { pointIndex, pointKey } from './pointKeys.ts';
 import { PropertiesPane } from './PropertiesPane.tsx';
 import {
@@ -1317,6 +1318,11 @@ export function SceneArea(props: {
               onEditMember={openMember}
               onBackground={setBackground}
               onClose={() => setLibrary(null)}
+              packsOff={doc.content.packsOff ?? []}
+              onTogglePack={(pack) => {
+                leaveWalk();
+                doc.edit((c) => togglePack(c, pack));
+              }}
             />
           )}
           {paneOpen && !attached

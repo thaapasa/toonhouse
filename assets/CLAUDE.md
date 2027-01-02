@@ -38,7 +38,15 @@ packs/<pack>/
   image of the pack, so that the assets of the pack look alike.
 - `sky/` is optional. See "Sky" below.
 - Each asset folder has the files of one asset. The app finds the folders by
-  themselves, so a new asset needs no list to add it to.
+  themselves.
+
+Each new character and prop needs a category, which groups it in the asset lists
+of the editor. Add its id to a category in `apps/web/src/library/categories.ts`.
+A new category also needs its name in Finnish and English in
+`apps/web/src/i18n/`, under `category.<id>`. A background needs no entry,
+because its `indoor` flag sets its category. A new pack needs its name under
+`pack.<pack>` in the same translation files. The tests of `apps/web` fail if any
+of these is missing.
 
 The id of an asset is `<pack>/<name>`, such as `sunny/raincoat-girl`. Saved
 cartoons refer to the assets by this id, so a name can't change later without a

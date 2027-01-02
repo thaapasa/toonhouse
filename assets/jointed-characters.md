@@ -528,7 +528,8 @@ run `sheet.py` again.
 1. Add the name to `character.fantasy/<name>`, in Finnish and English, in the
    translation files of the web app and of the studio. Add the names of new
    color settings under `colorSetting` in both. In the studio, new layers need a
-   name under `layer`.
+   name under `layer`. Add the id of the character to a category in
+   `apps/web/src/library/categories.ts`.
 2. Add the character to the rig kinds in `apps/web/src/format/format.test.ts`,
    and its settings and presets to `apps/web/src/format/colorIds.ts`.
 3. Write `LOG.md` next to `rig.json`: the images with their seeds, the folder of

@@ -426,7 +426,8 @@ his [log](packs/sunny/characters/wizard/LOG.md) describes how it was set up:
    `packages/model` describes each field. Take the pivots from the rig that
    `build-rig-2d.ts` wrote, and the face coordinates from step 5.
 3. Add the name of the character in Finnish and English to the translations of
-   the web app and the studio, under `character.<pack>/<name>`.
+   the web app and the studio, under `character.<pack>/<name>`. Add its id to a
+   category in `apps/web/src/library/categories.ts`.
 4. Add the color settings of the character to `rig.json`, as "Color settings" in
    [CLAUDE.md](CLAUDE.md) describes, and try them in the Colors tab of the
    studio.

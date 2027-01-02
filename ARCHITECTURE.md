@@ -818,6 +818,27 @@ there too, and playing from there starts the scene from the beginning. While the
 user drags an action or a time mark, the timeline keeps its scale, so that the
 dragged thing stays under the finger when the scene gets longer or shorter.
 
+#### Asset lists
+
+The scene area and the cast view pick assets from the same kind of list,
+`AssetList` in `apps/web/src/editor`. It groups the assets into categories and
+has the buttons that turn the asset packs on and off.
+
+The choice of packs is in the content of the cartoon, so undo, redo and saving
+work on it as on any other edit. The content lists the packs that are off, so an
+old cartoon and a pack that is added later need no converter. Only the asset
+lists read the choice. The stage and the player draw the assets of every pack.
+
+The user can collapse the categories. `Editor` keeps the collapsed ones in
+memory and gives them to the lists in a React context, so every list shares them
+and they last over a switch of areas. They aren't part of the cartoon.
+
+The categories of the characters and the props are in one file in
+`apps/web/src/library`, not in the files of the assets. So one edit can move an
+asset or split a category, and the scripts that write the rigs don't need to
+know about categories. The category of a background comes from its `indoor`
+flag.
+
 #### Cast view
 
 The line-up shows the cast in the pixels of the rigs, each cast member times its

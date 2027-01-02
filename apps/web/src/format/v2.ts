@@ -7,6 +7,7 @@ import type { CartoonContent } from '@toonhouse/model';
 
 export const v2 = {
   version: 2,
+  packsOff: ['adventure', 'fantasy'],
   cast: [
     {
       id: '0a1b2c3d-1e2f-4a3b-8c4d-5e6f7a8b9c01',

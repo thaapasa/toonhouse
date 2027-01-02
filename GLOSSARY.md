@@ -147,6 +147,9 @@ for something else or too vague.
 - **Asset pack**: a set of characters, props and backgrounds in one art style,
   such as Sunny. Users can mix assets from different packs. Not: style pack,
   theme.
+- **Category**: a group of similar characters, props or backgrounds in the asset
+  lists, such as weapons or animals. It can have assets from several asset
+  packs.
 - **Style prompt**: the part of an image prompt that describes the art style of
   an asset pack. Every image for the pack uses the same style prompt.
 - **Character**: a figure that can move, such as the boy or the hen. Not:

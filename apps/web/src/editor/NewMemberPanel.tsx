@@ -3,16 +3,20 @@
 import { useState } from 'react';
 
 import { useI18n } from '../i18n/index.tsx';
-import { CHARACTERS, PROPS, type RigAsset } from '../library/index.ts';
+import { RIG_GROUPS } from '../library/groups.ts';
+import type { RigAsset } from '../library/index.ts';
+import { AssetList, type PackChoice } from './AssetList.tsx';
 import { useNames } from './names.ts';
 import { PanelHead } from './PanelHead.tsx';
 import { RigPicture } from './RigPicture.tsx';
 
-export function NewMemberPanel(props: {
+interface Props extends PackChoice {
   onPick(asset: RigAsset): void;
   onClose(): void;
   onBack?: () => void;
-}) {
+}
+
+export function NewMemberPanel(props: Props) {
   const { tr } = useI18n();
   const names = useNames();
   const [kind, setKind] = useState<RigAsset['kind']>('character');
@@ -35,8 +39,14 @@ export function NewMemberPanel(props: {
           </button>
         ))}
       </div>
-      <div className="library-grid">
-        {(kind === 'character' ? CHARACTERS : PROPS).map((r) => (
+      <AssetList
+        key={kind}
+        groups={RIG_GROUPS[kind]}
+        hint={tr('cast.newHint')}
+        packsOff={props.packsOff}
+        onTogglePack={props.onTogglePack}
+      >
+        {(r) => (
           <button
             key={r.id}
             type="button"
@@ -46,9 +56,8 @@ export function NewMemberPanel(props: {
             <RigPicture asset={r} prefix={`new-${r.kind}-${r.id}`} />
             {names.asset(r)}
           </button>
-        ))}
-      </div>
-      <p className="muted small">{tr('cast.newHint')}</p>
+        )}
+      </AssetList>
     </section>
   );
 }

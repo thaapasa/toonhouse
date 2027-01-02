@@ -1,5 +1,5 @@
-// The collapsed actors of the timeline, whose lanes are hidden. This is a
-// state of the editor, so it is not in the cartoon or in the undo history.
+// The collapsed actors of the timeline, whose lanes are hidden, and the
+// collapsed categories of the asset lists. This is a state of the editor, so it is not in the cartoon or in the undo history.
 import type { Scene } from '@toonhouse/model';
 
 /** Whether an actor of the scene has a face lane, a hand lane or a bubble lane. */
@@ -15,7 +15,7 @@ export function hasLanes(scene: Scene, actorId: string): boolean {
 }
 
 /**
- * Collapses or opens the actors `ids`, and leaves the others as they are.
+ * Collapses or opens the actors or the categories `ids`, and leaves the others as they are.
  * Returns the same set if nothing changes, so that React can skip the render.
  */
 export function withCollapsed(
