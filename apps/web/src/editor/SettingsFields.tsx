@@ -1,6 +1,7 @@
 // The settings of a character or a prop: its size, an option for each piece
-// setting, and a color preset for each color setting. The cast member dialog shows the settings of a cast member,
-// and the properties pane those of an actor, with its overrides marked.
+// setting, and a color preset for each color setting. The cast view shows the
+// settings of a cast member, and the properties pane those of an actor, with
+// its overrides marked.
 import type { ColorPreset, PartId, PieceSetting } from '@toonhouse/model';
 import {
   pickedOption,

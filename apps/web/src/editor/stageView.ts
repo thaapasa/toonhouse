@@ -44,12 +44,17 @@ export interface StageView {
   y: number;
 }
 
+const boxes = new WeakMap<Rig, Bounds | null>();
+
 /** The box of a rig in its first clip, in its own pixels. */
-function rigBox(rig: Rig): Bounds | null {
-  const { node } = drawRig(rig, restClip(rig.kind).frameAt(0), {
-    facing: 1,
-  });
-  return partBounds(node);
+export function rigBox(rig: Rig): Bounds | null {
+  let box = boxes.get(rig);
+  if (box === undefined) {
+    const frame = restClip(rig.kind).frameAt(0);
+    box = partBounds(drawRig(rig, frame, { facing: 1 }).node);
+    boxes.set(rig, box);
+  }
+  return box;
 }
 
 /**

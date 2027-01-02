@@ -27,7 +27,6 @@ import {
   bubblePoint,
   cameraBounds,
   type CastScene,
-  clamp,
   type SceneFrame,
   type WalkPreview,
   walkPreview,
@@ -37,9 +36,6 @@ import {
   type CSSProperties,
   type PointerEvent,
   type ReactNode,
-  useEffect,
-  useEffectEvent,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -59,7 +55,7 @@ import {
 import { loadedSources, useSources } from '../library/sources.ts';
 import { type Corner, cornersOf, panCamera, zoomCamera } from './cameraEdit.ts';
 import type { EditRun } from './history.ts';
-import { released, TAP_SLOP } from './pointer.ts';
+import { clientPoint, DOUBLE_TAP, movedFar, released } from './pointer.ts';
 import { pointIndex, pointKey } from './pointKeys.ts';
 import {
   addPoint,
@@ -74,13 +70,12 @@ import {
   fitView,
   homeView,
   insideStage,
-  moveView,
   stageArea,
   type StageView,
   viewRect,
-  wheelAction,
 } from './stageView.ts';
 import { useSize } from './useSize.ts';
+import { useStageZoom } from './useStageZoom.ts';
 
 const PREFIX = 'stage';
 /** The size of the box of a walk point on the screen, in CSS pixels. */
@@ -91,14 +86,8 @@ const MERGE_REACH = 16;
 const MERGE_RING = 24;
 /** The radius of the mark where the actor stops on its walk, in CSS pixels. */
 const STOP_MARK = 7;
-/** Two taps on a bubble closer than this in milliseconds open its text. */
-const DOUBLE_TAP = 400;
 /** The radius of the handle of the tip of a tail, in CSS pixels. */
 const TIP_HANDLE = 14;
-/** How much a pixel of mouse wheel zooms. */
-const WHEEL_ZOOM = 0.002;
-/** How much a pixel of a pinch on a trackpad zooms. */
-const PINCH_ZOOM = 0.01;
 /** The size of a corner handle of the camera on the screen, in CSS pixels. */
 const CORNER_BOX = 18;
 /** How far from a corner of the camera a finger still grabs it, in CSS pixels. */
@@ -249,15 +238,6 @@ type Gesture =
   /** A drag with the wheel button pans the view. */
   | { type: 'pan'; start: Pt; view: StageView };
 
-/** Two fingers that zoom and pan the view. */
-interface Pinch {
-  ids: [number, number];
-  /** The middle point of the fingers and how far apart they were at first. */
-  mid: Pt;
-  span: number;
-  view: StageView;
-}
-
 const insideBox = (b: Bounds, p: Pt) =>
   p.x >= b.x && p.x <= b.x + b.width && p.y >= b.y && p.y <= b.y + b.height;
 
@@ -272,11 +252,6 @@ function choiceBox(b: Bounds, unit: number): Bounds {
     height,
   };
 }
-
-const middle = (a: Pt, b: Pt): Pt => ({
-  x: (a.x + b.x) / 2,
-  y: (a.y + b.y) / 2,
-});
 
 /**
  * The actor as it gets to a point of its walk, drawn over the scene. It uses
@@ -310,9 +285,6 @@ export function EditorStage(props: Props) {
   const svgRef = useRef<SVGSVGElement>(null);
   const gesture = useRef<{ pointer: number; g: Gesture } | null>(null);
   const lastTap = useRef<{ id: string; time: number } | null>(null);
-  // The touches on the stage, in client pixels, for a pinch.
-  const touches = useRef(new Map<number, Pt>());
-  const pinch = useRef<Pinch | null>(null);
   // Where the pointer is while the user adds a point, in CSS pixels from the
   // corner of the stage, so that the new point stays under it in a zoom.
   const [pointer, setPointer] = useState<Pt | null>(null);
@@ -330,17 +302,20 @@ export function EditorStage(props: Props) {
     area,
     saved?.sceneId === scene.id ? saved.view : homeView(area),
   );
-  // Many wheel and pointer events can come before the next render, so the
-  // view that they lead to is kept here until then.
-  const liveView = useRef(stageView);
-  useLayoutEffect(() => {
-    liveView.current = stageView;
+  const zoom = useStageZoom({
+    ref,
+    area,
+    view: stageView,
+    onView: (view) => setSaved({ sceneId: scene.id, view }),
+    onPinch: () => {
+      // A move that the first finger made leaves no undo step.
+      const first = gesture.current?.g;
+      if (first && 'moved' in first && first.moved) props.onRevert(first);
+      gesture.current = null;
+      setPointer(null);
+      setMerging(null);
+    },
   });
-  const changeView = (fn: (v: StageView) => StageView) => {
-    const next = clampView(area, fn(liveView.current));
-    liveView.current = next;
-    setSaved({ sceneId: scene.id, view: next });
-  };
   const home = homeView(area);
   const atHome =
     Math.abs(stageView.zoom - 1) < 1e-6 &&
@@ -422,41 +397,11 @@ export function EditorStage(props: Props) {
   /** The point of the background frame under the pointer. */
   const toFrame = (e: { clientX: number; clientY: number }): Pt =>
     savedPoint(exactFrame(e));
-  const client = (e: { clientX: number; clientY: number }): Pt => ({
-    x: e.clientX,
-    y: e.clientY,
-  });
-  /** A point in client pixels, from the top left corner of the stage. */
-  const local = (p: Pt): Pt => {
-    const r = svgRef.current?.getBoundingClientRect();
-    return r ? { x: p.x - r.left, y: p.y - r.top } : p;
-  };
-  const far = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y) > TAP_SLOP;
 
   const down = (e: PointerEvent<SVGSVGElement>) => {
-    if (e.pointerType === 'touch') {
-      touches.current.set(e.pointerId, client(e));
-      // A second finger ends what the first one did and starts a pinch.
-      if (touches.current.size === 2 && !pinch.current) {
-        const [a, b] = [...touches.current.entries()];
-        e.currentTarget.setPointerCapture(e.pointerId);
-        // A move that the first finger made leaves no undo step.
-        const first = gesture.current?.g;
-        if (first && 'moved' in first && first.moved) props.onRevert(first);
-        gesture.current = null;
-        setPointer(null);
-        setMerging(null);
-        pinch.current = {
-          ids: [a![0], b![0]],
-          mid: middle(a![1], b![1]),
-          span: Math.hypot(a![1].x - b![1].x, a![1].y - b![1].y),
-          view: liveView.current,
-        };
-        return;
-      }
-    }
+    const pinching = zoom.pinchDown(e);
     // One finger at a time, and a third finger does nothing.
-    if (gesture.current || pinch.current) return;
+    if (gesture.current || pinching) return;
     props.onTouch();
     e.currentTarget.setPointerCapture(e.pointerId);
     if (e.pointerType === 'mouse' && e.button === 1) {
@@ -464,16 +409,16 @@ export function EditorStage(props: Props) {
       e.preventDefault();
       gesture.current = {
         pointer: e.pointerId,
-        g: { type: 'pan', start: client(e), view: liveView.current },
+        g: { type: 'pan', start: clientPoint(e), view: zoom.currentView() },
       };
       return;
     }
     if (adding && !props.bubbleTool) {
       if (e.button !== 0) return;
-      setPointer(local(client(e)));
+      setPointer(zoom.local(clientPoint(e)));
       gesture.current = {
         pointer: e.pointerId,
-        g: { type: 'add', start: client(e) },
+        g: { type: 'add', start: clientPoint(e) },
       };
       return;
     }
@@ -492,7 +437,7 @@ export function EditorStage(props: Props) {
       const choice = target?.closest('[data-choice]');
       g = {
         type: 'tap',
-        start: client(e),
+        start: clientPoint(e),
         onTap: (at) =>
           props.onChoose(choice?.getAttribute('data-choice') ?? null, at),
       };
@@ -502,7 +447,7 @@ export function EditorStage(props: Props) {
       const anchor = id ? anchorOf(id) : null;
       g = {
         type: 'tap',
-        start: client(e),
+        start: clientPoint(e),
         onTap: (at) =>
           props.onAddBubble({
             at,
@@ -520,18 +465,18 @@ export function EditorStage(props: Props) {
       g = {
         type: 'corner',
         corner: Number(cornerEl.getAttribute('data-camera-corner')) as Corner,
-        start: client(e),
+        start: clientPoint(e),
         entry: props.cameraEntry,
         view: camera,
         moved: false,
       };
     } else if (cameraTab) {
-      g = { type: 'tap', start: client(e), onTap: props.onSelectCamera };
+      g = { type: 'tap', start: clientPoint(e), onTap: props.onSelectCamera };
     } else if (tailEl && selectedBubble) {
       g = {
         type: 'tail',
         id: selectedBubble.bubble.id,
-        start: client(e),
+        start: clientPoint(e),
         anchor: anchorOf(selectedBubble.bubble.actorId),
         moved: false,
       };
@@ -552,7 +497,7 @@ export function EditorStage(props: Props) {
       g = {
         type: 'bubble',
         id,
-        start: client(e),
+        start: clientPoint(e),
         from: toFrame(e),
         origin: bubblePoint(bubble.bubble.at, anchor),
         anchor,
@@ -564,7 +509,7 @@ export function EditorStage(props: Props) {
       g = {
         type: 'point',
         key,
-        start: client(e),
+        start: clientPoint(e),
         moved: false,
         target: null,
       };
@@ -574,7 +519,7 @@ export function EditorStage(props: Props) {
       g = {
         type: 'actor',
         id,
-        start: client(e),
+        start: clientPoint(e),
         from: toFrame(e),
         ground: placed.find((p) => p.actor.id === id)?.state.at ?? {
           x: 0,
@@ -587,54 +532,34 @@ export function EditorStage(props: Props) {
       // them. A tap on the background clears the selection in `up`.
       g = {
         type: 'camera',
-        start: client(e),
+        start: clientPoint(e),
         from: exactFrame(e),
         entry: props.cameraEntry,
         view: camera,
         moved: false,
       };
     } else {
-      g = { type: 'tap', start: client(e), onTap: () => props.onSelect(null) };
+      g = {
+        type: 'tap',
+        start: clientPoint(e),
+        onTap: () => props.onSelect(null),
+      };
     }
     gesture.current = { pointer: e.pointerId, g };
   };
 
   const move = (e: PointerEvent<SVGSVGElement>) => {
-    if (touches.current.has(e.pointerId))
-      touches.current.set(e.pointerId, client(e));
-    const p = pinch.current;
-    if (p?.ids.includes(e.pointerId)) {
-      const a = touches.current.get(p.ids[0]);
-      const b = touches.current.get(p.ids[1]);
-      if (!a || !b) return;
-      const span = Math.hypot(a.x - b.x, a.y - b.y);
-      const ratio = p.span > 0 ? span / p.span : 1;
-      changeView(() =>
-        moveView(
-          area,
-          p.view,
-          local(p.mid),
-          local(middle(a, b)),
-          ratio,
-          size.width,
-        ),
-      );
-      return;
-    }
+    if (zoom.pinchMove(e)) return;
     const current = gesture.current;
     // A mouse moves without a gesture too. A finger has one when it adds.
     if (adding && (e.pointerType !== 'touch' || current?.g.type === 'add'))
-      setPointer(local(client(e)));
+      setPointer(zoom.local(clientPoint(e)));
     if (current?.pointer !== e.pointerId) return;
     if (released(e)) return up(e);
     const g = current.g;
     if (g.type === 'tap' || g.type === 'add') return;
-    if (g.type === 'pan') {
-      const view = g.view;
-      changeView(() => moveView(area, view, g.start, client(e), 1, size.width));
-      return;
-    }
-    if (!g.moved && !far(g.start, client(e))) return;
+    if (g.type === 'pan') return zoom.pan(g.view, g.start, clientPoint(e));
+    if (!g.moved && !movedFar(g.start, clientPoint(e))) return;
     const at = toFrame(e);
     g.moved = true;
     if (g.type === 'camera') {
@@ -685,9 +610,7 @@ export function EditorStage(props: Props) {
   };
 
   const up = (e: PointerEvent<SVGSVGElement>) => {
-    touches.current.delete(e.pointerId);
-    // The finger that stays after a pinch does nothing until it lifts.
-    if (pinch.current?.ids.includes(e.pointerId)) pinch.current = null;
+    zoom.pinchUp(e);
     const current = gesture.current;
     if (current?.pointer !== e.pointerId) return;
     gesture.current = null;
@@ -706,46 +629,10 @@ export function EditorStage(props: Props) {
         props.onMergePoint(g.key, into && pointKey(into), g);
       return;
     }
-    if (e.type !== 'pointerup' || far(g.start, client(e))) return;
+    if (e.type !== 'pointerup' || movedFar(g.start, clientPoint(e))) return;
     if (g.type === 'tap') g.onTap(toFrame(e));
     else if (g.type === 'camera' && !g.moved) props.onSelect(null);
   };
-
-  const onWheel = useEffectEvent((e: WheelEvent) => {
-    const r = svgRef.current?.getBoundingClientRect();
-    if (!r) return;
-    e.preventDefault();
-    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
-    const action = wheelAction({
-      ctrlKey: e.ctrlKey,
-      metaKey: e.metaKey,
-      deltaMode: e.deltaMode,
-      deltaX: e.deltaX,
-      deltaY: e.deltaY,
-      // Not in the standard, but all browsers but Firefox have it.
-      wheelDeltaY: (e as { wheelDeltaY?: number }).wheelDeltaY,
-    });
-    if (action === 'pan') {
-      const d = { x: -e.deltaX * unit, y: -e.deltaY * unit };
-      changeView((v) => moveView(area, v, { x: 0, y: 0 }, d, 1, r.width));
-    } else {
-      const p = local(client(e));
-      const d = clamp(e.deltaY * unit, -100, 100);
-      const ratio = Math.exp(
-        -d * (action === 'pinch' ? PINCH_ZOOM : WHEEL_ZOOM),
-      );
-      changeView((v) => moveView(area, v, p, p, ratio, r.width));
-    }
-  });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    // React adds wheel listeners as passive, and a passive listener can't stop
-    // the page from scrolling or zooming.
-    const wheel = (e: WheelEvent) => onWheel(e);
-    el.addEventListener('wheel', wheel, { passive: false });
-    return () => el.removeEventListener('wheel', wheel);
-  }, [ref]);
 
   // The toolbar goes above the selected actor, or below it if there is no
   // room above, and stays inside the stage. While the user chooses something, it
@@ -988,7 +875,7 @@ export function EditorStage(props: Props) {
         {!atHome && (
           <IconButton
             label="editor.stageHome"
-            onClick={() => changeView(() => home)}
+            onClick={() => zoom.changeView(() => home)}
           >
             <ZoomFitIcon />
           </IconButton>
@@ -996,7 +883,7 @@ export function EditorStage(props: Props) {
         {camera.zoom > 1 && !atCamera && (
           <IconButton
             label="editor.stageCamera"
-            onClick={() => changeView(() => cameraHome)}
+            onClick={() => zoom.changeView(() => cameraHome)}
           >
             <CameraFitIcon />
           </IconButton>

@@ -109,20 +109,15 @@ weather are apart from the background (see [Sky and weather](sky.md)).
 
 ## Technical notes
 
-### Splitting the editor
+### Splitting the scene area
 
-The editor is one large component, `Editor` in `apps/web/src/editor`. It keeps
-the selection in several state variables, such as `selected`, `bubbleId` and
-`cameraSelected`, and picks the open scene by its index. It works out from
-`selected` whether the selected action is a walk, and `select` clears the other
-selections. Each new thing to select needs a state variable of its own and a
-change in `select`. Shot composition (see [Cartoon](cartoon.md)) needs a view of
-the whole cartoon that shares the content, undo and saving with the scene
-editor, but not the selection. When shot composition starts:
+`SceneArea` in `apps/web/src/editor` keeps the selection in several state
+variables, such as `selected`, `bubbleId` and `cameraSelected`, and picks the
+open scene by its index. It works out from `selected` whether the selected
+action is a walk, and `select` clears the other selections. Each new thing to
+select needs a state variable of its own and a change in `select`. When shot
+composition (see [Cartoon](cartoon.md)) starts:
 
-- Split the editor into an editor shell and a scene editor. The shell owns the
-  content of the cartoon, undo, saving and the mode, such as editing a scene or
-  composing shots. The scene editor owns the selection.
 - Pick the open scene by its id, not by its index.
 - Keep the selection as one union: an actor, an action, a bubble or the camera.
   A hook checks the selection against the scene, so that an undo can't leave an

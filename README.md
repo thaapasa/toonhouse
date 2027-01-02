@@ -10,9 +10,10 @@ English.
 
 The project is at an early stage. The character studio, a development tool that
 plays the clips of a character, runs. The web app has the login, the list of
-cartoons, a first version of the scene editor and the player. Putting shots
-together into a cartoon doesn't exist yet, so the player plays the scenes one
-after another.
+cartoons, a first version of the scene editor, the cast view and the player. In
+the cast view, you compare the cast members side by side, change their looks and
+play their clips. Putting shots together into a cartoon doesn't exist yet, so
+the player plays the scenes one after another.
 
 ## Screenshots
 

@@ -1,4 +1,5 @@
 // Helpers for the drags of the editor, which capture the pointer.
+import type { Pt } from '@toonhouse/model';
 import type { PointerEvent } from 'react';
 
 /**
@@ -7,6 +8,9 @@ import type { PointerEvent } from 'react';
  * Android uses, in dp.
  */
 export const TAP_SLOP = 8;
+
+/** Two taps on the same thing closer than this, in milliseconds, open it. */
+export const DOUBLE_TAP = 400;
 
 /**
  * True if the buttons are up although no `pointerup` came, such as after the
@@ -21,3 +25,13 @@ export const released = (e: PointerEvent) => e.buttons === 0;
 export interface PinchCount {
   readonly current: number;
 }
+
+/** Where the pointer is, in client pixels. */
+export const clientPoint = (e: { clientX: number; clientY: number }): Pt => ({
+  x: e.clientX,
+  y: e.clientY,
+});
+
+/** Whether a pointer moved too far for a tap. */
+export const movedFar = (a: Pt, b: Pt) =>
+  Math.hypot(a.x - b.x, a.y - b.y) > TAP_SLOP;

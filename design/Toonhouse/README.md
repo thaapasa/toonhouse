@@ -4,9 +4,9 @@ This folder is a [Brilliant](https://brilliant.design) project. To edit it, open
 the folder in the Brilliant app. Each `.bl` file is one canvas. Edit the
 canvases in the app, not as text, because the app overwrites the files.
 
-The home page, the editor, and the player are drawn. The other pages, the
-dialogs, and the character studio aren't. For a screen that has no canvas here,
-see the old boards in [`design/project/`](../CLAUDE.md).
+The home page, the editor with its cast view, and the player are drawn. The
+other pages, the dialogs, and the character studio aren't. For a screen that has
+no canvas here, see the old boards in [`design/project/`](../CLAUDE.md).
 
 ## Fonts
 
@@ -33,11 +33,11 @@ Brilliant draws the text with a fallback font or at the wrong weights.
     drawn yet.
   - `Primitives` holds the buttons, fields, and other parts that have no
     component of their own in the code.
-- `Screens/`: one canvas per drawn page in `apps/web/src/pages`, and one for the
-  character studio. Each screen is a master component. Its other states are
-  instances of it, so they stay in sync with it. The pages of the web app are
-  1194 × 834, the size of an iPad in landscape. The character studio is 1440
-  × 900.
+- `Screens/`: one canvas per drawn page in `apps/web/src/pages`, one for the
+  cast view of the editor, and one for the character studio. Each screen is a
+  master component. Its other states are instances of it, so they stay in sync
+  with it. The pages of the web app are 1194 × 834, the size of an iPad in
+  landscape. The character studio is 1440 × 900.
 - `Assets/`: the images that the canvases use, such as sample characters and
   backgrounds. The graphics of the app itself are in the `assets/` folder at the
   repo root.

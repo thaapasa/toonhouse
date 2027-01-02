@@ -8,12 +8,7 @@ import { Drawing, PartSymbols } from '@toonhouse/stage';
 import { memo, useState } from 'react';
 
 import { IconButton } from '../components/IconButton.tsx';
-import {
-  BackIcon,
-  CloseIcon,
-  EditIcon,
-  PlusIcon,
-} from '../components/icons.tsx';
+import { EditIcon, PlusIcon } from '../components/icons.tsx';
 import { useI18n } from '../i18n/index.tsx';
 import {
   type BackgroundAsset,
@@ -25,6 +20,8 @@ import {
 } from '../library/index.ts';
 import { loadedSources, useSources } from '../library/sources.ts';
 import { useNames } from './names.ts';
+import { NewMemberPanel } from './NewMemberPanel.tsx';
+import { PanelHead } from './PanelHead.tsx';
 import { RigPicture } from './RigPicture.tsx';
 
 export type LibraryTab = 'cast' | 'character' | 'prop' | 'background';
@@ -52,26 +49,6 @@ const TITLES = {
 export function LibraryPanel(props: Props) {
   if (props.tab === 'cast') return <CastPanel {...props} />;
   return <AssetPanel {...props} />;
-}
-
-function PanelHead(props: {
-  title: string;
-  onClose(): void;
-  onBack?: () => void;
-}) {
-  return (
-    <div className="library-head">
-      {props.onBack && (
-        <IconButton label="cast.back" small onClick={props.onBack}>
-          <BackIcon />
-        </IconButton>
-      )}
-      <h2>{props.title}</h2>
-      <IconButton label="close" small onClick={props.onClose}>
-        <CloseIcon />
-      </IconButton>
-    </div>
-  );
 }
 
 /** The library assets of one kind. */
@@ -126,40 +103,14 @@ function CastPanel(props: Props) {
   const [picking, setPicking] = useState(false);
   if (picking)
     return (
-      <section className="library-panel" aria-label={tr('editor.cast')}>
-        <PanelHead
-          title={tr('cast.new')}
-          onClose={props.onClose}
-          onBack={() => setPicking(false)}
-        />
-        <p className="muted small">{tr('cast.newHint')}</p>
-        {(
-          [
-            { title: 'editor.characters', list: CHARACTERS },
-            { title: 'editor.props', list: PROPS },
-          ] as const
-        ).map(({ title, list }) => (
-          <div key={title} className="library-group">
-            <h3>{tr(title)}</h3>
-            <div className="library-grid">
-              {list.map((r) => (
-                <button
-                  key={r.id}
-                  type="button"
-                  className="library-item"
-                  onClick={() => {
-                    setPicking(false);
-                    props.onNewMember(r);
-                  }}
-                >
-                  <RigPicture asset={r} prefix={`new-${r.kind}-${r.id}`} />
-                  {names.asset(r)}
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
+      <NewMemberPanel
+        onPick={(asset) => {
+          setPicking(false);
+          props.onNewMember(asset);
+        }}
+        onClose={props.onClose}
+        onBack={() => setPicking(false)}
+      />
     );
   return (
     <section className="library-panel" aria-label={tr('editor.cast')}>

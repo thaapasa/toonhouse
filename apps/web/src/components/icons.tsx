@@ -44,8 +44,8 @@ export const PlusIcon = ({ size = 16 }: { size?: number }) => (
   </Icon>
 );
 
-export const BackIcon = () => (
-  <Icon>
+export const BackIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
     <path d="M15 18l-6-6 6-6" />
   </Icon>
 );
@@ -77,6 +77,12 @@ export const PlayIcon = ({ size = 18 }: { size?: number }) => (
   </svg>
 );
 
+export const StopIcon = ({ size = 16 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+    <path d="M5 5h14v14H5z" fill="currentColor" />
+  </svg>
+);
+
 export const CharacterIcon = () => (
   <Icon>
     <circle cx="12" cy="7" r="3.5" />
@@ -85,8 +91,8 @@ export const CharacterIcon = () => (
 );
 
 /** Two people, for the cast of the cartoon. */
-export const CastIcon = () => (
-  <Icon>
+export const CastIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
     <circle cx="9" cy="8" r="3" />
     <path d="M3 20v-1.5a6 6 0 0 1 12 0V20" />
     <path d="M15.5 5.2a3 3 0 0 1 0 5.6" />
@@ -169,8 +175,8 @@ export const ChevronDownIcon = () => (
   </Icon>
 );
 
-export const ChevronRightIcon = () => (
-  <Icon size={18}>
+export const ChevronRightIcon = ({ size = 18 }: { size?: number }) => (
+  <Icon size={size}>
     <path d="M9 6l6 6-6 6" />
   </Icon>
 );

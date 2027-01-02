@@ -48,6 +48,7 @@ After editing a spec, format it with Prettier: `pnpm format`.
 - [Library](library.md): the asset packs and their art styles.
 - [Characters](characters.md): characters, props and their clips.
 - [Faces](faces.md): talking and the expressions of the characters.
+- [Editor](editor.md): the areas of the editor and switching between them.
 - [Scenes](scenes.md): backgrounds, placing actors and saving scenes.
 - [Sky and weather](sky.md): the sky, the time of day and the weather of a
   scene.
