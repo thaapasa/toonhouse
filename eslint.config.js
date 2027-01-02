@@ -17,7 +17,7 @@ const CLOCKS = [
 
 export default defineConfig(
   // assets/work/ is git-ignored scratch for the image scripts.
-  { ignores: ['**/dist/', '**/coverage/', 'assets/work/'] },
+  { ignores: ['**/dist/', '**/coverage/', 'assets/work/', 'design/'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   {

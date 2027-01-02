@@ -1,0 +1,202 @@
+ds:v1
+// The theme of Toonhouse. The apps have only a dark mode.
+// The token color.X is the CSS variable X of apps/web/src/app.css, with the same value.
+// The token color.studio-X is the variable X of apps/studio/src/studio.css, where the
+// web app has no such variable or has another value.
+modes {
+  theme: [dark]
+}
+
+primary:    boldness(color(#F2B544))
+secondary:  boldness(color(#F0857A))
+tertiary:   boldness(color(#2E9BD6))
+quaternary: boldness(color(#63B03E))
+
+neutral:    boldness(color(#9EA1AC))
+
+red:      boldness(color(oklch(63.7%, 0.237, 25.331)))
+orange:   boldness(color(oklch(70.5%, 0.213, 47.604)))
+amber:    boldness(color(oklch(76.9%, 0.188, 70.08)))
+yellow:   boldness(color(oklch(79.5%, 0.184, 86.047)))
+lime:     boldness(color(oklch(76.8%, 0.233, 130.85)))
+green:    boldness(color(oklch(72.3%, 0.219, 149.579)))
+emerald:  boldness(color(oklch(69.6%, 0.17,  162.48)))
+teal:     boldness(color(oklch(70.4%, 0.14,  182.503)))
+cyan:     boldness(color(oklch(71.5%, 0.143, 215.221)))
+sky:      boldness(color(oklch(68.5%, 0.169, 237.323)))
+blue:     boldness(color(oklch(62.3%, 0.214, 259.815)))
+indigo:   boldness(color(oklch(58.5%, 0.233, 277.117)))
+violet:   boldness(color(oklch(60.6%, 0.25,  292.717)))
+purple:   boldness(color(oklch(62.7%, 0.265, 303.9)))
+fuchsia:  boldness(color(oklch(66.7%, 0.295, 322.15)))
+pink:     boldness(color(oklch(65.6%, 0.241, 354.308)))
+rose:     boldness(color(oklch(64.5%, 0.246, 16.439)))
+slate:    boldness(color(oklch(55.4%, 0.046, 257.417)))
+gray:     boldness(color(oklch(55.1%, 0.027, 264.364)))
+zinc:     boldness(color(oklch(55.2%, 0.016, 285.938)))
+stone:    boldness(color(oklch(55.3%, 0.013, 58.071)))
+
+// Corners in pixels: 5 blocks, 6 segments, 7 bar buttons, 8 buttons, 10 cards
+// and bars, 12 panels, 14 and 16 player buttons.
+radius: tshirt(number([5, 6, 7, 8, 10, 12, 14, 16]), min: { none: 0 }, max: { full: 9999 }, transforms: none)
+stroke.width: boldness(number([0.5, 0.75, 1, 1.25, 1.5, 2, 2.5, 3, 4]),
+                       min: { none: 0 }, max: { thick: 8, thicker: 16, thickest: 48 })
+visibility:   boldness(number([0.05, 0.10, 0.20, 0.40, 0.50, 0.60, 0.80, 0.90, 0.95]),
+                       min: { invisible: 0 }, max: { opaque: 1 })
+
+font.family: Inter
+font.family.sans:   font.family
+font.family.mono: "JetBrains Mono"
+
+// 11, 12, 13, 14, 15, 16, 17 and 22 pixels. The body text is md.
+font.size: tshirt(number([11, 12, 13, 14, 15, 16, 17, 22]), transforms: none)
+font.weight:        boldness(number([100, 200, 300, 400, 500, 600, 700, 800, 900]))
+font.lineHeight:    looseness(number([1.0, 1.25, 1.375, 1.5, 1.625, 2.0]))
+font.letterSpacing: looseness(number([-0.05, -0.025, -0.0125, 0, 0.025, 0.1]))
+
+// The roles that Brilliant uses by default.
+color.surface: color.bg
+color.surface.container: color.panel
+color.surface.container.high: color.raised
+color.on-surface: color.text
+
+color.surface.hover: color.field
+color.surface.pressed: color.hover
+color.surface.selected: color.accent
+color.on-surface.selected: color.on-accent
+
+color.outline: color.line-2
+color.outline.variant: color.line
+
+color.text.primary: color.text
+color.text.secondary: color.muted
+color.text.disabled: color.faint
+color.text.display: color.text
+color.text.display.alt: color.text-2
+
+color.primary: color.accent
+color.on-primary: color.on-accent
+color.primary.container:      primary.hint
+
+color.secondary:              secondary.mid
+color.on-secondary:           neutral.50
+color.secondary.container:    secondary.hint
+
+color.tertiary:               tertiary.mid
+color.on-tertiary:            neutral.50
+color.tertiary.container:     tertiary.hint
+
+color.quaternary:             quaternary.mid
+color.on-quaternary:          neutral.900     // dark text: yellow is too bright to carry white
+color.quaternary.container:   quaternary.hint
+
+color.success:                green.mid
+color.on-success:             neutral.50
+color.success.container:      green.hint
+
+color.error: color.danger
+color.on-error: color.on-accent
+color.error.container:        red.hint
+
+color.warning:                orange.mid
+color.on-warning:             neutral.900     // dark text: orange needs a dark foreground too
+color.warning.container:      orange.hint
+
+color.info:                   blue.mid
+color.on-info:                neutral.50
+color.info.container:         blue.hint
+
+color.shadow: #000000
+color.glow: #FFFFFF
+
+// The text styles that the app repeats.
+typography.button:     { fontSize: font.size.md, fontWeight: font.weight.firm }
+typography.body:       { fontSize: font.size.md, fontWeight: font.weight.soft }
+typography.label:      { fontSize: font.size.md, fontWeight: font.weight.mid }
+typography.meta:       { fontSize: font.size.sm, fontWeight: font.weight.soft }
+typography.block:      { fontSize: font.size.sm, fontWeight: font.weight.mid }
+typography.card-title: { fontSize: font.size.lg, fontWeight: font.weight.firm }
+typography.pane-title: { fontSize: font.size.xl, fontWeight: font.weight.firm }
+
+hide: red, orange, amber, yellow, lime, green, emerald, teal, cyan, sky,
+      blue, indigo, violet, purple, fuchsia, pink, rose,
+      slate, gray, zinc, stone, secondary, tertiary, quaternary
+pin: color.bg, color.panel, color.field, color.raised, color.hover,
+     color.line, color.line-2, color.text, color.text-2, color.muted,
+     color.faint, color.accent, color.on-accent, color.danger, color.ink
+
+color.bg: #141519
+color.panel: #1C1D22
+color.line: #2A2C34
+color.line-2: #2F313A
+color.field: #26282F
+color.raised: #2E3038
+color.hover: #3A3D46
+color.text: #ECEDF0
+color.text-2: #C9CBD3
+color.muted: #9EA1AC
+color.faint: #6B6E79
+color.accent: #F2B544
+color.on-accent: #15161A
+color.danger: #F0857A
+color.ink: #23262F
+
+color.studio-faint: #8D909B
+color.studio-stage: #A3A29E
+color.studio-stage-dot: #8F8E8A
+color.studio-stage-line: #6F6E6A
+
+// Colors that the code writes out, without a CSS variable.
+color.white: #FFFFFF
+color.clear: #FFFFFF00
+player.bg: #1B1D24
+player.cream: #FFF4DD
+player.track: #3A3E4B
+player.letterbox: #000000
+home.play-badge: #FFFFFFE6
+home.play-icon: #2E9BD6
+timeline.selected-row: #24262D
+timeline.lane: #FFFFFF06
+timeline.ruler-text: #8D909B
+timeline.tick: #34363F
+timeline.scene-end: #5A5D68
+timeline.scene-tail: #00000038
+timeline.camera: #3D4A63
+timeline.camera-curve: #FFFFFF8C
+timeline.expression: #3A3D48
+timeline.hand: #F0D9AE
+timeline.hand-line: #B58A4A
+timeline.bubble-text: #1A1A1A
+timeline.mid-mark: #D8DAE0
+timeline.mid-line: #00000059
+// The colors of the actions, CLIP_COLORS in apps/web/src/editor/clipIcons.tsx.
+// The progress strip has 60 % of the color, mixed with black.
+clip.idle: #4A4D57
+clip.idle-progress: #2C2E34
+clip.laugh: #E8D07A
+clip.laugh-progress: #8B7D49
+clip.walk: #8DB4F0
+clip.walk-progress: #556C90
+
+font.letterSpacing.heading: -0.0136
+
+// The number in the name is the size in pixels.
+space.0 { $type: number, $default: 0 }
+space.2 { $type: number, $default: 2 }
+space.4 { $type: number, $default: 4 }
+space.6 { $type: number, $default: 6 }
+space.8 { $type: number, $default: 8 }
+space.10 { $type: number, $default: 10 }
+space.12 { $type: number, $default: 12 }
+space.14 { $type: number, $default: 14 }
+space.16 { $type: number, $default: 16 }
+space.20 { $type: number, $default: 20 }
+space.24 { $type: number, $default: 24 }
+space.28 { $type: number, $default: 28 }
+space.32 { $type: number, $default: 32 }
+space.36 { $type: number, $default: 36 }
+
+shadow.bar: [ drop(y: 8, blur: 24, color: rgba(0, 0, 0, 0.38)) ]
+shadow.panel: [ drop(y: 16, blur: 40, color: rgba(0, 0, 0, 0.45)) ]
+shadow.stage: [ drop(y: 12, blur: 32, color: rgba(0, 0, 0, 0.35)) ]
+shadow.badge: [ drop(y: 3, blur: 10, color: rgba(20, 60, 90, 0.25)) ]

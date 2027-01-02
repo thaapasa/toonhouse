@@ -2,7 +2,7 @@ pnpm-lock.yaml
 dist/
 coverage/
 .idea/
-design/project/
+design/
 # Installed by the skills command, which records a hash of the files.
 .claude/skills/linocut/
 skills-lock.json

@@ -94,6 +94,9 @@ the format.
 
 ## Design
 
-The UI design is in `design/`, synced from the Claude Design canvas. See
-`design/CLAUDE.md` for the boards and the sync steps. To update the local copy,
-use the `sync-design` skill.
+The UI design is a Brilliant project. Structure and mapping to the code:
+[design/Toonhouse/README.md](design/Toonhouse/README.md). Code reviews skip
+`design/`.
+
+For screens that the project doesn't have yet, see the old boards in
+`design/project/`, which [design/CLAUDE.md](design/CLAUDE.md) describes.

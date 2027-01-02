@@ -6,6 +6,8 @@ airlock.local.toml
 # Local CLAUDE settings
 CLAUDE.local.md
 
+.mcp.json
+
 # Local environment
 .env
 

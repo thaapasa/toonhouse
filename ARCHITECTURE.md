@@ -6,7 +6,7 @@ parts of the server, the first version of the scene editor and the player exist.
 The export client doesn't.
 
 The requirements are in [specs/](specs/README.md), and the UI design is in
-[design/](design/CLAUDE.md).
+[design/Toonhouse/](design/Toonhouse/README.md).
 
 ## Apps
 

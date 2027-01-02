@@ -1,0 +1,40 @@
+bp:v1
+canvas:
+  backgroundEnabled: false
+  writer: 1
+---
+ee74e5fac19a03ec al(v,g(32:$space.32),pad(32:$space.32)) p(0,0) s(hug:657,hug:311.8) f[(dd539e72fa0d26ff,tok(color.bg,#141519))] "pages"
+  0424d37fefaeb785 fr comp axes[owner[own,shared]] p(32,32) s(593,247.8) f[] st[(843a8d13abd148f7,#7C6BF0,w(1),dash(10,5))] rd(16) "CartoonCard"
+    9874c25ccc8e0b23 al(v,g(10:$space.10)) variant(owner(own)) p(20,20) s(264.5,hug:207.8) f[] "own"
+      eaf24d09bbaf34e0 fr mref(eaf24d09bbaf34e0) p(0,0) s(fill,148.8) ext(264.5,) f[(874e5e12a7693034,img(Assets/previews/ritari-roope.jpg))] st[(30caea44e5fbe2d4,tok(color.line,#2A2C34),w(1:$stroke.width.subtle),pos(o))] rd(10:$radius.xl) clip "preview-image"
+        68391f6ea54f233a al(h,x(c),y(c),pad(0:$space.0,0:$space.0,0:$space.0,2:$space.2)) mref(68391f6ea54f233a) p(104.25,46.4) s(56,56) f[(ced23cfe82fdfc46,solid(tok(home.play-badge,#FFFFFF),o(0.9)))] rd(9999:$radius.full) shadow(#143C5A,o(0.25),y(3),blur(10),id(1346e8b0df823c8e)) pin(c,c) $shadow.badge "play-badge"
+          4db24e9e084e1d5c inst(PlayIcon,canvas(Components/icons),emb) ov[size] mid(a8c9895f8474b353) mref(4db24e9e084e1d5c) p(16,15) s(26,26) f[] "PlayIcon"
+            30c68ef6d5597efa v(nodes[(0,0,0,st),(1,0,16.25,st),(2,14.090000000000002,8.120000000000001,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,0,2,0,0,0,0)],regions[(0-2+1-)]) mref(92a1d0f711c18db0) ov[fills] p(7.58,4.88) s(14.09,16.25) "glyph"
+              vr(r1) f[(19b91d2619bf61e4,tok(home.play-icon,#2E9BD6))]
+      466d3f982bb8b349 al(h,y(c),g(4:$space.4)) mref(466d3f982bb8b349) p(0,158.8) s(fill,hug:49) ext(264.5,) f[] "card-row"
+        334a3a5cb742c09d al(v,g(2:$space.2)) mref(334a3a5cb742c09d) p(0,0) s(fill,hug:49) min(,40) ext(120.5,) f[] "card-info"
+          7eb4ef4d540deade t("Ritari Roope ja kadonnut aarre",Inter:$font.family,14:$font.size.lg,sb,align(l),lh(auto,1.21),clamp(1)) mref(7eb4ef4d540deade) p(0,0) s(fill,hug:17) ext(120.5,) f[(5f82f404502a9c8a,tok(color.text,#ECEDF0))] "card-title"
+          82c0ba21430acade t("Muokattu tänään · Yksityinen",Inter:$font.family,12:$font.size.sm,r,align(l),lh(auto,1.25)) mref(82c0ba21430acade) p(0,19) s(fill,hug:30) ext(120.5,) f[(038ebdb9bc2edf6c,tok(color.muted,#9EA1AC))] "card-meta"
+        e77b5e73499ed5ab inst(IconButton,canvas(Components/components)) at(state(default),size(md)) mid(7572b98055c370be) p(124.5,2.5) ext(44,44) mref(e77b5e73499ed5ab) "edit"
+          override(09f9dba15e588b12) slot ov[slotContent]
+            81593682423367c3 inst(EditIcon,canvas(Components/icons),emb) ov[size] mid(7b24fb7dddbd2ee8) p(0,0) s(20,20) f[] "EditIcon"
+              7b3ce52dbbd7d89e v(nodes[(0,0,13.340000000000002,st),(1,0.8399999999999999,9.17,st),(2,10,0,st),(3,13.340000000000002,3.34,st),(4,4.17,12.5,st),(5,8.34,1.67,st),(6,11.67,5,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,0,4,0,0,0,0),(5,5,6,0,0,0,0)],regions[(0+1+2+3+4-)]) mref(6b062805bdab5238) ov[strokes] p(3.33,3.33) s(13.34,13.34) st[(a87341fa41a41228,tok(color.muted,#9EA1AC),w(1.5:$stroke.width.mid))] "glyph"
+        e7a43ecd5a118558 inst(IconButton,canvas(Components/components)) at(state(default),size(md)) mid(7572b98055c370be) p(172.5,2.5) ext(44,44) mref(e7a43ecd5a118558) "share"
+          override(09f9dba15e588b12) slot ov[slotContent]
+            3ff5422e66d1d76e inst(ShareIcon,canvas(Components/icons),emb) ov[size] mid(534e722b1896ea13) p(0,0) s(20,20) f[] "ShareIcon"
+              7e75e46b772f93e9 v(nodes[(0,8.75,2.08,mi),(1,10.84,4.17,mi),(2,12.92,2.08,mi),(3,10.84,0,mi),(4,0,7.5,mi),(5,2.09,9.58,mi),(6,4.17,7.5,mi),(7,2.09,5.42,mi),(8,8.75,12.92,mi),(9,10.84,15,mi),(10,12.92,12.92,mi),(11,10.84,10.83,mi),(12,3.92,6.42,st),(13,9,3.17,st),(14,3.92,8.58,st),(15,9,11.83,st)],edges[(0,0,1,0,1.15,-1.15,0),(1,1,2,1.15,0,0,1.15),(2,2,3,0,-1.15,1.15,0),(3,0,3,0,-1.15,-1.15,0),(4,4,5,0,1.15,-1.15,0),(5,5,6,1.15,0,0,1.15),(6,6,7,0,-1.15,1.15,0),(7,4,7,0,-1.15,-1.15,0),(8,8,9,0,1.15,-1.15,0),(9,9,10,1.15,0,0,1.15),(10,10,11,0,-1.15,1.15,0),(11,8,11,0,-1.15,-1.15,0),(12,12,13,0,0,0,0),(13,14,15,0,0,0,0)],regions[(0-3+2-1-),(4-7+6-5-),(8-11+10-9-)]) mref(7b37c7cf7c4d3935) ov[strokes] p(3.33,2.5) s(12.92,15) st[(05f0c13ba9ab7360,tok(color.muted,#9EA1AC),w(1.5:$stroke.width.mid))] "glyph"
+        7fe01004bcd66b40 inst(IconButton,canvas(Components/components)) at(state(default),size(md)) mid(7572b98055c370be) p(220.5,2.5) ext(44,44) mref(7fe01004bcd66b40) "trash"
+          override(09f9dba15e588b12) slot ov[slotContent]
+            d629d91e5740f6a3 inst(DeleteIcon,canvas(Components/icons),emb) ov[size] mid(aaeb66f3e7ced7ae) p(0,0) s(20,20) f[] "DeleteIcon"
+              73645b3b51a6115e v(nodes[(0,0,2.5,st),(1,13.340000000000002,2.5,st),(2,4.17,2.5,st),(3,4.17,0,st),(4,9.17,0,st),(5,9.17,2.5,st),(6,1.67,2.5,st),(7,2.5,13.340000000000002,st),(8,10.84,13.340000000000002,st),(9,11.67,2.5,st)],edges[(0,0,1,0,0,0,0),(1,2,3,0,0,0,0),(2,3,4,0,0,0,0),(3,4,5,0,0,0,0),(4,6,7,0,0,0,0),(5,7,8,0,0,0,0),(6,8,9,0,0,0,0)]) mref(3bad153f7d707dee) ov[strokes] p(3.33,3.33) s(13.34,13.34) st[(246f219c1ed5fd19,tok(color.muted,#9EA1AC),w(1.5:$stroke.width.mid))] "glyph"
+    fc031f2a635606fa al(v,g(10:$space.10)) variant(owner(shared)) p(308.5,20) s(264.5,hug:198.8) f[] "shared"
+      327800bfd76d85e2 fr mref(eaf24d09bbaf34e0) p(0,0) s(fill,148.8) ext(264.5,) f[(54bf4cab12df6129,img(Assets/previews/ritari-roope.jpg))] st[(8c75ab83ca29c0f6,tok(color.line,#2A2C34),w(1:$stroke.width.subtle),pos(o))] rd(10:$radius.xl) clip "preview-image"
+        ae69e71854eff8aa al(h,x(c),y(c),pad(0:$space.0,0:$space.0,0:$space.0,2:$space.2)) mref(68391f6ea54f233a) p(104.25,46.4) s(56,56) f[(5c97d41a4f4a5f06,solid(tok(home.play-badge,#FFFFFF),o(0.9)))] rd(9999:$radius.full) shadow(#143C5A,o(0.25),y(3),blur(10),id(5e0962ef724597c4)) pin(c,c) $shadow.badge "play-badge"
+          823446db372208ef inst(PlayIcon,canvas(Components/icons),emb) ov[size] mid(a8c9895f8474b353) mref(4db24e9e084e1d5c) p(16,15) s(26,26) f[] "PlayIcon"
+            625276cf8eb182ce v(nodes[(0,0,0,st),(1,0,16.25,st),(2,14.090000000000002,8.120000000000001,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,0,2,0,0,0,0)],regions[(0-2+1-)]) mref(92a1d0f711c18db0) ov[fills] p(7.58,4.88) s(14.09,16.25) "glyph"
+              vr(r1) f[(19b91d2619bf61e4,tok(home.play-icon,#2E9BD6))]
+      c30cebdf2632d5e5 al(h,y(c),g(4:$space.4)) mref(466d3f982bb8b349) p(0,158.8) s(fill,hug:40) ext(264.5,) f[] "card-row"
+        b51aed8ff16f20e7 al(v,g(2:$space.2)) mref(334a3a5cb742c09d) p(0,0) s(fill,hug:40) min(,40) ext(264.5,) f[] "card-info"
+          881b7535c78f4d70 t("Ritari Roope ja kadonnut aarre",Inter:$font.family,14:$font.size.lg,sb,align(l),lh(auto,1.21),clamp(1)) mref(7eb4ef4d540deade) p(0,0) s(fill,hug:17) ext(264.5,) f[(249d7b1070bd38c2,tok(color.text,#ECEDF0))] "card-title"
+          36ce83ef880d9a48 t("Tekijä: Aino",Inter:$font.family,12:$font.size.sm,r,align(l),lh(auto,1.25)) mref(82c0ba21430acade) p(0,19) s(fill,hug:15) ext(264.5,) f[(83498aba22a41072,tok(color.muted,#9EA1AC))] "card-meta"
+bp:end

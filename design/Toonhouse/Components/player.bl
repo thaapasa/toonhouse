@@ -1,0 +1,32 @@
+bp:v1
+canvas:
+  backgroundEnabled: false
+  writer: 1
+---
+dc2f66457acd2918 al(v,g(32:$space.32),pad(32:$space.32)) p(0,0) s(hug:1258,hug:264) f[(b89e0d1f5e4cf0d6,tok(color.bg,#141519))] "player"
+  fad28ff946b849f8 al(h,y(c),g(16:$space.16),pad(0:$space.0,24:$space.24,0:$space.0,24:$space.24)) comp p(32,32) s(1194,80) f[(a5ede55aa6f620d1,tok(player.bg,#1B1D24))] "PlayerHeader"
+    dc143a24c8847607 inst(PlayerButton,canvas(Components/Primitives)) at(kind(labeled)) mid(b8310817e4a04fc1) p(24,14) ext(128.03,52) "edit"
+      override(67c2e2c791fcda5e) slot ov[slotFollow_adb2c2a9]
+        8b43cc7cb52dfdaa inst(EditIcon,canvas(Components/icons),emb) ov[size] mid(7b24fb7dddbd2ee8) mref(79217c01f4e6d779) p(0,0) s(22,22) f[] "EditIcon"
+          b11667c7b7eb6bad v(nodes[(0,0,14.659999999999998,st),(1,0.9100000000000001,10.08,st),(2,11,0,st),(3,14.659999999999998,3.66,st),(4,4.58,13.750000000000002,st),(5,9.16,1.83,st),(6,12.83,5.5,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,3,4,0,0,0,0),(4,0,4,0,0,0,0),(5,5,6,0,0,0,0)],regions[(0+1+2+3+4-)]) mref(6b062805bdab5238) p(3.67,3.67) s(14.66,14.66) st[(a87341fa41a41228,tok(color.text,#ECEDF0),w(1.5:$stroke.width.mid))] "glyph"
+    06959282004fc17d t("Ritari Roope ja kadonnut aarre",Inter:$font.family,17:$font.size.3xl,sb,align(c),lh(auto,1.24)) p(168.03,29.5) s(fill,hug:21) ext(933.97,) f[(4e60d3d91d46e175,tok(color.text,#ECEDF0))] "player-title"
+    831a8761f003b947 inst(PlayerButton,canvas(Components/Primitives)) at(kind(icon)) mid(b8310817e4a04fc1) p(1118,14) ext(52,52) "close"
+      override(67c2e2c791fcda5e) slot ov[slotFollow_311c7aea]
+        6db9b22217d92d2f inst(BigCloseIcon,canvas(Components/icons),emb) ov[size] mid(7ed194d3b8f3f081) mref(1045c1c19004bf08) p(0,0) s(22,22) f[] "BigCloseIcon"
+          ac69c7d02f01b0df v(nodes[(0,0,0,st),(1,11,11,st),(2,11,0,st),(3,0,11,st)],edges[(0,0,1,0,0,0,0),(1,2,3,0,0,0,0)]) mref(c6ea74a152c64eb0) ov[strokes] carry[strokes] p(5.5,5.5) s(11,11) st[(e645a1b27a151523,tok(player.cream,#FFF4DD),w(2.5:$stroke.width.bold))] "glyph"
+  80e6345c87632968 al(h,y(c),g(20:$space.20),pad(0:$space.0,24:$space.24,0:$space.0,24:$space.24)) comp p(32,144) s(1194,88) f[(76b68c7a5595e995,tok(player.bg,#1B1D24))] "PlayerControls"
+    bd8658d4fd896b87 al(h,x(c),y(c)) mref(bd8658d4fd896b87) p(24,14) s(60,60) f[(a01b7cecb3e820aa,tok(color.accent,#F2B544))] st[(e2d8dfbfd052b840,tok(color.ink,#23262F),w(3:$stroke.width.strong),pos(i))] rd(9999:$radius.full) "player-play"
+      e237f6824bdc0f81 inst(PauseIcon,canvas(Components/icons),emb) ov[size] mid(d85b920da17ca56a) p(17,17) s(26,26) f[] "PauseIcon"
+        2df866acb37480a0 v(nodes[(0,0,0,st),(1,3.8000000000000007,0,st),(2,3.8000000000000007,15.159999999999998,st),(3,0,15.159999999999998,st),(4,7.050000000000001,0,st),(5,10.840000000000002,0,st),(6,10.840000000000002,15.159999999999998,st),(7,7.050000000000001,15.159999999999998,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,2,3,0,0,0,0),(3,0,3,0,0,0,0),(4,4,5,0,0,0,0),(5,5,6,0,0,0,0),(6,6,7,0,0,0,0),(7,4,7,0,0,0,0)],regions[(0+1+2+3-),(4+5+6+7-)]) mref(53f89070b0b513b4) ov[fills] p(7.58,5.42) s(10.84,15.16) "glyph"
+          vr(r1) f[(fca7fe5b7b8707da,tok(color.ink,#23262F))]
+          vr(r2) f[(fca7fe5b7b8707da,tok(color.ink,#23262F))]
+    974a87f12535c551 inst(Scrubber,canvas(Components/components),emb) ov[layoutBehavior] mid(d1b012a8208a4ea4) p(104,18) s(fill,52) ext(897.82,) f[] "Scrubber"
+      937610ab9c9b9546 r mref(45c1675c2d8fbca0) p(0,18) s(897.82,16) f[(03ae17d87e95c71d,tok(player.track,#3A3E4B))] rd(8:$radius.lg) pin(lr,t) "scrubber-track"
+      fa301ff5f1c5e7a9 r mref(5344ec088c36eb68) p(0,18) s(53,16) f[(7cd215126b08a5f5,tok(color.accent,#F2B544))] rd(8:$radius.lg) "scrubber-fill"
+      f8be8a1b0060e3a8 c mref(7ba20cf263346049) p(38,11) s(30,30) f[(f3f9c75e7ce605af,tok(player.cream,#FFF4DD))] st[(044adab6e1febecb,tok(color.ink,#23262F),w(3:$stroke.width.strong),pos(i))] "scrubber-thumb"
+    8e722d623832677c t("0:02 / 0:34",Inter:$font.family,15:$font.size.xl,m,align(l),lh(auto,1.2)) p(1021.82,35) s(hug:80.18,hug:18) f[(66dc791707c238a3,tok(color.text,#ECEDF0))] "player-time"
+    a17fb1c32dd0bd51 inst(PlayerButton,canvas(Components/Primitives)) at(kind(small)) mid(b8310817e4a04fc1) p(1122,20) ext(48,48) "fullscreen"
+      override(67c2e2c791fcda5e) slot ov[slotFollow_c1779ce0]
+        ebd862e9dd138803 inst(FullscreenIcon,canvas(Components/icons),emb) ov[size] mid(65ac5e16f0f57dbe) mref(78403a37d1a2fd3a) p(0,0) s(22,22) f[] "FullscreenIcon"
+          df4ee6c4788c9983 v(nodes[(0,0,4.58,st),(1,0,0,st),(2,4.58,0,st),(3,14.659999999999998,4.58,st),(4,14.659999999999998,0,st),(5,10.08,0,st),(6,0,10.08,st),(7,0,14.659999999999998,st),(8,4.58,14.659999999999998,st),(9,14.659999999999998,10.08,st),(10,14.659999999999998,14.659999999999998,st),(11,10.08,14.659999999999998,st)],edges[(0,0,1,0,0,0,0),(1,1,2,0,0,0,0),(2,3,4,0,0,0,0),(3,4,5,0,0,0,0),(4,6,7,0,0,0,0),(5,7,8,0,0,0,0),(6,9,10,0,0,0,0),(7,10,11,0,0,0,0)]) mref(80363e6f35a31151) ov[strokes] carry[strokes] p(3.67,3.67) s(14.66,14.66) st[(a483f0fa04ad0e54,tok(player.cream,#FFF4DD),w(2.5:$stroke.width.bold))] "glyph"
+bp:end
