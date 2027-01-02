@@ -1,4 +1,5 @@
 // Helpers for the drags of the editor, which capture the pointer.
+import type { Pt } from '@toonhouse/model';
 import type { PointerEvent } from 'react';
 
 /**
@@ -21,3 +22,13 @@ export const released = (e: PointerEvent) => e.buttons === 0;
 export interface PinchCount {
   readonly current: number;
 }
+
+/** Where the pointer is, in client pixels. */
+export const clientPoint = (e: { clientX: number; clientY: number }): Pt => ({
+  x: e.clientX,
+  y: e.clientY,
+});
+
+/** Whether a pointer moved too far for a tap. */
+export const movedFar = (a: Pt, b: Pt) =>
+  Math.hypot(a.x - b.x, a.y - b.y) > TAP_SLOP;

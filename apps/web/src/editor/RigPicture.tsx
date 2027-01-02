@@ -4,21 +4,15 @@
 import type { ColorChoice, PartId, PieceChoice } from '@toonhouse/model';
 import {
   type Bounds,
-  colorRig,
   type DrawNode,
   drawRig,
   partBounds,
-  presetColors,
-  presetPatterns,
   restClip,
 } from '@toonhouse/renderer';
-import { Drawing, PartSymbols } from '@toonhouse/stage';
-import { memo, useMemo } from 'react';
+import { memo } from 'react';
 
 import { pieceAsset, type RigAsset } from '../library/index.ts';
-import { loadedSources, useSources } from '../library/sources.ts';
-
-const NO_COLORS: ColorChoice = {};
+import { RigFigure } from './RigFigure.tsx';
 
 /** The box around the parts in `parts`, or null if the drawing has none. */
 function boxOf(node: DrawNode, parts: readonly PartId[]): Bounds | null {
@@ -53,38 +47,22 @@ const sameProps = (
 ): boolean => a === b && JSON.stringify(was) === JSON.stringify(now);
 
 export const RigPicture = memo(function RigPicture(props: Props) {
-  const asset = pieceAsset(props.asset, props.pieces);
-  const choice = props.colors ?? NO_COLORS;
-  const { rig } = asset;
-  const colors = useMemo(() => presetColors(rig, choice), [rig, choice]);
-  const patterns = useMemo(() => presetPatterns(rig, choice), [rig, choice]);
-  const frame = restClip(rig.kind).frameAt(0);
-  const node = drawRig(colorRig(rig, colors), frame, { facing: 1 }).node;
+  const { rig } = pieceAsset(props.asset, props.pieces);
+  const node = drawRig(rig, restClip(rig.kind).frameAt(0), { facing: 1 }).node;
   const b = (props.focus && boxOf(node, props.focus)) ??
     partBounds(node) ?? { x: 0, y: 0, width: 1, height: 1 };
-  useSources([asset.files]);
-  const sources = loadedSources(asset.files);
   return (
     <svg
       className={props.className ?? 'library-picture'}
       viewBox={`${b.x} ${b.y} ${b.width} ${b.height}`}
       aria-hidden
     >
-      {sources && (
-        <>
-          <PartSymbols
-            prefix={props.prefix}
-            sources={sources}
-            colors={colors}
-            patterns={patterns}
-          />
-          <Drawing
-            node={node}
-            prefix={props.prefix}
-            art={{ sources, colors, patterns }}
-          />
-        </>
-      )}
+      <RigFigure
+        asset={props.asset}
+        colors={props.colors}
+        pieces={props.pieces}
+        prefix={props.prefix}
+      />
     </svg>
   );
 }, sameProps);
