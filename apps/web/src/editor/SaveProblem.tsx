@@ -1,7 +1,7 @@
 // Tells the user why the editor can't save, when the user must do something
 // about it. The user can close the message, and it comes back only after a
 // successful save or for another problem.
-import { Link } from '@tanstack/react-router';
+import { Link, useLocation } from '@tanstack/react-router';
 import { useState } from 'react';
 
 import { Dialog } from '../components/Dialog.tsx';
@@ -33,7 +33,6 @@ function texts(state: SaveState): [TextKey, TextKey] | null {
 }
 
 export function SaveProblem(props: {
-  cartoonId: string;
   state: SaveState;
   onKeepMine(): void;
   onLoadSaved(): void;
@@ -41,6 +40,7 @@ export function SaveProblem(props: {
 }) {
   const { tr } = useI18n();
   const { state } = props;
+  const path = useLocation({ select: (l) => l.pathname });
   const [closed, setClosed] = useState<string | null>(null);
   if (state.status === 'saved' && closed !== null) setClosed(null);
 
@@ -93,7 +93,8 @@ export function SaveProblem(props: {
         {state.status === 'loggedOut' && (
           <Link
             to="/login"
-            search={{ redirect: `/cartoons/${props.cartoonId}/edit` }}
+            // The same area opens again after the login.
+            search={{ redirect: path }}
             className="button primary"
           >
             {tr('login.open')}

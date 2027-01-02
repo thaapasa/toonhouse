@@ -9,6 +9,9 @@ import type { PointerEvent } from 'react';
  */
 export const TAP_SLOP = 8;
 
+/** Two taps on the same thing closer than this, in milliseconds, open it. */
+export const DOUBLE_TAP = 400;
+
 /**
  * True if the buttons are up although no `pointerup` came, such as after the
  * user let go of the mouse outside the browser window. A drag ends then.

@@ -152,6 +152,15 @@ export function useStageZoom(props: {
     return () => el.removeEventListener('wheel', wheel);
   }, [ref]);
 
+  // A hidden stage doesn't hear when its fingers lift.
+  useEffect(() => {
+    const down = touches.current;
+    return () => {
+      down.clear();
+      pinch.current = null;
+    };
+  }, []);
+
   return {
     /** The view that the latest event led to, also before the next render. */
     currentView: () => liveView.current,

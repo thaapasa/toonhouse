@@ -60,13 +60,20 @@ const editorRoute = createRoute({
   component: EditorPage,
 });
 
+// The areas of the editor have no components of their own. The editor reads
+// the address and stays mounted over a switch, so that it keeps the cartoon.
+const castRoute = createRoute({
+  getParentRoute: () => editorRoute,
+  path: '/cast',
+});
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     homeRoute,
     loginRoute,
     profileRoute,
     playerRoute,
-    editorRoute,
+    editorRoute.addChildren([castRoute]),
   ]),
   defaultErrorComponent: CrashPage,
 });

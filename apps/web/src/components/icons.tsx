@@ -85,8 +85,8 @@ export const CharacterIcon = () => (
 );
 
 /** Two people, for the cast of the cartoon. */
-export const CastIcon = () => (
-  <Icon>
+export const CastIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
     <circle cx="9" cy="8" r="3" />
     <path d="M3 20v-1.5a6 6 0 0 1 12 0V20" />
     <path d="M15.5 5.2a3 3 0 0 1 0 5.6" />

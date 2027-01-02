@@ -93,6 +93,9 @@ export const fi: Texts = {
   'profile.logout': 'Kirjaudu ulos',
 
   'editor.home': 'Koti',
+  'editor.areas': 'Editorin osat',
+  'editor.areaScene': 'Kohtaus',
+  'editor.areaCast': 'Roolit',
   'editor.title': 'Nimi',
   'editor.rename': 'Nimeä uudelleen',
   'editor.renameError': 'Nimen vaihto epäonnistui.',
@@ -311,6 +314,8 @@ export const fi: Texts = {
   'cast.fromActorInfo':
     'Rooli saa tämän hahmon asetukset. Muut hahmot eivät muutu.',
   'cast.create': 'Tee rooli',
+  'castView.showAll': 'Näytä kaikki roolit',
+  'castView.resize': 'Muuta kokoa',
   'settings.title': 'Asetukset',
   'settings.preset': '{label}, vaihtoehto {n}',
   'settings.override': 'Vain tässä kohtauksessa',

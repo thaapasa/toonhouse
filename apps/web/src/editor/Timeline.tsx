@@ -216,14 +216,16 @@ export function Timeline(props: Props) {
     e.stopPropagation();
   };
   useEffect(() => {
+    const down = touches.current;
     // On the window, as a finger can lift outside the timeline.
-    const lift = (e: globalThis.PointerEvent) =>
-      touches.current.delete(e.pointerId);
+    const lift = (e: globalThis.PointerEvent) => down.delete(e.pointerId);
     window.addEventListener('pointerup', lift, true);
     window.addEventListener('pointercancel', lift, true);
     return () => {
       window.removeEventListener('pointerup', lift, true);
       window.removeEventListener('pointercancel', lift, true);
+      // A hidden timeline doesn't hear when its fingers lift.
+      down.clear();
     };
   }, []);
 

@@ -1,10 +1,12 @@
 // The editor of a cartoon. It owns what the areas of the editor share: the
 // content of the cartoon with its undo history and its saver, and the message
-// about a save that failed.
+// about a save that failed. The address tells which area is open.
+import { useMatch } from '@tanstack/react-router';
 import type { Cartoon, SavedContent } from '@toonhouse/api';
 import type { CartoonContent } from '@toonhouse/model';
-import { useState } from 'react';
+import { Activity, useState } from 'react';
 
+import { CastArea } from './CastArea.tsx';
 import { clearKeptContent, keptContent } from './keptContent.ts';
 import { SaveProblem } from './SaveProblem.tsx';
 import { type SaverStart, startFrom } from './saver.ts';
@@ -28,11 +30,20 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
     return { ...start, content: withScene(start.content) };
   });
   const doc = useCartoonContent(cartoon.id, start);
+  const inCast =
+    useMatch({
+      from: '/cartoons/$cartoonId/edit/cast',
+      shouldThrow: false,
+    }) !== undefined;
   return (
     <>
-      <SceneArea cartoon={cartoon} doc={doc} />
+      {/* Hidden, not removed, so that the scene keeps its playhead, selection
+          and zoom while another area is open. */}
+      <Activity mode={inCast ? 'hidden' : 'visible'}>
+        <SceneArea cartoon={cartoon} doc={doc} />
+      </Activity>
+      {inCast && <CastArea cartoon={cartoon} doc={doc} />}
       <SaveProblem
-        cartoonId={cartoon.id}
         state={doc.saveState}
         onKeepMine={doc.keepMine}
         onLoadSaved={doc.loadSaved}

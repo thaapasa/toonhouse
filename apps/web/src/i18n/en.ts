@@ -87,6 +87,9 @@ export const en = {
   'profile.logout': 'Log out',
 
   'editor.home': 'Home',
+  'editor.areas': 'Editor areas',
+  'editor.areaScene': 'Scene',
+  'editor.areaCast': 'Cast',
   'editor.title': 'Title',
   'editor.rename': 'Rename',
   'editor.renameError': 'Renaming failed.',
@@ -299,6 +302,8 @@ export const en = {
   'cast.fromActorInfo':
     "The cast member gets the settings of this actor. The other actors don't change.",
   'cast.create': 'Make',
+  'castView.showAll': 'Show the whole cast',
+  'castView.resize': 'Change the size',
   'settings.title': 'Settings',
   'settings.preset': '{label}, option {n}',
   'settings.override': 'Only in this scene',

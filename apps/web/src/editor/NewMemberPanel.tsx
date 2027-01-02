@@ -1,5 +1,7 @@
 // The library panel where the user picks the character or the prop of a new
 // cast member.
+import { useState } from 'react';
+
 import { useI18n } from '../i18n/index.tsx';
 import { CHARACTERS, PROPS, type RigAsset } from '../library/index.ts';
 import { useNames } from './names.ts';
@@ -13,6 +15,7 @@ export function NewMemberPanel(props: {
 }) {
   const { tr } = useI18n();
   const names = useNames();
+  const [kind, setKind] = useState<RigAsset['kind']>('character');
   return (
     <section className="library-panel" aria-label={tr('editor.cast')}>
       <PanelHead
@@ -20,30 +23,32 @@ export function NewMemberPanel(props: {
         onClose={props.onClose}
         onBack={props.onBack}
       />
+      <div className="segmented kinds" role="group" aria-label={tr('cast.new')}>
+        {(['character', 'prop'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={kind === k}
+            onClick={() => setKind(k)}
+          >
+            {tr(k === 'character' ? 'editor.characters' : 'editor.props')}
+          </button>
+        ))}
+      </div>
+      <div className="library-grid">
+        {(kind === 'character' ? CHARACTERS : PROPS).map((r) => (
+          <button
+            key={r.id}
+            type="button"
+            className="library-item"
+            onClick={() => props.onPick(r)}
+          >
+            <RigPicture asset={r} prefix={`new-${r.kind}-${r.id}`} />
+            {names.asset(r)}
+          </button>
+        ))}
+      </div>
       <p className="muted small">{tr('cast.newHint')}</p>
-      {(
-        [
-          { title: 'editor.characters', list: CHARACTERS },
-          { title: 'editor.props', list: PROPS },
-        ] as const
-      ).map(({ title, list }) => (
-        <div key={title} className="library-group">
-          <h3>{tr(title)}</h3>
-          <div className="library-grid">
-            {list.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                className="library-item"
-                onClick={() => props.onPick(r)}
-              >
-                <RigPicture asset={r} prefix={`new-${r.kind}-${r.id}`} />
-                {names.asset(r)}
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
     </section>
   );
 }

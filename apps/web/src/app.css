@@ -581,7 +581,45 @@ button:disabled {
 }
 
 .editor-header .button {
+  flex: none;
   margin: 0 4px 0 6px;
+}
+
+/* Both sides take the same width, so that the tabs are in the middle. */
+.header-side {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.header-side.end {
+  min-width: min-content;
+  justify-content: flex-end;
+}
+
+.area-tabs {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+}
+
+.area-tabs a {
+  width: 104px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-weight: 600;
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.area-tabs a[aria-current='page'] {
+  color: var(--text);
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
 
 .divider {
@@ -599,7 +637,16 @@ button:disabled {
   min-width: 0;
 }
 
+.editor-title > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .title-button {
+  min-width: 0;
+  flex-shrink: 2;
   min-height: 44px;
   font-weight: 600;
   font-size: 15px;
@@ -613,7 +660,7 @@ button:disabled {
 .title-input {
   height: 38px;
   width: 320px;
-  max-width: 50vw;
+  min-width: 0;
   box-sizing: border-box;
   padding: 0 8px;
   border: 1px solid var(--accent);
@@ -1227,19 +1274,6 @@ button:disabled {
 
 /* Cast */
 
-.library-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.library-group h3 {
-  margin: 0;
-  font-weight: 600;
-  font-size: 13px;
-  color: var(--text-2);
-}
-
 .cast-item {
   position: relative;
   display: flex;
@@ -1429,6 +1463,159 @@ button:disabled {
   height: 88px;
 }
 
+/* Cast view */
+
+.cast-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--hover);
+}
+
+.cast-area .icon-button.small {
+  width: 44px;
+  height: 44px;
+}
+
+.cast-area .library-panel {
+  left: 16px;
+  top: 16px;
+  max-height: calc(100% - 32px);
+}
+
+/* What the cast stands on, from the ground line down. */
+.cast-floor {
+  position: absolute;
+  top: calc(100% - 210px);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-top: 2px solid var(--faint);
+  background: var(--raised);
+}
+
+.cast-empty {
+  position: absolute;
+  left: 50%;
+  top: calc((100% - 210px) / 2);
+  transform: translate(-50%, -50%);
+  width: min(460px, calc(100% - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  color: var(--text-2);
+  font-size: 15px;
+  text-align: center;
+}
+
+.cast-empty svg {
+  color: var(--muted);
+}
+
+.cast-empty .button {
+  min-height: 44px;
+}
+
+.cast-empty .button svg {
+  color: inherit;
+}
+
+.line-up {
+  position: absolute;
+  inset: 0;
+}
+
+.line-up .stage-svg {
+  position: absolute;
+  inset: 0;
+}
+
+.missing-member {
+  fill: transparent;
+  stroke: var(--muted);
+}
+
+.size-handle {
+  cursor: nesw-resize;
+}
+
+.size-handle circle {
+  fill: var(--accent);
+  stroke: #ffffff;
+  stroke-width: 2;
+}
+
+.size-handle .reach {
+  fill: transparent;
+  stroke: none;
+}
+
+/* The shadow keeps the name readable over a prop that lies below the ground
+   line, such as a rug. */
+.line-up-name {
+  position: absolute;
+  transform: translateX(-50%);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+  text-shadow:
+    0 0 3px var(--raised),
+    0 0 3px var(--raised);
+  pointer-events: none;
+}
+
+.line-up-name.selected {
+  color: var(--accent);
+}
+
+.line-up-bar {
+  position: absolute;
+  width: max-content;
+}
+
+.line-up-bar[hidden] {
+  display: none;
+}
+
+.bar-percent {
+  min-width: 64px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.floating-button {
+  position: absolute;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 1px var(--line-2),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.floating-button.show-all {
+  right: 16px;
+  bottom: 16px;
+}
+
+.new-member-button {
+  left: 16px;
+  top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 16px 0 14px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
 /* Properties pane */
 
 .pane-toggle {
@@ -1607,6 +1794,11 @@ button:disabled {
   border-radius: 6px;
   font-weight: 500;
   font-size: 14px;
+}
+
+.segmented.kinds button {
+  flex: 1;
+  height: 44px;
 }
 
 .segmented.easing {

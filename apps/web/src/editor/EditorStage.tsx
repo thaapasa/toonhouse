@@ -55,7 +55,7 @@ import {
 import { loadedSources, useSources } from '../library/sources.ts';
 import { type Corner, cornersOf, panCamera, zoomCamera } from './cameraEdit.ts';
 import type { EditRun } from './history.ts';
-import { clientPoint, movedFar, released } from './pointer.ts';
+import { clientPoint, DOUBLE_TAP, movedFar, released } from './pointer.ts';
 import { pointIndex, pointKey } from './pointKeys.ts';
 import {
   addPoint,
@@ -86,8 +86,6 @@ const MERGE_REACH = 16;
 const MERGE_RING = 24;
 /** The radius of the mark where the actor stops on its walk, in CSS pixels. */
 const STOP_MARK = 7;
-/** Two taps on a bubble closer than this in milliseconds open its text. */
-const DOUBLE_TAP = 400;
 /** The radius of the handle of the tip of a tail, in CSS pixels. */
 const TIP_HANDLE = 14;
 /** The size of a corner handle of the camera on the screen, in CSS pixels. */

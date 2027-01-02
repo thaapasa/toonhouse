@@ -713,11 +713,28 @@ dev server, so it loads the SVG files with the studio at once.
 
 ### Editor
 
-The editor edits the scenes of one cartoon. It keeps the whole content of the
-cartoon in memory, with a history of the edits for undo and redo, and saves the
-content to the server a moment after each edit, and at once when the page goes
-to the background. A drag on the stage or on the timeline is one step in the
-history: each move of the drag redoes that step from where the drag started.
+The editor edits one cartoon. It has an area for each main part of the work: the
+scene area, and the [cast view](#cast-view). `Editor` in `apps/web/src/editor`
+is a shell around them. It owns what they share: the content of the cartoon, the
+undo history and the saving. There is one history, so an undo takes back the
+latest edit, also if the user made it in another area.
+
+Each area has its own address. The addresses are child routes of the editor
+without components. The editor reads them and stays mounted over a switch, so a
+switch doesn't load or save anything.
+
+While another area is open, the scene area is hidden with the `Activity`
+component of React, not removed, so that it keeps its scene, playhead, selection
+and zoom. React stops the effects of a hidden component, so its keys and its
+playback are off. As it hides, the scene area also closes what is open only for
+a moment, such as a menu or a walk without points. It still renders after each
+edit, at a low priority.
+
+The editor keeps the whole content of the cartoon in memory, with a history of
+the edits for undo and redo, and saves the content to the server a moment after
+each edit, and at once when the page goes to the background. A drag on the stage
+or on the timeline is one step in the history: each move of the drag redoes that
+step from where the drag started.
 
 The editor loads the content from the server each time it opens, because a save
 of an old revision fails. The saver in `apps/web/src/editor` does the saving,
@@ -799,6 +816,23 @@ sees where the scene ends and can start actions after it. The playhead can move
 there too, and playing from there starts the scene from the beginning. While the
 user drags an action or a time mark, the timeline keeps its scale, so that the
 dragged thing stays under the finger when the scene gets longer or shorter.
+
+#### Cast view
+
+The line-up shows the cast in the pixels of the rigs, each cast member times its
+size. A scene also scales its actors by the background, but by the same factor
+at the same place, so the proportions are true. The drawings stand in their rest
+clip and don't move, and a zoom or a pan changes only the `viewBox`.
+
+When the size of a cast member changes, its neighbors move aside to keep the
+gaps. Two rules keep the changing one still under the finger:
+
+- A pin holds its ground point, and the rest of the row moves around it.
+- The line-up no longer fits its zoom to the whole cast. It fits again when the
+  user asks for it, and when the cast or the space for it changes.
+
+A tap selects the nearest cast member within the reach of a finger, so that a
+tiny one is as easy to hit as a large one.
 
 ### Preview images
 

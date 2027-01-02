@@ -60,20 +60,20 @@ close and change it.
 
 ### Line-up
 
-- [ ] The line-up shows every cast member side by side on the same ground line,
+- [x] The line-up shows every cast member side by side on the same ground line,
       with its name. Their sizes are in proportion, as they are in a scene.
-- [ ] The characters come first and the props after them, both in the order of
+- [x] The characters come first and the props after them, both in the order of
       the cast.
-- [ ] The line-up starts at a zoom that fits the whole cast. User can zoom and
+- [x] The line-up starts at a zoom that fits the whole cast. User can zoom and
       pan it with fingers, and with a mouse or a trackpad.
-- [ ] User can select a cast member by tapping it. A cast member that looks tiny
+- [x] User can select a cast member by tapping it. A cast member that looks tiny
       is as easy to tap as a big one.
-- [ ] User can change the size of the selected cast member by dragging a handle,
+- [x] User can change the size of the selected cast member by dragging a handle,
       or with size buttons. Its ground point stays on the ground line. One drag
       is one step of undo.
 - [ ] User can open the selected cast member to see it up close.
-- [ ] User can add a cast member from the library.
-- [ ] When the cast is empty, the view tells the user how to add the first cast
+- [x] User can add a cast member from the library.
+- [x] When the cast is empty, the view tells the user how to add the first cast
       member.
 
 ### One cast member

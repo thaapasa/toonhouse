@@ -727,14 +727,28 @@ export function SceneArea(props: {
     doc.undo(newRun);
   };
 
-  // The editor can close while a new walk has no points, such as when the user
-  // goes back in the browser. The layout effect ends before the effect that
-  // closes the saver.
-  const closing = useEffectEvent(() => {
+  // The editor can close or show another area while a new walk has no points,
+  // such as when the user goes back in the browser. When the editor closes, no
+  // render follows, so the saver gets the content here. The layout effect ends
+  // before the effect that closes the saver.
+  //
+  // A hidden scene keeps its state, so what is open only for a moment closes.
+  // The text field of a bubble would also take the focus again on return, and
+  // open the keyboard of an iPad.
+  const leaving = useEffectEvent(() => {
     const content = contentToLeave();
     if (content !== doc.content) doc.finish(content);
+    doc.drop(newRun, dropEmptyWalk);
+    setAddingPoint(false);
+    playback.setPlaying(false);
+    setMenuOpen(false);
+    setHands(null);
+    setBubbleTool(false);
+    setTextFocus(0);
+    setRemoving(false);
+    setCastDialog(null);
   });
-  useLayoutEffect(() => () => closing(), []);
+  useLayoutEffect(() => () => leaving(), []);
 
   const play = (on: boolean) => {
     if (on) {
