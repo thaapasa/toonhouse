@@ -35,6 +35,11 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       from: '/cartoons/$cartoonId/edit/cast',
       shouldThrow: false,
     }) !== undefined;
+  const memberId = useMatch({
+    from: '/cartoons/$cartoonId/edit/cast/$memberId',
+    shouldThrow: false,
+    select: (m) => m.params.memberId,
+  });
   return (
     <>
       {/* Hidden, not removed, so that the scene keeps its playhead, selection
@@ -42,7 +47,7 @@ export function Editor(props: { cartoon: Cartoon; initial: SavedContent }) {
       <Activity mode={inCast ? 'hidden' : 'visible'}>
         <SceneArea cartoon={cartoon} doc={doc} />
       </Activity>
-      {inCast && <CastArea cartoon={cartoon} doc={doc} />}
+      {inCast && <CastArea cartoon={cartoon} doc={doc} memberId={memberId} />}
       <SaveProblem
         state={doc.saveState}
         onKeepMine={doc.keepMine}

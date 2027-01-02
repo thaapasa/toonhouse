@@ -834,6 +834,21 @@ gaps. Two rules keep the changing one still under the finger:
 A tap selects the nearest cast member within the reach of a finger, so that a
 tiny one is as easy to hit as a large one.
 
+The close-up shows one cast member. Its address has the ID of the cast member.
+If the cast doesn't have that ID, for example after an undo, the line-up opens
+in its place and replaces the address in the history.
+
+The close-up leaves room around the drawing when it opens. The zoom then stays
+the same while the drawing fits, so that the user sees a size change on the
+screen. When the drawing no longer fits, the zoom gets smaller only as much as
+needed. It never gets larger again until the user opens a cast member or the
+stage changes its size. Otherwise a larger size could make the drawing smaller.
+
+The clips play in place, because nothing moves the ground point. A clip that
+plays once holds its last frame for a short pause before it starts again. The
+clip, the direction and the expression are state of the view, so they never
+reach the content of the cartoon.
+
 ### Preview images
 
 When the user sets the preview image in the editor, the web app draws the frame

@@ -644,9 +644,10 @@ button:disabled {
   white-space: nowrap;
 }
 
+/* A long title gives way to the save state, but never goes away. */
 .title-button {
-  min-width: 0;
-  flex-shrink: 2;
+  min-width: 80px;
+  flex-shrink: 1000;
   min-height: 44px;
   font-weight: 600;
   font-size: 15px;
@@ -1306,64 +1307,6 @@ button:disabled {
   background: transparent;
 }
 
-.dialog:has(.cast-dialog) {
-  width: min(680px, calc(100% - 32px));
-}
-
-.cast-dialog {
-  display: flex;
-  gap: 18px;
-  max-height: calc(100dvh - 200px);
-}
-
-.cast-preview {
-  flex: none;
-  width: 180px;
-  /* Lines up with the padding of the fields beside it. */
-  padding-top: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.cast-picture {
-  width: 100%;
-  height: 220px;
-  border-radius: 10px;
-  background: var(--field);
-}
-
-.cast-preview p {
-  margin: 0;
-}
-
-/* The padding keeps the focus outlines and the rings of the swatches inside
-   the scroll box, which would cut them off and scroll sideways for them. */
-.cast-fields {
-  flex: 1;
-  min-width: 0;
-  overflow-y: auto;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-@media (max-width: 600px) {
-  .cast-dialog {
-    flex-direction: column;
-    max-height: none;
-  }
-
-  .cast-preview {
-    width: auto;
-  }
-
-  .cast-picture {
-    height: 140px;
-  }
-}
-
 .cast-row span {
   min-width: 0;
   overflow: hidden;
@@ -1614,6 +1557,239 @@ button:disabled {
   padding: 0 16px 0 14px;
   font-weight: 600;
   font-size: 14px;
+}
+
+.member-view {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr) 340px;
+}
+
+.clip-list {
+  min-height: 0;
+  overflow-y: auto;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+}
+
+/*
+ * The close-up can open under a finger that taps twice, so its side columns take
+ * no presses for the length of a double tap. See `DOUBLE_TAP` in pointer.ts.
+ */
+.clip-list,
+.member-settings {
+  animation: ignore-presses 400ms;
+}
+
+@keyframes ignore-presses {
+  from,
+  to {
+    pointer-events: none;
+  }
+}
+
+.clip-list h2 {
+  margin: 8px 12px;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+.whole-cast,
+.clip-row {
+  flex: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 8px;
+  font-weight: 500;
+  font-size: 14px;
+  text-align: left;
+}
+
+.whole-cast {
+  padding-left: 8px;
+  gap: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.clip-row svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.clip-row.playing {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 600;
+}
+
+.clip-row.playing svg {
+  color: inherit;
+}
+
+@media (hover: hover) {
+  .whole-cast:hover,
+  .clip-row:not(.playing):hover {
+    background: var(--field);
+  }
+}
+
+.close-up {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.close-up-figure {
+  position: absolute;
+  inset: 0;
+}
+
+.close-up-figure svg {
+  display: block;
+}
+
+.close-up-figure .opening {
+  animation: open-close-up 250ms ease-out;
+}
+
+@keyframes open-close-up {
+  from {
+    transform: scale(var(--open-from));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .close-up-figure .opening {
+    animation-duration: 1ms;
+  }
+}
+
+.close-up-arrow {
+  position: absolute;
+  top: calc(50% - 61px);
+  width: 52px;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--panel);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+}
+
+.close-up-arrow.previous {
+  left: 12px;
+}
+
+.close-up-arrow.next {
+  right: 12px;
+}
+
+.close-up-bar {
+  position: absolute;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 16px);
+  box-sizing: border-box;
+  justify-content: center;
+}
+
+/* An iPad in portrait. The bar takes two rows, which fit below the ground
+   line. */
+@media (max-width: 900px) {
+  .member-view {
+    grid-template-columns: 148px minmax(0, 1fr) 272px;
+  }
+
+  .close-up-bar {
+    bottom: 4px;
+  }
+}
+
+.member-settings {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border-left: 1px solid var(--line);
+}
+
+.member-fields {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+
+.member-foot {
+  flex: none;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.button.remove-member {
+  width: 100%;
+  min-height: 44px;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.member-settings .settings-fields {
+  gap: 16px;
+}
+
+/* A cast member has no overrides, so there is no button beside the label. */
+.member-settings .setting-head {
+  min-height: 0;
+}
+
+.member-settings .number-input {
+  height: 44px;
+}
+
+.member-settings .step-button {
+  width: 44px;
+}
+
+/* The value and its unit meet in the middle. */
+.member-settings .number-input input,
+.member-settings .number-unit {
+  flex: 1 1 0;
+}
+
+.member-settings .piece-options {
+  grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+}
+
+.member-settings .swatches {
+  gap: 16px;
+}
+
+/* A circle of 36 pixels that takes a finger in 44 pixels. */
+.member-settings .swatch {
+  position: relative;
+  width: 36px;
+  height: 36px;
+}
+
+.member-settings .swatch::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
 }
 
 /* Properties pane */

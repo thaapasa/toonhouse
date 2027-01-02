@@ -67,13 +67,18 @@ const castRoute = createRoute({
   path: '/cast',
 });
 
+const memberRoute = createRoute({
+  getParentRoute: () => castRoute,
+  path: '/$memberId',
+});
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     homeRoute,
     loginRoute,
     profileRoute,
     playerRoute,
-    editorRoute.addChildren([castRoute]),
+    editorRoute.addChildren([castRoute.addChildren([memberRoute])]),
   ]),
   defaultErrorComponent: CrashPage,
 });

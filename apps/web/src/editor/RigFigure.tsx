@@ -1,13 +1,19 @@
 // The drawing of a character or a prop, in the colors and the pieces that the
 // user picked, to put inside an `<svg>`. Its ground point is at the origin. It
 // shows once the SVG files of its asset have loaded.
-import type { ColorChoice, PieceChoice } from '@toonhouse/model';
+import type {
+  ClipFrame,
+  ColorChoice,
+  Face,
+  PieceChoice,
+} from '@toonhouse/model';
 import {
   colorRig,
   drawRig,
   presetColors,
   presetPatterns,
   restClip,
+  RESTING_FACE,
 } from '@toonhouse/renderer';
 import { Drawing, PartSymbols } from '@toonhouse/stage';
 import { memo, useMemo } from 'react';
@@ -24,8 +30,12 @@ export const RigFigure = memo(function RigFigure(props: {
   pieces?: PieceChoice | undefined;
   /** Makes the ids of the symbols unique on the page. */
   prefix: string;
+  /** The moment of a clip to draw. By default, the figure stands still. */
+  frame?: ClipFrame;
+  facing?: 1 | -1;
+  face?: Face;
 }) {
-  const { prefix } = props;
+  const { prefix, facing = 1, face = RESTING_FACE } = props;
   const asset = pieceAsset(props.asset, props.pieces);
   const choice = props.colors ?? NO_COLORS;
   const { rig } = asset;
@@ -34,8 +44,8 @@ export const RigFigure = memo(function RigFigure(props: {
   useSources([asset.files]);
   const sources = loadedSources(asset.files);
   if (!sources) return null;
-  const frame = restClip(rig.kind).frameAt(0);
-  const { node } = drawRig(colorRig(rig, colors), frame, { facing: 1 });
+  const frame = props.frame ?? restClip(rig.kind).frameAt(0);
+  const { node } = drawRig(colorRig(rig, colors), frame, { facing, face });
   return (
     <>
       <PartSymbols

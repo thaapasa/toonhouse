@@ -2,6 +2,7 @@
 // background and adds actors from the library, moves to a time on the timeline
 // and starts an action for the selected actor there. The action goes on until
 // the next action of the same actor.
+import { useNavigate } from '@tanstack/react-router';
 import { type Cartoon, CONTENT_LIMITS } from '@toonhouse/api';
 import type {
   Action,
@@ -99,13 +100,12 @@ import {
   setCameraView,
   withBackground,
 } from './cameraEdit.ts';
-import { CastMemberDialog, FromActorDialog } from './CastDialogs.tsx';
+import { FromActorDialog } from './CastDialogs.tsx';
 import {
   addCastMember,
   castFromActor,
   newCastMember,
   overrideScale,
-  removeCastMember,
 } from './castEdit.ts';
 import { withCollapsed } from './collapse.ts';
 import { EditorHeader } from './EditorHeader.tsx';
@@ -264,12 +264,14 @@ export function SceneArea(props: {
     setCollapsed((c) => withCollapsed(c, actorIds, on));
   const [textFocus, setTextFocus] = useState(0);
   const [removing, setRemoving] = useState(false);
-  // The cast member whose dialog is open, or the actor to make one from.
-  const [castDialog, setCastDialog] = useState<
-    | { type: 'member'; id: string }
-    | { type: 'fromActor'; actorId: string }
-    | null
-  >(null);
+  // The actor to make a cast member from, while its dialog is open.
+  const [castingFrom, setCastingFrom] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const openMember = (memberId: string) =>
+    void navigate({
+      to: '/cartoons/$cartoonId/edit/cast/$memberId',
+      params: { cartoonId: cartoon.id, memberId },
+    });
   const [paneOpen, setPaneOpenState] = useState(
     () => localStorage.getItem(PANE_KEY) !== 'false',
   );
@@ -504,15 +506,15 @@ export function SceneArea(props: {
     editScene((s) => ({ ...s, actors: [...s.actors, actor] }));
     setLibrary(null);
   };
-  /** Makes a cast member from a library asset and opens its dialog. */
+  /** Makes a cast member from a library asset and opens it in the cast view. */
   const newMember = (asset: RigAsset) => {
     const member = newCastMember(asset, names.asset(asset));
     doc.edit((c) => addCastMember(c, member));
-    setCastDialog({ type: 'member', id: member.id });
+    openMember(member.id);
   };
   const makeFromActor = (actorId: string, name: string) => {
     doc.edit((c) => castFromActor(c, scene.id, actorId, name).content);
-    setCastDialog(null);
+    setCastingFrom(null);
   };
 
   const setBackground = (id: string) => {
@@ -746,7 +748,7 @@ export function SceneArea(props: {
     setBubbleTool(false);
     setTextFocus(0);
     setRemoving(false);
-    setCastDialog(null);
+    setCastingFrom(null);
   });
   useLayoutEffect(() => () => leaving(), []);
 
@@ -761,7 +763,7 @@ export function SceneArea(props: {
 
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     // The menu and the dialogs have keys of their own.
-    if (menuOpen || removing || castDialog || isTyping(e.target)) return;
+    if (menuOpen || removing || castingFrom || isTyping(e.target)) return;
     const command = editorCommand(e);
     if (!command) return;
     const choosing = hands !== null;
@@ -1123,10 +1125,8 @@ export function SceneArea(props: {
       pickedPoint={pickedPoint}
       onPickPoint={pickPoint}
       cast={cast}
-      onEditMember={(id) => setCastDialog({ type: 'member', id })}
-      onCastFromActor={(actorId) =>
-        setCastDialog({ type: 'fromActor', actorId })
-      }
+      onEditMember={openMember}
+      onCastFromActor={setCastingFrom}
       attached={attached}
       onAttach={setAttached}
       onClose={() => setPaneOpen(false)}
@@ -1314,7 +1314,7 @@ export function SceneArea(props: {
               cast={cast}
               onAdd={addActor}
               onNewMember={newMember}
-              onEditMember={(id) => setCastDialog({ type: 'member', id })}
+              onEditMember={openMember}
               onBackground={setBackground}
               onClose={() => setLibrary(null)}
             />
@@ -1476,33 +1476,15 @@ export function SceneArea(props: {
             );
         }}
       />
-      {castDialog?.type === 'member' &&
+      {castingFrom &&
         (() => {
-          const member = cast.find((m) => m.id === castDialog.id);
-          // An undo can take the cast member away.
-          if (!member) return null;
-          return (
-            <CastMemberDialog
-              member={member}
-              content={doc.content}
-              onEdit={doc.edit}
-              onRemove={() => {
-                doc.edit((c) => removeCastMember(c, member.id));
-                setCastDialog(null);
-              }}
-              onClose={() => setCastDialog(null)}
-            />
-          );
-        })()}
-      {castDialog?.type === 'fromActor' &&
-        (() => {
-          const actor = scene.actors.find((a) => a.id === castDialog.actorId);
+          const actor = scene.actors.find((a) => a.id === castingFrom);
           if (!actor) return null;
           return (
             <FromActorDialog
               initialName={names.asset(actor.asset)}
               onCreate={(name) => makeFromActor(actor.id, name)}
-              onClose={() => setCastDialog(null)}
+              onClose={() => setCastingFrom(null)}
             />
           );
         })()}

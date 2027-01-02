@@ -44,8 +44,8 @@ export const PlusIcon = ({ size = 16 }: { size?: number }) => (
   </Icon>
 );
 
-export const BackIcon = () => (
-  <Icon>
+export const BackIcon = ({ size = 20 }: { size?: number }) => (
+  <Icon size={size}>
     <path d="M15 18l-6-6 6-6" />
   </Icon>
 );
@@ -74,6 +74,12 @@ export const PreviewIcon = () => (
 export const PlayIcon = ({ size = 18 }: { size?: number }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
     <path d="M7 4.5v15l13-7.5z" fill="currentColor" />
+  </svg>
+);
+
+export const StopIcon = ({ size = 16 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+    <path d="M5 5h14v14H5z" fill="currentColor" />
   </svg>
 );
 
@@ -169,8 +175,8 @@ export const ChevronDownIcon = () => (
   </Icon>
 );
 
-export const ChevronRightIcon = () => (
-  <Icon size={18}>
+export const ChevronRightIcon = ({ size = 18 }: { size?: number }) => (
+  <Icon size={size}>
     <path d="M9 6l6 6-6 6" />
   </Icon>
 );

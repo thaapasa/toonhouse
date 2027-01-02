@@ -15,7 +15,7 @@ switches between the areas with tabs:
       the playhead and the selection where they were.
 - [x] Undo, redo and saving work the same way in every area. An undo takes back
       the latest edit of the cartoon, also if the user made it in another area.
-- [ ] Each area has its own address, and so does each cast member in the cast
+- [x] Each area has its own address, and so does each cast member in the cast
       view. A reload opens the same area again, and the back button of the
       browser returns to the previous one.
 - [x] User can take the preview image only in the Scene area, because the cast

@@ -95,7 +95,8 @@ export function LineUp(props: {
   cast: readonly CastMember[];
   selected: string | null;
   onSelect(id: string | null): void;
-  onOpen(id: string): void;
+  /** Opens a cast member from a line-up with the zoom `zoom`. */
+  onOpen(id: string, zoom: number): void;
   onScale(id: string, scale: number, run?: EditRun): void;
   onRevert(run: EditRun): void;
   state: LineUpView;
@@ -201,7 +202,7 @@ export function LineUp(props: {
     const last = lastTap.current;
     lastTap.current = id === null ? null : { id, time: e.timeStamp };
     if (id !== null && last?.id === id && e.timeStamp - last.time < DOUBLE_TAP)
-      props.onOpen(id);
+      props.onOpen(id, zoom);
     else props.onSelect(id);
   };
 
@@ -360,7 +361,7 @@ export function LineUp(props: {
             <button
               type="button"
               className="action-button"
-              onClick={() => props.onOpen(selected.member.id)}
+              onClick={() => props.onOpen(selected.member.id, zoom)}
             >
               <EditIcon size={18} />
               {tr('cast.editMember')}
