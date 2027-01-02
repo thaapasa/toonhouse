@@ -51,3 +51,55 @@ also have piece settings, such as the head.
       it a name. The settings of the actor become the settings of the new cast
       member, and the actor uses the new cast member with no overrides. The
       other actors of the same character or prop don't change.
+
+## Cast view
+
+The cast view is an [area of the editor](editor.md). It first shows the line-up:
+the whole cast in a row. From there the user opens one cast member to see it up
+close and change it.
+
+### Line-up
+
+- [ ] The line-up shows every cast member side by side on the same ground line,
+      with its name. Their sizes are in proportion, as they are in a scene.
+- [ ] The characters come first and the props after them, both in the order of
+      the cast.
+- [ ] The line-up starts at a zoom that fits the whole cast. User can zoom and
+      pan it with fingers, and with a mouse or a trackpad.
+- [ ] User can select a cast member by tapping it. A cast member that looks tiny
+      is as easy to tap as a big one.
+- [ ] User can change the size of the selected cast member by dragging a handle,
+      or with size buttons. Its ground point stays on the ground line. One drag
+      is one step of undo.
+- [ ] User can open the selected cast member to see it up close.
+- [ ] User can add a cast member from the library.
+- [ ] When the cast is empty, the view tells the user how to add the first cast
+      member.
+
+### One cast member
+
+- [ ] When the user opens a cast member, the view zooms in on it. It fills most
+      of the screen, with its name and its settings beside it, and each change
+      shows on it at once.
+- [ ] When the user changes the size, the character grows or shrinks on the
+      screen. The zoom changes only when the character no longer fits.
+- [ ] User can play any clip of the character in a loop, and stop it. A clip
+      that plays once, such as a bow, starts again after a short pause. The
+      character walks and runs in place.
+- [ ] A prop has no expressions to pick, and it has a list of clips only if it
+      has something to play.
+- [ ] The view tells the user that a change affects every scene that uses the
+      cast member.
+- [ ] User can turn the character left or right, and see it with any expression.
+- [ ] The clip, the direction and the expression are only for looking. They
+      aren't saved and don't change any scene.
+- [ ] User can go to the next or the previous cast member, and back to the
+      line-up.
+- [ ] User can remove the cast member, in the same way as the requirements above
+      say.
+- [ ] User can open a cast member from the cast panel of the Scene area. It
+      opens in the cast view, which replaces the dialog.
+
+### Not required
+
+- Changing the order of the cast. The order of adding is enough for now.

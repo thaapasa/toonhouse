@@ -71,6 +71,10 @@ for something else or too vague.
   The user unlocks it from outside the stage, such as from the timeline.
 - **Cast**: the characters and props of one cartoon, which the user makes from
   the library and names. Not: cartoon library, presets.
+- **Cast view**: the area of the editor where the user sees the cast and changes
+  it. It shows either the line-up or one cast member up close.
+- **Line-up**: the whole cast side by side on one ground line in the cast view,
+  with the sizes in proportion.
 - **Cast member**: one entry in the cast, such as "Grandma", made from a library
   character. Every actor that uses it changes when the user edits it.
 - **Setting**: something about a character or a prop that the user can change,
