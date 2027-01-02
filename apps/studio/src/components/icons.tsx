@@ -1,4 +1,4 @@
-// Icons from the studio board in design/project/Studio.dc.html.
+// The icons of the studio.
 const common = {
   width: 16,
   height: 16,

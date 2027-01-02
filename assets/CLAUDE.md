@@ -5,8 +5,8 @@ generating images with AI, redrawing them as SVG and checking the result.
 
 - `examples/`: style references for the art and the UI design. They are not used
   in the app.
-- `icons/`: the app icon, `app-icon.svg`. It is the "Bubble + play, no
-  background" option of the favicon board in `design/`.
+- `icons/`: the app icon, `app-icon.svg`: a speech bubble with a play mark,
+  without a background.
 - `packs/`: the asset packs, one folder each. See "Asset packs" below.
 - `sky/`: the sun and the clouds of the asset packs that don't have their own.
   The renderer draws the moon and the stars in code.

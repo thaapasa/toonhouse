@@ -1,4 +1,5 @@
-/* Colors and sizes from the boards in design/project. */
+/* The design has a token for each color variable. See
+   design/Toonhouse/README.md. */
 :root {
   --bg: #141519;
   --panel: #1c1d22;

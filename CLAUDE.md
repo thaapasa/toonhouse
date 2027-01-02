@@ -97,6 +97,3 @@ the format.
 The UI design is a Brilliant project. Structure and mapping to the code:
 [design/Toonhouse/README.md](design/Toonhouse/README.md). Code reviews skip
 `design/`.
-
-For screens that the project doesn't have yet, see the old boards in
-`design/project/`, which [design/CLAUDE.md](design/CLAUDE.md) describes.

@@ -687,8 +687,9 @@ The web app is a React app built with Vite, like the
 [TanStack Router](https://tanstack.com/router) for the pages and
 [TanStack Query](https://tanstack.com/query) for the data from the server, and
 checks the responses with the schemas in `packages/api`. The styles are plain
-CSS with the colors of the design boards. The translations follow the studio:
-one file of texts per language, with keys that TypeScript checks.
+CSS, and the tokens of the design are named after its variables. The
+translations follow the studio: one file of texts per language, with keys that
+TypeScript checks.
 
 In development, the Vite dev server passes `/api/` on to the server, so the web
 app and the API share one origin, as in production.

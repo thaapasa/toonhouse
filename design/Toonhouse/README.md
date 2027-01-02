@@ -4,9 +4,9 @@ This folder is a [Brilliant](https://brilliant.design) project. To edit it, open
 the folder in the Brilliant app. Each `.bl` file is one canvas. Edit the
 canvases in the app, not as text, because the app overwrites the files.
 
-The home page, the editor with its cast view, and the player are drawn. The
-other pages, the dialogs, and the character studio aren't. For a screen that has
-no canvas here, see the old boards in [`design/project/`](../CLAUDE.md).
+The home page, the editor with its cast view, the player, and the main view of
+the character studio are drawn. The login page, the profile page, and the
+dialogs aren't.
 
 ## Fonts
 
@@ -29,8 +29,7 @@ Brilliant draws the text with a fallback font or at the wrong weights.
   - `pages` holds the components that are defined inside a page file in
     `apps/web/src/pages`.
   - `player` holds the parts of the player page.
-  - `studio` holds the components in `apps/studio/src/components`. It isn't
-    drawn yet.
+  - `studio` holds the components in `apps/studio/src/components`.
   - `Primitives` holds the buttons, fields, and other parts that have no
     component of their own in the code.
 - `Screens/`: one canvas per drawn page in `apps/web/src/pages`, one for the

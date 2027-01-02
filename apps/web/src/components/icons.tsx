@@ -1,4 +1,4 @@
-// Icons from the boards in design/project.
+// The icons of the web app.
 import type { ExpressionKind } from '@toonhouse/model';
 import type { ReactNode } from 'react';
 

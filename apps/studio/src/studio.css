@@ -1,4 +1,5 @@
-/* Colors and sizes from the studio board in design/project/Studio.dc.html. */
+/* The design has a token for each color variable. See
+   design/Toonhouse/README.md. */
 :root {
   --bg: #141519;
   --panel: #1c1d22;
@@ -517,7 +518,7 @@ button:disabled {
   display: block;
 }
 
-/* Inspector, from the studio board */
+/* Inspector */
 
 .inspector {
   width: 300px;
