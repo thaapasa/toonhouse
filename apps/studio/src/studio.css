@@ -182,6 +182,7 @@ button:disabled {
 
 .asset {
   height: 44px;
+  flex: none;
   border-radius: 7px;
   color: var(--text-2);
   display: flex;
@@ -538,9 +539,12 @@ button:disabled {
 }
 
 .tabs button {
+  /* The longer Finnish names barely fit, so the tabs share the spare width. */
+  flex: auto;
   height: 36px;
-  padding: 0 12px;
+  padding: 0 4px;
   font-weight: 600;
+  white-space: nowrap;
   color: var(--muted);
 }
 
